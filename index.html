@@ -219,6 +219,29 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .ask-x{all:unset;display:inline-flex;align-items:center;gap:3px;padding:7px 8px 7px 12px;border-radius:999px;font-size:.875rem;line-height:1;color:var(--ink-2);cursor:pointer}  /* ‘접기’: 창을 닫지 않고 아래로 접는다(사용자 요청) */
 .ask-x svg{width:18px;height:18px}
 .ask-x:hover{background:var(--gold-t);color:var(--ink)}
+/* 지난 대화(사용자 요청 11/30: AI와 나눈 대화를 저장해 다시 보기). 목록의 글은 모두 단추라 눌러도 낱말이 골라지지 않는다 */
+.ask-hacts{display:flex;align-items:center;gap:4px;flex:none}
+.ask-hist{all:unset;padding:7px 12px;border-radius:999px;border:1px solid var(--rule);font-size:.875rem;line-height:1;color:var(--ink-2);cursor:pointer;white-space:nowrap;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){.ask-hist:hover{background:var(--gold-t);color:var(--ink)}}
+.ask-hist:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ask-hist[hidden],.ask-log[hidden],.ask-form[hidden],.ask-past[hidden]{display:none}
+.ask-past{display:grid;gap:8px;align-content:start}
+.past-note{margin:0;font-size:.8125rem;line-height:1.6;color:var(--ink-2)}
+.past-day{margin:10px 0 0;font-size:.8125rem;font-weight:600;color:var(--gold)}
+.past-it{display:flex;align-items:stretch;border:1px solid var(--rule);border-radius:12px;background:var(--paper);-webkit-user-select:none;user-select:none}
+.past-it.asking{border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-t)}
+.past-open{all:unset;flex:1;min-width:0;display:grid;gap:3px;padding:10px 4px 10px 12px;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.past-w{font-size:.8125rem;line-height:1.4;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.past-q{font-size:.9375rem;line-height:1.5;color:var(--ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.past-m{font-size:.75rem;line-height:1.4;color:var(--ink-2)}
+.past-del{all:unset;align-self:center;flex:none;margin:0 6px;padding:8px 10px;border-radius:999px;font-size:.8125rem;line-height:1;color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){.past-open:hover{background:var(--gold-t)}.past-del:hover{background:var(--gold-t);color:var(--ink)}}
+.past-open:focus-visible,.past-del:focus-visible,.past-ask button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.past-ask{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;font-size:.875rem;line-height:1.5;color:var(--ink)}
+.past-ask span{flex-basis:100%}
+.past-ask button{all:unset;padding:8px 14px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);font-size:.8125rem;line-height:1;color:var(--ink);cursor:pointer}
+.past-ask .past-yes{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.past-ask button:disabled{opacity:.5;cursor:default}
 .ask-body{position:relative;flex:1;min-height:0;overflow:auto;padding:14px 16px;display:grid;gap:12px;align-content:start}  /* 고른 글의 손잡이·붙여넣기가 글과 함께 움직이게 */
 .ask-sel{margin:0;padding:10px 12px;border-radius:12px;background:var(--gold-t)}
 .ask-sel blockquote{margin:0;font-family:var(--scripture);font-size:.9375rem;line-height:1.7;max-height:7em;overflow:auto}
@@ -384,8 +407,9 @@ html.ask-docked body{padding-bottom:76px}  /* 접힌 단추가 맨 아래 글을
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="ask-dock" id="ask-dock" hidden><button type="button" class="dk-open" id="ask-dock-open"><span class="dk-t" id="ask-dock-t" role="status" aria-live="polite"></span></button><button type="button" class="dk-x" id="ask-dock-x" aria-label="AI 대화 닫기" hidden>×</button></div>
 <aside class="ask" id="ask" role="dialog" aria-labelledby="ask-h" hidden>
-  <header class="ask-head"><h2 id="ask-h">AI Claude에게 묻기</h2><button type="button" class="ask-x" id="ask-x" aria-label="창을 아래로 접기">접기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></header>
+  <header class="ask-head"><h2 id="ask-h">AI Claude에게 묻기</h2><div class="ask-hacts"><button type="button" class="ask-hist" id="ask-hist" aria-pressed="false" hidden>지난 대화</button><button type="button" class="ask-x" id="ask-x" aria-label="창을 아래로 접기">접기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></header>
   <div class="ask-body" id="ask-body">
+    <section class="ask-past" id="ask-past" aria-label="지난 대화" hidden></section>
     <div class="ask-log" id="ask-log" aria-live="polite"><figure class="ask-sel"><img class="ask-pic" id="ask-pic" alt="" hidden><blockquote id="ask-quote"></blockquote><figcaption id="ask-ref"></figcaption></figure></div>
     <button type="button" class="ask-new" id="ask-new" hidden>새 답 보기 ↓</button>
   </div>
@@ -775,7 +799,7 @@ if (!route()) {
     const { c1, v1, c2, v2 } = x, nm = book.name;
     return c1 === c2 ? (v1 === v2 ? `${nm} ${c1}:${v1}` : `${nm} ${c1}:${v1}–${v2}`) : `${nm} ${c1}:${v1}–${c2}:${v2}`;
   }
-  const kbsUrl = (ver, c, v) => `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=${ver}&book=${book.id}&chap=${c}&sec=${v}#focus`;  // 대한성서공회 누리집, 그 절로 바로(GAE 개역개정, SAENEW 새번역)
+  const kbsUrl = (ver, c, v, b = book.id) => `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=${ver}&book=${b}&chap=${c}&sec=${v}#focus`;  // 대한성서공회 누리집, 그 절로 바로(GAE 개역개정, SAENEW 새번역). b: 저장된 대화는 그 대화의 책
   const gaeUrl = (c, v) => kbsUrl("GAE", c, v);
   function chapter(){  // 지금 읽는 화
     const name = book ? book.name : "";
@@ -1251,6 +1275,7 @@ if (!route()) {
   // 앞의 답을 쓰는 중이어도 기다리지 않고 새 본문을 물을 수 있다: 본문이 다르면 함께 쓰고, 같은 본문의 이어지는 질문은 앞의 답 뒤에 차례로
   const threads = [];  // 연 차례대로
   let th = null;       // 지금 묻는 본문의 줄기 { c: 문맥, turns, asked: 물은 수, tail: 차례, prior: 앞의 대화(다른 본문), card: 창 속 본문 카드 }
+  let pastOn = false;  // ‘지난 대화’ 목록을 보는 중(아래 ‘지난 대화’)
   const jobs = new Set();  // 답을 쓰고 있거나 차례를 기다리는 질문
   const AT_ONCE = 2;       // 한꺼번에 쓰는 답의 수. 넘으면 앞의 답이 끝나기를 기다린다
   let slots = 0; const waiters = [];
@@ -1271,7 +1296,7 @@ if (!route()) {
   const startOf = job => job.first && job.t.card && job.t.card.isConnected ? job.t.card : job.me;
   const scrollToEl = el => { body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - 8; };
   function updPill(){
-    if (sheet.hidden){ pill.hidden = true; return; }
+    if (sheet.hidden || pastOn){ pill.hidden = true; return; }  // 지난 대화 목록을 보는 동안은 띄우지 않는다(돌아오면 다시)
     for (let i = news.length - 1; i >= 0; i--) if (!news[i].el.isConnected || inView(news[i].el)) news.splice(i, 1);
     const b = body.getBoundingClientRect(); let to = null, txt = "";
     if (news.length){ to = startOf(news[0].job); txt = to.getBoundingClientRect().top < b.top ? "새 답 보기 ↑" : "새 답 보기 ↓"; }
@@ -1420,18 +1445,23 @@ if (!route()) {
         if (jobs.size) toast("앞의 질문 답도 계속 준비하고 있어요");
       }
       if (th && !th.asked) th.c = c;  // 아직 묻지 않은 카드는 새 본문으로 바꾸기만
-      else { th = { c, turns: [], asked: 0, tail: Promise.resolve(), prior: "", card: selBox }; threads.push(th); }
+      else { th = newThread(c); threads.push(th); }
     }
-    fillQuote(c.selected || c.cap || "");  // 그림이면 그림 설명(낱말을 눌러 붙여 넣을 수 있게)
-    const pic = $("ask-pic"); pic.hidden = !c.img; if (c.img){ pic.src = c.img; pic.alt = c.cap || "고른 그림"; }
-    refEl.textContent = c.where + (c.title ? ` · ${c.title}` : "");
-    const s0 = c.focus || c.segs[0] || { c1: 1, v1: 1 }, kbs = document.createElement("span"), link = (t, u) => { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = t; return a; };
-    kbs.className = "ask-kbs"; kbs.append(" · 대한성서공회 ", link("개역개정", kbsUrl("GAE", s0.c1, s0.v1)), " · ", link("새번역", kbsUrl("SAENEW", s0.c1, s0.v1)));
-    refEl.append(kbs);  // 답을 읽다 의심이 들면 공식 번역과 바로 대조하게(사용자 요청)
-    selBox.hidden = false; quote.hidden = !(c.selected || c.cap);
+    fillCard(c);
     fab.hidden = true; menu.hidden = true; expand(changed ? selBox : null);
     try { getSelection().removeAllRanges(); } catch (_) {}
     if (!coarse()) input.focus({ preventScroll: true });
+  }
+  // 대화 줄기 하나. qa: 받은 질문과 답(저장하고 다시 여는 단위), sid: 저장된 대화의 이름(첫 답을 저장할 때 정한다), at: 처음 저장한 때
+  const newThread = (c, more) => ({ c, turns: [], asked: 0, tail: Promise.resolve(), prior: "", card: selBox, qa: [], sid: null, at: 0, ...more });
+  function fillCard(c){  // 본문 카드: 고른 글이나 그림, 그 자리, 대한성서공회 번역 링크
+    fillQuote(c.selected || c.cap || "");  // 그림이면 그림 설명(낱말을 눌러 붙여 넣을 수 있게)
+    const pic = $("ask-pic"); pic.hidden = !c.img; if (c.img){ pic.src = c.img; pic.alt = c.cap || "고른 그림"; }
+    refEl.textContent = c.where + (c.title ? ` · ${c.title}` : "");
+    const s0 = c.focus || (c.segs || [])[0] || { c1: 1, v1: 1 }, kbs = document.createElement("span"), link = (t, u) => { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = t; return a; };
+    kbs.className = "ask-kbs"; kbs.append(" · 대한성서공회 ", link("개역개정", kbsUrl("GAE", s0.c1, s0.v1, c.book)), " · ", link("새번역", kbsUrl("SAENEW", s0.c1, s0.v1, c.book)));
+    refEl.append(kbs);  // 답을 읽다 의심이 들면 공식 번역과 바로 대조하게(사용자 요청)
+    selBox.hidden = false; quote.hidden = !(c.selected || c.cap);
   }
 
   // 접기(사용자 요청 11/27: “AI에게 묻는 동안 나머지 성경 구절을 읽을 수 있게 창을 잠시 밑으로 접고, 답이 완성되면 알 수 있게”).
@@ -1459,6 +1489,7 @@ if (!route()) {
     sheet.hidden = true; docked = true; try { input.blur(); } catch (_) {} drawSel(); renderDock();
   }
   function expand(to){  // to: 이 자리부터 보이게. 없으면 아직 보지 못한 새 답(그 본문 카드나 질문)부터
+    if (pastOn) showPast(false);  // 지난 대화 목록을 보다 접었어도 펼치면 대화로
     sheet.hidden = false; renderDock();
     requestAnimationFrame(() => {
       const el = to || (news.length ? startOf(news[0].job) : null);
@@ -1507,14 +1538,11 @@ if (!route()) {
       return easy.length >= 80 && !r.truncated ? easy : draft;
     } catch (_) { return draft; }
   }
-  function priorTalk(t){  // 앞서 다른 본문을 두고 나눈 대화(가장 최근 세 번, 줄여서): 이번 질문이 그 대화를 가리킬 때를 위해
+  function priorTalk(t){  // 앞서 다른 본문을 두고 나눈 대화(가장 최근 세 번, 줄여서): 이번 질문이 그 대화를 가리킬 때를 위해. 다시 연 지난 대화도 넣는다
     const out = [];
     for (const o of threads){
       if (o === t) continue;
-      for (let i = 0; i + 1 < o.turns.length; i += 2){
-        const u = o.turns[i], a = o.turns[i + 1];
-        if (u.role === "user" && a.role === "assistant") out.push(`(${o.c.where}) 질문: ${cut(qOf(u), 300)}\n답: ${cut(a.content.replace(CITE, ""), 700)}`);
-      }
+      for (const x of o.qa) out.push(`(${o.c.where}) 질문: ${cut(x.q, 300)}\n답: ${cut(x.a.replace(CITE, ""), 700)}`);
     }
     return out.slice(-3).join("\n\n");
   }
@@ -1538,14 +1566,16 @@ if (!route()) {
     const lastUser = () => turns.length && turns[turns.length - 1].role === "user";
     let pushed = false;
     try {
-      const first = !turns.length;
-      if (first && t.c.material == null) t.c.material = await material(t.c);
+      const restore = !turns.length && t.qa.length > 0;  // 다시 연 지난 대화에 이어 묻는 첫 질문: 저장된 질문과 답으로 Claude와의 대화를 다시 세운다
+      const first = !turns.length && !restore;
+      if ((first || restore) && t.c.material == null) t.c.material = await material(t.c);
       if (signal.aborted) throw { code: "cancelled" };
       if (first) t.prior = priorTalk(t);
       let imgs = t.c.img && canImg ? [await imgBlob(t.c)].filter(Boolean) : [];  // 꾹 눌러 고른 그림(묻는 때마다 함께 보낸다: 앞 차례의 그림은 다시 보내지지 않으므로)
-      if (first && t.c.img) t.c.blobOk = imgs.length > 0;
+      if ((first || restore) && t.c.img) t.c.blobOk = imgs.length > 0;
       if (t.c.img && !imgs.length) job.noImg = true;  // 이 화면에서 그림을 보낼 수 없으면 답 아래에 알린다
       if (signal.aborted) throw { code: "cancelled" };
+      if (restore) t.qa.forEach((x, i) => turns.push({ role: "user", content: i ? x.q : head(t.c, canTools, true) + priorBlock(t.prior) + Q + x.q }, { role: "assistant", content: x.a }));
       turns.push({ role: "user", content: first ? head(t.c, canTools, true) + priorBlock(t.prior) + Q + q : q }); pushed = true;
       const run = tools => sample(turns, { model: MODEL, modelTier: "complex", effort: EFFORT, cache: false, signal, ...(tools ? { tools: [findTool(() => {})] } : {}), ...(imgs.length ? { images: imgs } : {}) });  // 답은 다 확인한 뒤에 한 번에 보여 준다
       let res;
@@ -1569,6 +1599,7 @@ if (!route()) {
       if (job.noImg) after(job, "note", "이 화면에서는 그림을 보내지 못해 그림 설명만 보고 답했어요.");
       const who = res.modelApplied === MODEL ? "Claude Opus 5.5 · 노력 높음(가장 높은 단계)" : TIER[res.modelTierApplied];
       if (who) after(job, "model", `답한 모델: ${who}`);
+      remember(t, q, answer, rv.words, who);  // 지난 대화에 저장
       finish(job, null);
     } catch (e) {
       const code = (e && e.code) || "upstream_error";
@@ -1576,6 +1607,7 @@ if (!route()) {
         await renderAnswer(out, e.text).catch(() => { out.textContent = e.text.replace(CITE, ""); });
         out.className = "ask-msg ai"; wrapWords(out, ".srcs, .cite");
         if (pushed && lastUser()) turns.push({ role: "assistant", content: e.text });
+        if (pushed) remember(t, q, e.text, [], "");  // 멈춘 답도 보인 만큼 저장
       } else { out.remove(); job.last = job.me; if (pushed && lastUser()) turns.pop(); }
       if (HIDE.includes(code)){ mode = "copy"; label(); after(job, "note", "이 화면에서는 Claude가 바로 답할 수 없어요. ‘복사해서 묻기’를 누르면 질문이 복사되고, Claude 앱에 붙여 넣어 물어볼 수 있어요."); }
       else if (code !== "cancelled") after(job, "note", SAY[code] || "연결이 끊겼어요. 다시 물어보세요.");
@@ -1612,6 +1644,233 @@ if (!route()) {
     const a = document.createElement("a"); a.href = "https://claude.ai/new"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Claude 열기 ↗";
     p.append(a, ok ? " 대화창에 붙여 넣으면 됩니다. 본문과 연구 노트도 함께 들어 있어요." : "");
     if (!ok){ const ta = document.createElement("textarea"); ta.className = "ask-copy"; ta.readOnly = true; ta.value = text; log.append(ta); updPill(); }
+  }
+
+  // ── 지난 대화(사용자 요청 11/30: “오늘 AI와 대화한 내용이랑 앞으로 AI와 대화한 내용 저장할 수 있게”) ──
+  // 답이 올 때마다 그 본문의 대화(고른 글·그림, 질문, 확인한 답, 원어 낱말 풀이)를 저장하고, 묻는 창 위의 ‘지난 대화’에서 날짜별로 다시 연다.
+  // 다시 연 대화도 지금처럼 출처를 펼치고 낱말을 골라 붙여 넣을 수 있고, 이어서 물으면 그 대화에 이어서 저장된다(Claude에게는 앞의 질문과 답을 함께 보낸다).
+  // 저장하는 곳: Claude 앱에서는 이 앱의 저장소(db) 가운데 나만 읽고 쓰는 칸(data/users/<내 id>/ai…: 다른 사람은 아티팩트 주인이어도 못 본다)이라
+  // 다른 기기에서도 보인다. 그 칸을 못 쓰는 화면이면 이 기기(localStorage)에 두고, 나중에 쓸 수 있게 되면 옮긴다.
+  // 목록은 색인 문서 하나(날짜·자리·첫 질문)로 빨리 열고, 대화마다 문서 하나. 쓰기는 하나씩 차례로(같은 문서에 겹쳐 쓰지 않게),
+  // 목록은 쓰기 전에 다시 읽어 다른 기기에서 더하거나 지운 것과 합친다. 오늘 이 기능 전에 나눈 대화는 앱이 저장하지 않아 되살릴 수 없다
+  const histBtn = $("ask-hist"), pastEl = $("ask-past"), headH = $("ask-h");
+  const PAST = { kind: "", db: null, uid: null, idx: null, chain: Promise.resolve(), say: "" };  // kind: "db"(계정) | "local"(이 기기) | ""(저장 못 함)
+  const IDX_MAX = 400, DOC_MAX = 230000, LK = "gospels.ai.";  // 문서 하나는 256KiB까지
+  const lget = k => { try { const v = localStorage.getItem(LK + k); return v == null ? null : JSON.parse(v); } catch (_) { return null; } };
+  const lset = (k, v) => localStorage.setItem(LK + k, JSON.stringify(v));  // 가득 차면 던진다(저장하지 못했다고 알린다)
+  const ldel = k => { try { localStorage.removeItem(LK + k); } catch (_) {} };
+  const localOk = () => { try { localStorage.setItem(LK + "probe", "1"); localStorage.removeItem(LK + "probe"); return true; } catch (_) { return false; } };
+  const timed = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ code: "timeout" }), ms))]);  // 저장소가 대답하지 않으면 10초에서 그만
+  const sizeOf = o => new TextEncoder().encode(JSON.stringify(o)).length;
+  const newId = () => "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const relSrc = u => { try { const b = new URL(".", location.href).href; return u && u.startsWith(b) ? u.slice(b.length) : (u || ""); } catch (_) { return u || ""; } };  // 그림 주소는 이 페이지 기준으로
+  const idxRef = () => PAST.db.doc(`data/users/${PAST.uid}/ai`);           // 목록(색인)
+  const talkRef = id => idxRef().collection("talks").doc(id);              // 대화 하나
+  const pastReady = (async () => {
+    try {
+      if (window.claude && typeof window.claude.use === "function"){
+        const [d, u] = await Promise.all([window.claude.use("db").catch(() => null), window.claude.use("user").catch(() => null)]);
+        const uid = d && u ? await u.id() : null;  // 내 칸의 이름. 없으면(로그인 안 함 등) 계정에 저장하지 않는다
+        if (d && uid){ PAST.kind = "db"; PAST.db = d; PAST.uid = uid; }
+      }
+    } catch (_) {}
+    if (!PAST.kind && localOk()) PAST.kind = "local";
+    if (PAST.kind === "db" && (lget("idx")?.list || []).length) PAST.chain = PAST.chain.then(moveLocal).catch(() => {});
+  })();
+  Promise.all([ready, pastReady]).then(() => { histBtn.hidden = !(PAST.kind && (mode === "claude" || PAST.kind === "db")); });  // Claude가 답하지 않는 화면(복사해서 묻기)에서는 저장할 대화가 없다
+  const normIdx = d => ({ v: 1, list: Array.isArray(d?.list) ? d.list.filter(e => e && typeof e.id === "string") : [], gone: Array.isArray(d?.gone) ? d.gone.filter(x => typeof x === "string") : [] });
+  function mergeIdx(a, b){  // 두 목록을 합친다: 같은 대화는 나중에 고친 쪽, 지운 대화(gone)는 빼고
+    const gone = [...new Set([...a.gone, ...b.gone])].slice(-300), by = new Map();
+    for (const e of [...a.list, ...b.list]){ if (gone.includes(e.id)) continue; const o = by.get(e.id); if (!o || (e.up || 0) > (o.up || 0)) by.set(e.id, e); }
+    return { v: 1, list: [...by.values()].sort((x, y) => (y.up || 0) - (x.up || 0)).slice(0, IDX_MAX), gone };
+  }
+  async function readIdx(){
+    if (PAST.kind === "db"){ const s = await timed(idxRef().get(), 10000); return normIdx(s.exists ? s.data() : null); }
+    return normIdx(PAST.kind === "local" ? lget("idx") : null);
+  }
+  async function putIdx(change){  // 목록 고치기: 다시 읽어 합친 뒤에 쓴다. 한 번도 읽지 못했으면 덮어쓰지 않는다(다른 기기의 목록을 지우지 않게)
+    let cur = PAST.idx || normIdx(null);
+    try { cur = mergeIdx(cur, await readIdx()); } catch (e) { if (!PAST.idx) throw e; }
+    const next = change(cur);
+    if (PAST.kind === "db") await idxRef().set(next); else lset("idx", next);
+    PAST.idx = next;
+  }
+  function talkBody(t){  // 저장하는 대화: 다시 열고 이어서 물을 수 있을 만큼(자료는 다시 만든다)
+    const c = t.c;
+    return { v: 1, id: t.sid, at: t.at, up: Date.now(), book: c.book, where: c.where, title: c.title || "", sel: c.selected || "", cap: c.cap || "", img: relSrc(c.img || ""),
+      ctx: { key: c.key, segs: c.segs || [], focus: c.focus || null, whole: !!c.whole, page: c.page || [] }, prior: cut(t.prior || "", 3000),
+      qa: t.qa.map(x => ({ q: x.q, a: x.a, w: x.w || [], at: x.at, m: x.m || "" })) };
+  }
+  const entryOf = b => ({ id: b.id, at: b.at, up: b.up, book: b.book, where: b.where, title: b.title, q: cut(b.qa[0]?.q || "", 90), n: b.qa.length, img: !!b.img });
+  function remember(t, q, a, w, m){  // 받은 답을 그 본문의 대화에 더하고 저장한다
+    if (!a || !String(a).trim()) return;
+    t.qa.push({ q, a: String(a), w: Array.isArray(w) ? w.slice(0, 12) : [], at: Date.now(), m: m || "" });
+    saveTalk(t);
+  }
+  function saveTalk(t, again){
+    PAST.chain = PAST.chain.then(async () => {
+      await pastReady;
+      if (!PAST.kind || !t.qa.length) return;
+      if (!t.sid){ t.sid = newId(); t.at = t.qa[0].at; }
+      let b = talkBody(t);
+      if (sizeOf(b) > DOC_MAX) b.ctx.page = [];  // 아주 긴 대화: 이 페이지 글부터 덜고
+      if (sizeOf(b) > DOC_MAX && t.qa.length > 1){ t.sid = newId(); t.at = Date.now(); t.qa = t.qa.slice(-1); b = talkBody(t); b.ctx.page = []; }  // 그래도 넘치면 새 대화로 이어 적는다(앞의 것은 그대로 남는다)
+      if (PAST.kind === "db") await talkRef(b.id).set(b); else lset("t." + b.id, b);
+      await putIdx(x => ({ ...x, list: [entryOf(b), ...x.list.filter(e => e.id !== b.id)].slice(0, IDX_MAX) }));
+      const say = PAST.say || (lget("told") ? "" : "이 대화는 ‘지난 대화’에 저장돼요");  // 처음 한 번만(이 기기로 바꾼 때는 그 알림을)
+      if (say){ PAST.say = ""; try { lset("told", 1); } catch (_) {} toast(say); }
+    }).catch(e => pastFail(e, t, again));
+  }
+  function pastFail(e, t, again){
+    const code = e && e.code;
+    if (PAST.kind === "db" && ["invalid_argument", "revoked", "not_granted", "capability_disabled", "capability_removed", "transform_error"].includes(code)){
+      PAST.kind = localOk() ? "local" : ""; PAST.db = null; PAST.idx = null;  // 이 화면에서는 계정 저장소에 쓸 수 없다(보기만 하는 사람 등): 이 기기에
+      if (PAST.kind){ PAST.say = "이 화면에서는 대화를 이 기기에만 저장해요"; saveTalk(t); }
+      return;
+    }
+    if (code === "quota_exceeded" || (e && e.name === "QuotaExceededError")){ toast("저장할 자리가 모자라요. ‘지난 대화’에서 오래된 대화를 지워 주세요."); return; }
+    if (!again) setTimeout(() => saveTalk(t, true), 2500 + Math.random() * 2500);  // 잠깐 끊겼으면 한 번만 다시
+    else toast("대화를 저장하지 못했어요. 다음 답이 올 때 다시 저장할게요.");
+  }
+  function normTalk(d){  // 받은 문서는 얼려 있어 고칠 수 있게 복사. 질문과 답이 글이 아닌 항목은 뺀다
+    if (!d || typeof d.id !== "string" || !Array.isArray(d.qa)) return null;
+    const t = JSON.parse(JSON.stringify(d)); t.qa = t.qa.filter(x => x && typeof x.q === "string" && typeof x.a === "string");
+    return t.qa.length ? t : null;
+  }
+  async function loadTalk(id){
+    await pastReady;
+    if (PAST.kind === "db"){ const s = await timed(talkRef(id).get(), 10000); return s.exists ? normTalk(s.data()) : null; }
+    return PAST.kind === "local" ? normTalk(lget("t." + id)) : null;
+  }
+  function dropTalk(id){
+    for (const t of threads) if (t.sid === id){ t.sid = null; t.qa = []; }  // 창에 열린 대화는 그대로 두고, 이어서 물으면 새 대화로 저장
+    const p = PAST.chain.then(async () => {
+      if (PAST.kind === "db") await talkRef(id).delete(); else ldel("t." + id);
+      await putIdx(x => ({ ...x, list: x.list.filter(e => e.id !== id), gone: [...x.gone, id].slice(-300) }));
+    });
+    PAST.chain = p.catch(() => {});
+    return p;
+  }
+  async function moveLocal(){  // 계정 저장소를 못 쓰던 때 이 기기에만 저장한 대화를 계정 저장소로 옮긴다
+    const li = normIdx(lget("idx")), moved = [];
+    for (const e of li.list){ const b = normTalk(lget("t." + e.id)); if (!b) continue; await talkRef(b.id).set(b); moved.push(entryOf(b)); }
+    await putIdx(x => mergeIdx(x, { v: 1, list: moved, gone: [] }));
+    for (const e of li.list) ldel("t." + e.id);
+    ldel("idx");
+  }
+
+  let pastTop = 0;
+  function showPast(on){  // 묻는 창을 ‘지난 대화’ 목록으로, 또는 다시 대화로
+    if (on === pastOn) return;
+    pastOn = on;
+    if (on){ pastTop = body.scrollTop; clearSel(); if (nat){ try { getSelection().removeAllRanges(); } catch (_) {} nat = ""; } qp.hidden = true; }
+    pastEl.hidden = !on; log.hidden = on; form.hidden = on;
+    headH.textContent = on ? "지난 대화" : "AI Claude에게 묻기";
+    histBtn.textContent = on ? "← 돌아가기" : "지난 대화"; histBtn.setAttribute("aria-pressed", String(on));
+    body.scrollTop = on ? 0 : pastTop;
+    updPill();
+  }
+  histBtn.addEventListener("click", () => { if (pastOn) showPast(false); else openPast(); });
+  const pnote = t => { const p = document.createElement("p"); p.className = "past-note"; p.textContent = t; return p; };
+  async function openPast(){
+    showPast(true);
+    pastEl.replaceChildren(pnote("불러오는 중…"));
+    await pastReady;
+    if (!PAST.kind){ pastEl.replaceChildren(pnote("이 화면에서는 대화를 저장할 수 없어요.")); return; }
+    let failed = false;
+    try { PAST.idx = mergeIdx(PAST.idx || normIdx(null), await readIdx()); } catch (_) { failed = true; }
+    if (pastOn) drawPast(failed);
+  }
+  const DAYS = "일월화수목금토";
+  function dayLabel(ms){
+    const d = new Date(ms), n = new Date(), day = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    if (day === new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime()) return "오늘";
+    if (day === new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1).getTime()) return "어제";
+    return `${d.getFullYear() !== n.getFullYear() ? d.getFullYear() + "년 " : ""}${d.getMonth() + 1}월 ${d.getDate()}일 (${DAYS[d.getDay()]})`;
+  }
+  const timeLabel = ms => new Date(ms).toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
+  function drawPast(failed){
+    const list = PAST.idx ? PAST.idx.list : [], out = [];
+    out.push(pnote(PAST.kind === "db" ? "AI와 나눈 대화는 답이 올 때마다 여기에 저장돼요. 내 Claude 계정에 저장되어 나만 볼 수 있어요." : "AI와 나눈 대화는 답이 올 때마다 이 기기에 저장돼요. 다른 기기에서는 보이지 않아요."));
+    if (failed) out.push(pnote("지금은 저장된 목록을 다 불러오지 못했어요. 잠시 뒤 다시 열어 보세요."));
+    else if (!list.length) out.push(pnote("아직 저장된 대화가 없어요. 이제부터 AI에게 물으면 여기에 저장돼요."));
+    let last = "";
+    for (const e of list){
+      const day = dayLabel(e.up || e.at || Date.now());
+      if (day !== last){ const h = document.createElement("p"); h.className = "past-day"; h.textContent = day; out.push(h); last = day; }
+      out.push(pastItem(e));
+    }
+    pastEl.replaceChildren(...out);
+  }
+  function pastItem(e){  // 대화 하나: 누르면 열고, 옆의 ‘지우기’는 한 번 더 묻고 지운다
+    const it = document.createElement("div"), open = document.createElement("button"), del = document.createElement("button");
+    const sp = (cls, t) => { const s = document.createElement("span"); s.className = cls; s.textContent = t; return s; };
+    it.className = "past-it"; open.type = del.type = "button"; open.className = "past-open"; del.className = "past-del";
+    const w = (e.where || "") + (e.title ? ` · ${e.title}` : "");
+    open.append(sp("past-w", w), sp("past-q", e.q || "(질문)"), sp("past-m", `${e.img ? "그림 · " : ""}질문 ${e.n || 1}개 · ${timeLabel(e.up || e.at || Date.now())}`));
+    del.textContent = "지우기"; del.setAttribute("aria-label", `${w} 대화 지우기`);
+    open.addEventListener("click", () => openSaved(e.id));
+    del.addEventListener("click", () => askDrop(it, e));
+    it.append(open, del);
+    return it;
+  }
+  function askDrop(it, e){  // 잘못 눌러 지우지 않게 한 번 더 묻는다
+    const keep = [...it.childNodes], box = document.createElement("div"), t = document.createElement("span"), yes = document.createElement("button"), no = document.createElement("button");
+    box.className = "past-ask"; t.textContent = "이 대화를 지울까요? 지우면 되살릴 수 없어요.";
+    yes.type = no.type = "button"; yes.className = "past-yes"; yes.textContent = "지우기"; no.textContent = "그대로 두기";
+    box.append(t, yes, no); it.replaceChildren(box); it.classList.add("asking");
+    const back = () => { it.replaceChildren(...keep); it.classList.remove("asking"); };
+    no.addEventListener("click", back);
+    yes.addEventListener("click", async () => {
+      yes.disabled = no.disabled = true; t.textContent = "지우는 중…";
+      try {
+        await dropTalk(e.id); it.remove(); toast("대화를 지웠어요");
+        for (const h of [...pastEl.querySelectorAll(".past-day")]){ const n = h.nextElementSibling; if (!n || !n.classList.contains("past-it")) h.remove(); }  // 대화가 다 지워진 날짜는 뺀다
+        if (!pastEl.querySelector(".past-it")) pastEl.append(pnote("저장된 대화가 없어요."));
+      } catch (_) { back(); toast("지우지 못했어요. 잠시 뒤 다시 해 보세요."); }
+    });
+  }
+  function dropCard(){  // 지금 본문 카드를 비운다: 물은 대화는 작은 카드로 남기고, 묻지 않은 카드는 버린다
+    if (th && th.asked){ const old = threadCard(th); selBox.before(old); th.card = old; }
+    else if (th){ const i = threads.indexOf(th); if (i >= 0) threads.splice(i, 1); }
+  }
+  function activate(t){  // 이 창에 이미 있는 대화를 지금 묻는 대화로: 그 대화를 맨 아래로 옮기고 본문 카드를 크게
+    if (t === th) return;
+    const block = [];
+    for (let n = t.card; n && (n === t.card || !(n === selBox || n.classList.contains("ask-th"))); n = n.nextElementSibling) block.push(n);
+    dropCard();
+    for (const n of block) log.append(n);
+    t.card.replaceWith(selBox); t.card = selBox; th = t;
+    fillCard(t.c);
+  }
+  let opening = "";
+  async function openSaved(id){  // 지난 대화 하나를 창에 다시 연다(본문 카드, 질문과 답). 이어서 물으면 그 대화에 이어서 저장된다
+    const live = threads.find(t => t.sid === id);
+    if (live){ showPast(false); activate(live); clearSel(); expand(live.card); return; }
+    if (opening === id) return;
+    opening = id;
+    let talk = null;
+    try { talk = await loadTalk(id); } catch (_) {}
+    opening = "";
+    if (!talk){ toast("이 대화를 불러오지 못했어요. 잠시 뒤 다시 해 보세요."); return; }
+    if (threads.some(t => t.sid === id)) return;
+    const x = talk.ctx || {};
+    const c = { key: x.key || "saved|" + talk.id, book: talk.book, where: talk.where || "", title: talk.title || "", segs: Array.isArray(x.segs) ? x.segs : [], focus: x.focus || null,
+      whole: !!x.whole, page: Array.isArray(x.page) ? x.page : [], selected: talk.sel || "", ...(talk.img ? { img: talk.img, cap: talk.cap || "" } : {}) };
+    showPast(false); clearSel(); clearImg(); pgClear(); fab.hidden = true; menu.hidden = true;
+    dropCard();
+    log.append(selBox);
+    const at = talk.at || talk.up || Date.now();
+    th = newThread(c, { asked: talk.qa.length, prior: talk.prior || "", sid: talk.id, at, qa: talk.qa });
+    threads.push(th);
+    fillCard(c);
+    log.append(mk("note", `${dayLabel(at)} ${timeLabel(at)}에 나눈 대화예요. 이어서 물으면 이 대화에 이어서 저장돼요.`));
+    const outs = talk.qa.map(q => { log.append(mk("me", q.q)); const o = mk("ai", ""); log.append(o); if (q.m) log.append(mk("model", `답한 모델: ${q.m}`)); return o; });
+    expand(selBox);
+    for (let i = 0; i < outs.length; i++){  // 출처 번호와 원어 풀이까지 처음 받았을 때처럼
+      try { await renderAnswer(outs[i], talk.qa[i].a, talk.qa[i].w || []); } catch (_) { outs[i].textContent = talk.qa[i].a.replace(CITE, ""); }
+      wrapWords(outs[i], ".srcs, .cite");
+    }
   }
 
   form.addEventListener("submit", async e => {
