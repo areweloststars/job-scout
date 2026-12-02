@@ -1603,6 +1603,14 @@ if (!route()) {
     jobs.add(job); renderDock(); updPill();
     t.tail = t.tail.then(() => runJob(job, q)).catch(() => {});  // 같은 본문의 이어지는 질문은 앞의 답을 받은 뒤에(그 답을 바탕으로)
   }
+  // 다른 앱을 보는 동안(이 페이지가 뒤로 가 있는 동안) 휴대폰과 크롬은 페이지를 멈추고 연결을 끊는다(사용자 요청 12/02: “다른 앱 켜서 보는 동안에도 이 앱의 ai 질문 답하기가 작동되게”).
+  // 페이지가 뒤에서 계속 답을 받게 할 방법은 없어서, 그동안 끊긴 질문은 이 화면으로 돌아오면 한 번 저절로 다시 묻는다(다시 물을 때 Claude 사용량이 한 번 더 쓰인다)
+  const NO_RETRY = ["cancelled", "refused", "rate_limited", "session_expired", "prompt_too_large", "empty_completion"];
+  const whenVisible = () => document.visibilityState === "visible" ? Promise.resolve() : new Promise(r => {
+    const f = () => { if (document.visibilityState === "visible"){ document.removeEventListener("visibilitychange", f); r(); } };
+    document.addEventListener("visibilitychange", f);
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) for (const j of jobs) if (j.started && !j.done) j.bg = true; });
   async function runJob(job, q){
     if (job.done) return;
     await slot();
@@ -1610,6 +1618,8 @@ if (!route()) {
     job.started = true;
     const { t, out } = job, signal = job.ctl.signal, turns = t.turns;
     const lastUser = () => turns.length && turns[turns.length - 1].role === "user";
+    let held = true;  // 한꺼번에 쓰는 답의 자리(slot)를 쥐고 있는지
+    try { for (let attempt = 0; ; attempt++){
     let pushed = false;
     try {
       const restore = !turns.length && t.qa.length > 0;  // 다시 연 지난 대화에 이어 묻는 첫 질문: 저장된 질문과 답으로 Claude와의 대화를 다시 세운다
@@ -1645,10 +1655,21 @@ if (!route()) {
       if (job.noImg) after(job, "note", "이 화면에서는 그림을 보내지 못해 그림 설명만 보고 답했어요.");
       const who = res.modelApplied === MODEL ? "Claude Opus 5.5 · 노력 높음(가장 높은 단계)" : TIER[res.modelTierApplied];
       if (who) after(job, "model", `답한 모델: ${who}`);
+      if (job.retried) after(job, "note", "다른 앱을 보는 동안 연결이 끊겨, 이 화면으로 돌아온 뒤 다시 받은 답이에요.");
       remember(t, q, answer, rv.words, who);  // 지난 대화에 저장
       finish(job, null);
     } catch (e) {
       const code = (e && e.code) || "upstream_error";
+      if (attempt === 0 && (job.bg || document.hidden) && !NO_RETRY.includes(code) && !HIDE.includes(code) && !signal.aborted){
+        // 뒤로 가 있는 동안 끊긴 질문: 보낸 질문을 거두고, 이 화면으로 돌아오면 처음부터 다시 묻는다(보인 만큼의 답은 버린다)
+        if (pushed && lastUser()) turns.pop();
+        job.retried = true;
+        unslot(); held = false; await whenVisible(); await slot(); held = true;
+        job.bg = false;
+        if (job.done) break;
+        if (!signal.aborted){ toast("다른 앱을 보는 동안 끊긴 답을 다시 받고 있어요"); continue; }
+        finish(job, "cancelled"); break;  // 기다리는 동안 ‘멈추기’를 눌렀다
+      }
       if (e && e.text && code !== "refused"){
         await renderAnswer(out, e.text).catch(() => { out.textContent = e.text.replace(CITE, ""); });
         out.className = "ask-msg ai"; wrapWords(out, ".srcs, .cite");
@@ -1658,7 +1679,9 @@ if (!route()) {
       if (HIDE.includes(code)){ mode = "copy"; label(); after(job, "note", "이 화면에서는 Claude가 바로 답할 수 없어요. ‘복사해서 묻기’를 누르면 질문이 복사되고, Claude 앱에 붙여 넣어 물어볼 수 있어요."); }
       else if (code !== "cancelled") after(job, "note", SAY[code] || "연결이 끊겼어요. 다시 물어보세요.");
       finish(job, code);
-    } finally { unslot(); }
+    }
+    break;
+    } } finally { if (held) unslot(); }
   }
   function finish(job, code){  // 답이 왔거나(code 없음), 받지 못했거나, 멈춘 질문을 정리한다
     if (job.done) return;
