@@ -146,6 +146,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .v-flash{animation:v-flash 2s ease-out}
 @keyframes v-flash{0%,35%{background:color-mix(in srgb,var(--gold) 24%,transparent)}100%{background:transparent}}
 ::highlight(v-flash){background-color:color-mix(in srgb,var(--gold) 26%,transparent)}
+::highlight(v-pick){background-color:rgba(66,133,244,.32)}  /* 본문에서 눌러 고른 절들(여러 곳, 사용자 요청 12/02) */
+.bt.vv p.v-pick{background:rgba(66,133,244,.32)}  /* 하이라이트를 못 쓰는 브라우저 */
 @media (prefers-reduced-motion: reduce){.v-flash{animation:none}}
 .bible summary:focus-visible{outline:none}
 .bible summary:focus-visible .bt-btn{outline:2px solid var(--gold);outline-offset:2px}
@@ -264,7 +266,7 @@ img.img-on{outline:3px solid #3b78e7;outline-offset:2px}  /* 꾹 눌러 고른 �
 .q-paste{all:unset;display:inline-block;margin:0 .3em;padding:1px 10px;border-radius:999px;font-family:var(--ui);font-size:.75rem;line-height:1.6;color:var(--paper);background:var(--gold);cursor:pointer;vertical-align:.08em}
 .q-paste:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .ask-sel{position:relative}
-.q-paste.q-float{position:absolute;z-index:3;margin:0;box-shadow:0 6px 16px -8px var(--shadow)}  /* 꾹 눌러 고른 만큼(파란 칠) 바로 아래에 뜨는 ‘붙여넣기’(사용자 요청 11/27 4:01) */
+.q-paste.q-float{position:absolute;z-index:3;margin:0;padding:8px 18px;font-size:.9375rem;line-height:1.5;touch-action:manipulation;box-shadow:0 6px 16px -8px var(--shadow)}  /* 꾹 눌러 고른 만큼(파란 칠) 바로 아래에 뜨는 ‘붙여넣기’(사용자 요청 11/27 4:01). 12/02 “붙여넣기 버튼 좀 더 크게 해줘. 잘 안 눌려”: 높이 40px쯤으로 키움 */
 .q-paste.q-float[hidden]{display:none}
 .ask-sel figcaption{margin-top:6px;font-size:.8125rem;color:var(--ink-2)}
 .ask-log{display:grid;gap:10px}
@@ -447,7 +449,7 @@ if (store.get("gospels.done.mrk", null) == null && store.get("mark16.done", null
 const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tabs = $("tabs"), panel = $("ep"), booksNav = $("books");
 let book = null, cur = 0, done = new Set();
-const FULL = new Set(["mat", "mrk", "luk", "jhn", "pro", "psa", "heb", "exo"]);  // 모든 책에서(사용자 요청: 사복음서와 잠언 모두 누가복음처럼, 시편도): AI에게 묻기, 구절 고르기, 나에게 접기, 장·절 제목
+const FULL = new Set(["mat", "mrk", "luk", "jhn", "pro", "psa", "heb", "exo", "deu"]);  // 모든 책에서(사용자 요청: 사복음서와 잠언 모두 누가복음처럼, 시편도): AI에게 묻기, 구절 고르기, 나에게 접기, 장·절 제목
 const U = b => (b && b.unit) || "장";                        // 장을 세는 말: 시편은 ‘편’
 const EPW = b => (b && b.unit === "편") ? "편" : "화";       // 한 회를 부르는 말: 복음서·잠언은 ‘화’, 시편은 ‘편’
 const isMrk = () => !!book && FULL.has(book.id);
@@ -691,6 +693,7 @@ function render(n, e){
 async function select(n, scroll){
   if (!isReady(book, n)) return;
   const b = book; cur = n;
+  document.dispatchEvent(new Event("gospels:chapter"));  // 눌러 고른 절들을 푼다
   [...tabs.children].forEach(t => t.setAttribute("aria-current", +t.dataset.n === n ? "true" : "false"));
   store.set("gospels.last", {b: b.id, n});
   if (scroll === true) panel.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block: "start"});
@@ -750,6 +753,7 @@ if (!route()) {
   };
   const TIER = { complex: "가장 뛰어난 등급", default: "기본 등급", quick: "빠른 등급" };
   let sample = null, mode = "pending", picked = null, timer = 0, canTools = false, canImg = false, pg = null, imgPick = null;  // pg: 한 번 눌러 고른 보통 글, imgPick: 꾹 눌러 고른 그림
+  const vsel = []; let vlast = null;  // 본문에서 눌러 고른 절들(절 번호 sup)과 마지막으로 누른 절(아래 ‘절 여러 개 고르기’)
   const coarse = () => matchMedia("(pointer: coarse)").matches;
   const label = () => { send.textContent = mode === "copy" ? "복사해서 묻기" : "묻기"; };  // 답을 쓰는 동안에도 ‘묻기’(멈추기는 답 자리의 작은 단추)
   const ready = (async () => {
@@ -784,6 +788,7 @@ if (!route()) {
     return ch;
   }
   function span(info){  // 고른 글이 걸친 첫 절과 끝 절 {c1, v1, c2, v2}
+    if (info && info.verses && info.verses.length){ const a = info.verses[0], z = info.verses[info.verses.length - 1]; return { c1: a.c, v1: a.v, c2: z.c, v2: z.v }; }  // 눌러 고른 절들: 첫 절부터 끝 절까지
     const bt = info && info.el.closest(".bt"); if (!bt) return null;
     const sups = [...bt.querySelectorAll("sup")]; let a = null, b = null;
     for (const sup of sups){ const c = info.range.comparePoint(sup, 0); if (c < 0) a = sup; if (c <= 0) b = sup; else break; }
@@ -794,6 +799,12 @@ if (!route()) {
     return { c1, v1, c2, v2 };
   }
   function refOf(info){  // ‘마가복음 15:2’처럼(사용자 요청)
+    if (info && info.verses && info.verses.length > 1){  // 여러 절: ‘잠언 6:6, 8’, ‘잠언 6:6–8, 10’처럼 이어진 절은 묶는다
+      const runs = [];
+      for (const x of info.verses){ const r = runs[runs.length - 1]; if (r && r.c === x.c && x.v === r.b + 1) r.b = x.v; else runs.push({ c: x.c, a: x.v, b: x.v }); }
+      const one = runs.every(r => r.c === runs[0].c);
+      return `${book.name} ` + runs.map((r, i) => (one && i ? "" : `${r.c}:`) + (r.a === r.b ? r.a : `${r.a}–${r.b}`)).join(", ");
+    }
     const x = span(info); if (!x) return "";
     const { c1, v1, c2, v2 } = x, nm = book.name;
     return c1 === c2 ? (v1 === v2 ? `${nm} ${c1}:${v1}` : `${nm} ${c1}:${v1}–${v2}`) : `${nm} ${c1}:${v1}–${c2}:${v2}`;
@@ -823,7 +834,7 @@ if (!route()) {
       document.head.appendChild(s);
     }));
   }
-  const BOOKS66 = ("gen:창세기:ot1,exo:출애굽기:ref,lev:레위기:ot1,num:민수기:ot1,deu:신명기:ot1,jos:여호수아:ot2,jdg:사사기:ot2,rut:룻기:ot2,1sa:사무엘상:ot2,2sa:사무엘하:ot2,"
+  const BOOKS66 = ("gen:창세기:ot1,exo:출애굽기:ref,lev:레위기:ot1,num:민수기:ot1,deu:신명기:ref,jos:여호수아:ot2,jdg:사사기:ot2,rut:룻기:ot2,1sa:사무엘상:ot2,2sa:사무엘하:ot2,"
     + "1ki:열왕기상:ot2,2ki:열왕기하:ot2,1ch:역대상:ot2,2ch:역대하:ot2,ezr:에스라:ot2,neh:느헤미야:ot2,est:에스더:ot2,job:욥기:ot3,psa:시편:ref,pro:잠언:ref,ecc:전도서:ot3,"
     + "sng:아가:ot3,isa:이사야:ot3,jer:예레미야:ot3,lam:예레미야 애가:ot3,ezk:에스겔:ot3,dan:다니엘:ot3,hos:호세아:ot3,jol:요엘:ot3,amo:아모스:ot3,oba:오바댜:ot3,jnh:요나:ot3,"
     + "mic:미가:ot3,nam:나훔:ot3,hab:하박국:ot3,zep:스바냐:ot3,hag:학개:ot3,zec:스가랴:ot3,mal:말라기:ot3,mat:마태복음:ref,mrk:마가복음:ref,luk:누가복음:ref,jhn:요한복음:ref,"
@@ -1269,6 +1280,40 @@ if (!route()) {
   }
   function pickVerse(bt, e){ const sup = supAt(bt, caretAt(e)); return sup ? selectVerse(bt, sup) : null; }  // 누르거나 오른쪽 클릭한 자리의 절을 고른다
 
+  // ── 절 여러 개 고르기(사용자 요청 12/02: “성경 한 절만 누르면 클릭되지만 다른 절 누르면 그것도 같이 클릭되게… 누른 절을 다시 클릭하면 그 절 클릭이 없어지는 식으로”) ──
+  // 본문의 절을 누를 때마다 고른 절에 더하고, 고른 절을 다시 누르면 뺀다. 칠은 CSS 하이라이트로 여러 곳에(브라우저 기본 선택은 한 곳만 칠할 수 있다).
+  // 위의 단추(장·절 | 복사 | AI 질문)는 고른 절 전체로: 장·절은 ‘잠언 6:6, 8’, 복사와 AI 질문의 글은 절 차례대로(떨어진 절 사이에는 ‘…’)
+  const HL = !!(window.CSS && CSS.highlights && window.Highlight);
+  const verseNo = sup => ({ c: chOf(sup.closest(".bt"), sup), v: parseInt(sup.textContent, 10) });
+  function vPaint(){
+    for (const x of document.querySelectorAll(".v-pick")) x.classList.remove("v-pick");
+    if (HL) CSS.highlights.delete("v-pick");
+    const list = vsel.filter(s => s.isConnected); if (!list.length) return;
+    if (HL) CSS.highlights.set("v-pick", new Highlight(...list.map(s => verseRange(s.closest(".bt"), s))));
+    else for (const s of list){ const p = s.closest(".bt.vv p"); if (p) p.classList.add("v-pick"); }  // 하이라이트가 없는 브라우저: 절마다 줄이 나뉜 책은 그 줄을 칠한다
+  }
+  function vInfo(){
+    const list = vsel.filter(s => s.isConnected); vsel.length = 0; vsel.push(...list);
+    if (!list.length) return null;
+    list.sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+    const verses = list.map(verseNo), parts = [];
+    list.forEach((s, i) => {
+      const t = verseRange(s.closest(".bt"), s).toString().replace(/\s+/g, " ").trim(), p = verses[i - 1], v = verses[i];
+      parts.push((p && !(p.c === v.c && v.v === p.v + 1) ? "… " : "") + t);
+    });
+    const last = vlast && list.includes(vlast) ? vlast : list[list.length - 1];
+    return { text: parts.join(" "), range: verseRange(last.closest(".bt"), last), el: list[0].closest(".bt"), verses };
+  }
+  function vShow(){  // 고른 절을 칠하고 단추를 마지막으로 누른 절 아래에 띄운다
+    vPaint();
+    const info = vInfo();
+    if (!info){ if (picked && picked.verses) picked = null; if (!imgPick) fab.hidden = true; return; }
+    picked = info; const ref = refOf(info), x = span(info);
+    fabRef.textContent = ref; fabRef.hidden = !ref; if (x) fabRef.href = gaeUrl(x.c1, x.v1); fabCopy.hidden = !(ref && coarse());
+    place(fab, info);
+  }
+  function vClear(){ if (!vsel.length) return; vsel.length = 0; vlast = null; vPaint(); if (picked && picked.verses) picked = null; }
+
   // ── 대화 줄기(사용자 요청 11/27 4:04: AI에게 물은 뒤 본문을 더 읽다가 다른 본문을 물어도 그 본문으로 답하게) ──
   // 고른 본문마다 대화 줄기가 하나. 다른 본문을 고르면 앞 본문의 카드는 작게 줄어 창에 그대로 남고, 새 본문 카드가 맨 아래에 열린다.
   // 앞의 답을 쓰는 중이어도 기다리지 않고 새 본문을 물을 수 있다: 본문이 다르면 함께 쓰고, 같은 본문의 이어지는 질문은 앞의 답 뒤에 차례로
@@ -1339,11 +1384,12 @@ if (!route()) {
   hs.className = "q-h q-h-s"; he.className = "q-h q-h-e"; hs.hidden = he.hidden = true;
   hs.setAttribute("aria-hidden", "true"); he.setAttribute("aria-hidden", "true");
   body.append(qp, hs, he);  // 창의 스크롤 안에 얹어 글과 함께 움직이게
-  function floatAt(end){  // ‘붙여넣기’를 고른 곳 끝(손잡이) 바로 아래에
+  function floatAt(end){  // ‘붙여넣기’를 고른 곳 끝(손잡이) 아래에
     qp.hidden = false;
     const b = body.getBoundingClientRect(), w = qp.offsetWidth;
     qp.style.left = Math.max(6, Math.min(end.right - b.left - w / 2, body.clientWidth - w - 6)) + "px";
-    qp.style.top = (end.bottom - b.top + body.scrollTop + 26) + "px";
+    // 손잡이(20px)와 그 둘레의 잡는 자리(14px) 밑으로 8px 띄운다. 예전(+26px)에는 단추 위쪽이 손잡이의 잡는 자리에 걸려, 누르면 손잡이가 잡혔다(12/02)
+    qp.style.top = (end.bottom - b.top + body.scrollTop + 42) + "px";
   }
   function drawSel(){
     const ws = qWords(); ws.forEach((w, i) => w.classList.toggle("sel", qa >= 0 && i >= qa && i <= qb));
@@ -1437,7 +1483,7 @@ if (!route()) {
   }
   function openAsk(info){
     const c = context(info), changed = !th || th.c.key !== c.key;
-    clearSel(); clearImg(); pgClear();
+    clearSel(); clearImg(); pgClear(); vClear();
     if (changed){
       if (th && th.asked){  // 앞 본문의 대화는 창에 그대로 두고 카드만 작게 줄인다. 새 본문 카드는 맨 아래에(앞의 답은 멈추지 않고 계속 쓴다)
         const old = threadCard(th); selBox.before(old); th.card = old; log.append(selBox);
@@ -1885,7 +1931,7 @@ if (!route()) {
   $("ask-x").addEventListener("click", collapse);
   // 맨 위와 화 맨 아래 ‘AI에게 물어보기’: 글을 고르지 않고, 지금 읽는 화의 줄거리를 함께 보낸다
   document.addEventListener("click", e => { if (isMrk() && e.target instanceof Element && e.target.closest("#ask-top, #ask-ch")) openAsk(null); });
-  document.addEventListener("gospels:book", () => { collapse(); fab.hidden = true; menu.hidden = true; });  // 다른 책으로 가면 접는다(쓰던 답은 계속)
+  document.addEventListener("gospels:book", () => { collapse(); vClear(); fab.hidden = true; menu.hidden = true; });  // 다른 책으로 가면 접는다(쓰던 답은 계속)
 
   async function copyText(t){
     try { await navigator.clipboard.writeText(t); return true; } catch (_) {}
@@ -1909,7 +1955,8 @@ if (!route()) {
     if (pg && (!sel || sel.isCollapsed || sel.toString() !== pg.text)) pgClear();  // 한 번 눌러 고른 낱말이 풀리면 손잡이도
     clearTimeout(timer);
     timer = setTimeout(() => {
-      const info = readSel(); if (!info){ if (!imgPick) fab.hidden = true; return; }  // 꾹 눌러 고른 그림의 단추는 그대로
+      const info = readSel(); if (!info){ if (!imgPick && !vsel.length) fab.hidden = true; return; }  // 꾹 눌러 고른 그림, 눌러 고른 절들의 단추는 그대로
+      vClear();  // 끌어서 고른 글(또는 한 번 눌러 고른 낱말)이 생기면 눌러 고른 절들은 푼다
       picked = info; const ref = refOf(info), x = span(info);
       fabRef.textContent = ref;  // ↗ 표시 없이(사용자 요청)
       fabRef.hidden = !ref; if (x) fabRef.href = gaeUrl(x.c1, x.v1); fabCopy.hidden = !(ref && coarse());  // 휴대폰에는 오른쪽 클릭이 없어 복사 단추를 함께
@@ -1919,23 +1966,31 @@ if (!route()) {
   fab.addEventListener("pointerdown", e => e.preventDefault());  // 누르는 동안 고른 글이 풀리지 않게
   fabAsk.addEventListener("click", () => openAsk(picked || readSel()));
   fabCopy.addEventListener("click", () => copySel(picked || readSel()));
-  // 마가복음 본문: 한 번 누르면 그 절 전체를 고르고 장·절을 보여 준다. 같은 절을 다시 누르면 푼다(사용자 요청)
-  document.addEventListener("pointerdown", () => { wasSup = ours ? ours.sup : null; }, true);
+  // 본문: 한 번 누르면 그 절 전체를 고르고 장·절을 보여 준다(사용자 요청). 12/02부터 다른 절을 누르면 함께 골라지고, 고른 절을 다시 누르면 그 절만 풀린다
   document.addEventListener("click", e => {
     if (!isMrk() || e.button !== 0 || !(e.target instanceof Element)) return;
     const bt = e.target.closest(".pt .bt"); if (!bt || e.target.closest(".bt-foot, .ch, a, button")) return;
-    const sel = getSelection(); if (sel && !sel.isCollapsed && !(ours && sel.toString() === ours.text)) return;  // 끌어서 고른 글은 그대로 둔다
+    const sel = getSelection(); if (sel && !sel.isCollapsed) return;  // 끌어서 고른 글은 그대로 둔다
     const sup = supAt(bt, caretAt(e)); if (!sup) return;
-    if (sup === wasSup){ sel.removeAllRanges(); ours = null; fab.hidden = true; return; }
-    selectVerse(bt, sup);
+    const i = vsel.indexOf(sup);
+    if (i >= 0) vsel.splice(i, 1); else { vsel.push(sup); vlast = sup; }
+    vShow();
   });
+  // 본문과 단추·묻는 창 밖을 누르면 고른 절들을 푼다(‘본문 접기’도). 다른 장·책으로 가도
+  document.addEventListener("click", e => {
+    if (!vsel.length || !(e.target instanceof Element)) return;
+    if (e.target.closest(".pt .bt, #ask-fab, #ask, #ask-menu, #ask-dock, #toast")) return;
+    vClear(); if (!imgPick && !readSel()) fab.hidden = true;
+  });
+  document.addEventListener("gospels:chapter", () => { vClear(); if (!imgPick) fab.hidden = true; });
   document.addEventListener("contextmenu", e => {
     if (!isMrk() || !matchMedia("(pointer: fine)").matches || !(e.target instanceof Element) || e.target.closest("#ask, #ask-menu")) return;
     let info = readSel();
     const bt = e.target.closest(".bt");
     if (bt && !e.target.closest(".bt-foot")){  // 고른 글 밖의 절 위에서 누르면 그 절을 새로 고른다
-      const at = caretAt(e);
-      if (!info || !(at && info.range.isPointInRange(at.startContainer, at.startOffset))) info = pickVerse(bt, e) || info;
+      const at = caretAt(e), sup = supAt(bt, at);
+      if (sup && vsel.includes(sup)) info = vInfo();  // 눌러 고른 절들 위에서 누르면 그 절들 그대로
+      else if (!info || !(at && info.range.isPointInRange(at.startContainer, at.startOffset))){ vClear(); info = pickVerse(bt, e) || info; }
     }
     if (!info) return;
     e.preventDefault(); picked = info; fab.hidden = true;
