@@ -8,7 +8,7 @@
 - 그림은 모두 퍼블릭 도메인(CC0 포함). 티소 그림은 브루클린 미술관 원본, 그 밖은 메트로폴리탄 미술관 Open Access, 미국 의회도서관, 위키미디어 공용
 - 인용은 개역한글판(10/28부터, 그 전에는 개역개정), 헬라어는 SBLGNT, 히브리어는 WLC와 스크립트로 대조
 - 장마다 읽는 시간을 분당 475자로 자동 계산 (약 4~9분)
-- 아티팩트: https://claude.ai/artifact/3joQGgqopk3RHkes8hmSwD
+- 아티팩트: https://claude.ai/artifact/6AVg2PEX8uMQUbf3xUh4Xk (12/02부터. 예전: https://claude.ai/artifact/3joQGgqopk3RHkes8hmSwD, PLAN-gospels.md의 ‘계정과 아티팩트’)
 
 ## 논점 목록 초안 (약 116개, 개역개정 소제목 기준)
 | 장 | 논점(본문 범위) |
