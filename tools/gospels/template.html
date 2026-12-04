@@ -279,7 +279,7 @@ img.img-on{outline:3px solid #3b78e7;outline-offset:2px}  /* 꾹 눌러 고른 �
 .w-stop:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .w-card{display:block;margin:12px 0 2px;padding:10px 10px 8px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);cursor:pointer;transition:opacity .25s ease;-webkit-tap-highlight-color:transparent}  /* 답을 기다리는 동안 보여 주는 그림과 설명(사용자 요청 12/04: 게임 로딩 화면처럼) */
 .w-card.w-fade{opacity:0}
-.w-card img{display:block;width:100%;height:auto;max-height:min(42vh,280px);object-fit:contain;border-radius:6px}
+.w-card img{display:block;width:100%;height:clamp(150px,30vh,250px);object-fit:contain;border-radius:6px}  /* 높이를 정해 두어 그림이 바뀌어도 카드 높이가 그대로(12/04 저녁) */
 .w-card .w-where{margin:8px 0 2px;font-family:var(--ui);font-size:.8125rem;font-weight:600;color:var(--gold)}
 .w-card figcaption{font-family:var(--ui);font-size:.8125rem;line-height:1.6;color:var(--ink-2)}
 @media (prefers-reduced-motion: reduce){.w-card{transition:none}}
@@ -556,23 +556,23 @@ panel.addEventListener("click", ev => {
 
 const qm = s => s.replace(/[“”‘’]/g, '<span class="qm">$&</span>');  // 따옴표를 작게 표시하려고 감싼다
 // 요점 범위를 ‘마가복음 1:2 – 1:8’처럼 책 이름과 장:절을 다 적어 보인다(사용자 요청). 장을 넘는 범위('13:53–14:2')와 한 절('1:1')도
-function rangeLabel(r){
-  if (isMrk()){  // 마가·누가복음: ‘14장 53절 – 14장 65절’처럼 장과 절을 글로(사용자 요청)
+function rangeLabel(r, bk = book){  // bk: 다른 책(다시 연 지난 대화의 그림 카드)이면 그 책 이름과 단위로
+  if (bk && FULL.has(bk.id)){  // 마가·누가복음: ‘14장 53절 – 14장 65절’처럼 장과 절을 글로(사용자 요청)
     let ch = "";
     const parts = r.split(/,\s*/).map(part => {
       const m = /^(?:(\d+):)?(\d+)(?:–(?:(\d+):)?(\d+))?$/.exec(part);
       if (!m || !(m[1] || ch)) return part;
       if (m[1]) ch = m[1];
-      const a = `${ch}${U(book)} ${m[2]}절`;
+      const a = `${ch}${U(bk)} ${m[2]}절`;
       if (!m[4]) return a;
-      const b = `${m[3] || ch}${U(book)} ${m[4]}절`; if (m[3]) ch = m[3];
+      const b = `${m[3] || ch}${U(bk)} ${m[4]}절`; if (m[3]) ch = m[3];
       return `${a} – ${b}`;
     });
-    return `${book.name} ${parts.join(", ")}`;
+    return `${bk.name} ${parts.join(", ")}`;
   }
   const m = /^(\d+):(\d+)(?:–(?:(\d+):)?(\d+))?$/.exec(r);
-  if (!m) return `${book.name} ${r}`;
-  return m[4] ? `${book.name} ${m[1]}:${m[2]} – ${m[3] || m[1]}:${m[4]}` : `${book.name} ${m[1]}:${m[2]}`;
+  if (!m) return `${bk.name} ${r}`;
+  return m[4] ? `${bk.name} ${m[1]}:${m[2]} – ${m[3] || m[1]}:${m[4]}` : `${bk.name} ${m[1]}:${m[2]}`;
 }
 // 앞 절로 돌아가기(사용자 요청 11/27: “13절 읽다가 12절 기억이 안 나니까 위의 12절을 읽을 수 있게, 본문 접기 왼쪽에 작게”).
 // 요점 첫 절의 바로 앞 절이 이 화면의 다른 요점에 있으면 ‘↑ 12절’을 단다. 누르면 그 요점 본문을 펼쳐 그 절로 올라가 잠깐 표시하고,
@@ -1615,8 +1615,27 @@ if (!route()) {
       where: [(p.querySelector(".pt-r")?.textContent || "").trim(), (p.querySelector("h3")?.textContent || "").trim()].filter(Boolean).join(" · "),
       cap: (p.querySelector(".pic figcaption")?.textContent || "").replace(/\s+/g, " ").trim() }));
   }
-  function loadCard(out, c){
-    const slides = slidesFor(c); if (!slides.length) return;
+  // 지금 화면에 없는 장(다른 장·다른 책의 지난 대화를 다시 열어 이어 물을 때)은 화면의 요점 대신 그 장 데이터에서 같은 꼴로 만든다(12/04 저녁)
+  const ctxCh = c => { const m = /^p(\d+)-(\d+)\|/.exec(c && c.key || ""), s0 = c && (c.focus || (c.segs || [])[0]); return { n: m ? +m[1] : s0 ? s0.c1 : 0, i: m ? +m[2] - 1 : -1 }; };
+  const onPage = c => !c || !c.book || (!!book && c.book === book.id && (!ctxCh(c).n || ctxCh(c).n === cur));
+  async function slidesData(c){
+    const b = byId[c.book]; if (!b) return [];
+    const { n, i } = ctxCh(c), txt = h => { const d = document.createElement("div"); d.innerHTML = String(h || ""); return d.textContent.replace(/\s+/g, " ").trim(); };
+    const abs = u => { try { return new URL(u, location.href).href; } catch (_) { return u; } };
+    let e = null; if (n && isReady(b, n)) try { e = await loadChapter(b.id, n); } catch (_) {}
+    const pts = ((e && e.points) || []).map((p, k) => ({ p, k })).filter(x => x.p.img);
+    if (!pts.length) return b.plate ? [{ src: b.plate.img, alt: b.plate.alt || "", where: b.name, cap: txt(b.plate.cap) }] : [];
+    let s = c.img ? pts.findIndex(x => abs(x.p.img) === abs(c.img)) : -1;
+    if (s < 0 && i >= 0) s = pts.findIndex(x => x.k >= i);
+    if (s < 0) s = 0;
+    return pts.slice(s).concat(pts.slice(0, s)).map(({ p }) => ({ src: p.img, alt: p.alt || "", where: [rangeLabel(p.r, b), p.t].filter(Boolean).join(" · "), cap: txt(p.cap) }));
+  }
+  function loadCard(out, c, job){
+    if (!onPage(c)){ slidesData(c).then(sl => { if (out.isConnected && out.classList.contains("wait")){ cardOf(out, sl); if (job && job.fit) job.fit(); } }, () => {}); return; }
+    cardOf(out, slidesFor(c));
+  }
+  function cardOf(out, slides){
+    if (!slides.length) return;
     const card = document.createElement("figure"), img = document.createElement("img"), where = document.createElement("p"), cap = document.createElement("figcaption");
     card.className = "w-card"; where.className = "w-where"; img.decoding = "async";
     card.append(img, where, cap);
@@ -1634,13 +1653,30 @@ if (!route()) {
       card.addEventListener("click", e => { e.stopPropagation(); clearInterval(tm); next(); tm = setInterval(next, 9000); });  // 누르면 다음 그림
     }
   }
+  // 묻기를 누르면 바로 ‘답변 준비 중’과 그림 카드가 보이게 창을 내린다(사용자 요청 12/04 저녁, 스크린샷 2장: “지금은 채팅 입력하고 나서 기다리고
+  // 스크롤을 내리고 나서야 그림이 보이는데, 채팅 입력하고 나서 바로 보이게 해주라”). 질문 말풍선까지 함께 들어가면 질문부터, 아니면 ‘답변 준비 중’부터.
+  // 휴대폰 자판이 내려가며 창 크기가 바뀌거나 카드가 늦게 붙으면(다른 장 데이터) 한 번 더 맞추고, 그사이 사람이 창을 움직였으면 그만둔다.
+  // 옮기는 것은 묻는 그 순간뿐이고, 답이 쓰이거나 온 뒤에는 읽던 자리를 그대로 둔다(11/26 요청)
+  function showWait(job){
+    let mine = -1;
+    job.fit = () => {
+      if (job.done || sheet.hidden || pastOn || !job.out.isConnected || !job.out.classList.contains("wait")) return;
+      if (mine >= 0 && Math.abs(body.scrollTop - mine) > 2) return;  // 사람이 창을 움직였다
+      const b = body.getBoundingClientRect(), w = job.out.getBoundingClientRect(), q = job.me.getBoundingClientRect();
+      body.scrollTop += (w.bottom - q.top <= b.height - 16 ? q.top : w.top) - b.top - 8;
+      mine = body.scrollTop; updPill();
+    };
+    requestAnimationFrame(() => job.fit());
+    setTimeout(() => job.fit(), 400);
+  }
   function askClaude(q, t){
     const first = !t.asked++, me = say("me", q), out = mk("ai wait", "");
     out.innerHTML = WAIT_HTML;
     const stop = document.createElement("button"); stop.type = "button"; stop.className = "w-stop"; stop.textContent = "멈추기"; out.append(stop);
-    loadCard(out, t.c);
     log.append(out);
     const job = { t, me, out, last: out, first, ctl: new AbortController(), started: false, done: false };
+    loadCard(out, t.c, job);
+    if (!sheet.hidden && !pastOn) showWait(job);  // 묻기를 누르면 바로 그림 카드가 보이게(앱을 다시 열어 저절로 다시 묻는 때는 창이 접혀 있어 그대로)
     stop.addEventListener("click", () => { if (job.done) return; job.ctl.abort(); if (!job.started) finish(job, "cancelled"); });  // 차례를 기다리던 질문은 바로 거둔다
     jobs.add(job); pendAdd(job, q); renderDock(); updPill();
     t.tail = t.tail.then(() => runJob(job, q)).catch(() => {});  // 같은 본문의 이어지는 질문은 앞의 답을 받은 뒤에(그 답을 바탕으로)
