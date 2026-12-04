@@ -8,6 +8,7 @@ const META = {
 "kicker": "ΚΑΤΑ ΜΑΘΘΑΙΟΝ",
 "chapters": 28,
 "abbr": "마",
+"bundle": true,
 "plate": {
 "img": "images/mat/05-1.jpg",
 "alt": "산 위에 앉아 무리를 가르치시는 예수",
@@ -67,6 +68,7 @@ const META = {
 "kicker": "ΚΑΤΑ ΜΑΡΚΟΝ",
 "chapters": 16,
 "abbr": "막",
+"bundle": true,
 "plate": {
 "img": "images/p07-03.jpg",
 "alt": "갈릴리 호숫가 바위에 앉아 무리를 가르치시는 예수",
@@ -114,6 +116,7 @@ const META = {
 "kicker": "ΚΑΤΑ ΛΟΥΚΑΝ",
 "chapters": 24,
 "abbr": "눅",
+"bundle": true,
 "plate": {
 "img": "images/luk/15-3.jpg",
 "alt": "돌아온 아들을 끌어안는 아버지",
@@ -169,6 +172,7 @@ const META = {
 "kicker": "ΚΑΤΑ ΙΩΑΝΝΗΝ",
 "chapters": 21,
 "abbr": "요",
+"bundle": true,
 "plate": {
 "img": "images/jhn/01-5.jpg",
 "alt": "요단 강가에서 멀리 오시는 예수를 바라보는 세례 요한과 무리",
