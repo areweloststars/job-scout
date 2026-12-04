@@ -207,6 +207,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .ask-fab > :not([hidden]) ~ :not([hidden]){border-left:1px solid var(--rule)}  /* 보이는 단추 사이에만 칸막이(‘AI 질문’만 뜰 때 왼쪽에 선이 남던 것, 11/28) */
 .fab-ref{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.78rem;color:var(--gold);text-decoration:none;font-variant-numeric:tabular-nums}  /* 고른 절의 장·절: 누르면 개역개정의 그 절로(사용자 요청) */
 .fab-ref:hover{text-decoration:underline}
+.ask-fab > #fab-ask{padding:0 18px 0 8px}  /* ‘AI 질문’만 오른쪽으로 넓게(12/04 사용자 요청: “AI 질문 버튼만 조금 더 오른쪽으로 길게 만들어줘”) */
 .fab-b:focus-visible,.ask-menu button:focus-visible,.ask-x:focus-visible,.ask-send:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .ask-menu{position:absolute;z-index:47;min-width:180px;padding:6px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);box-shadow:0 16px 32px -16px var(--shadow);display:grid}
 .ask-menu button{all:unset;padding:9px 12px;border-radius:8px;font-family:var(--ui);font-size:.9375rem;color:var(--ink);cursor:pointer}
@@ -1616,7 +1617,7 @@ if (!route()) {
       where: [(p.querySelector(".pt-r")?.textContent || "").trim(), (p.querySelector("h3")?.textContent || "").trim()].filter(Boolean).join(" · "),
       cap: (p.querySelector(".pic figcaption")?.textContent || "").replace(/\s+/g, " ").trim() }));
   }
-  const SLIDE_MS = 13000;  // 그림 하나를 보여 주는 시간(12/04 사용자 요청 “그림 화면 바뀌기 전에 보여지는 시간 지금보다 조금 더 늘려줘”: 9초 → 13초)
+  const SLIDE_MS = 11000;  // 그림 하나를 보여 주는 시간(12/04 사용자 요청: 9초 → “조금 더 늘려줘” 13초 → “13초에서 11초로 바꿔줘” 11초)
   function loadCard(out, c){
     const slides = slidesFor(c); if (!slides.length) return;
     const card = document.createElement("figure"), img = document.createElement("img"), where = document.createElement("p"), cap = document.createElement("figcaption");
