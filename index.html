@@ -1624,13 +1624,14 @@ if (!route()) {
     card.className = "w-card"; where.className = "w-where"; img.decoding = "async";
     card.append(img, where, cap);
     let k = 0, tm = 0;
-    // 그림을 크게(12/04 사용자 요청: “사진이 너무 작아”): 창 안에 ‘답변 준비 중’ 줄, 그림, 금색 제목 첫 줄까지 보이게 그림 높이를 정하고, 설명은 그 아래로 이어 읽는다(창을 올려 읽음).
-    // 처음에는 설명까지 한 번에 다 보이게 그림을 줄였는데, 설명이 긴 그림은 120px 남짓으로 너무 작았다. 창이 접혀 있으면 기본 높이 그대로
+    // 그림 크기: 창 안에 ‘답변 준비 중’ 줄, 그림, 금색 제목, 그림 설명이 한 번에 다 보이는 만큼 크게(설명 길이가 그림마다 달라 바꿀 때마다 다시 잰다). 창이 접혀 있으면 기본 높이 그대로.
+    // 12/04 처음에도 설명까지 다 보이게 했는데, 그때는 창이 화면 아래쪽 일부라 설명이 긴 그림은 120px 남짓이었다(“사진이 너무 작아”) → 그림을 먼저 크게 하고 설명은 아래로 미뤘다.
+    // 12/05 창이 화면 전체가 된 뒤 “그림 크기 나오는 건 좋은데 밑에 그림 설명이 안 보여. 보이게 해줘” → 넓어진 창에서 다시 설명까지 다 보이게
     const fit = () => {
       if (sheet.hidden || !out.isConnected || body.clientHeight < 240) return;
-      const top = img.getBoundingClientRect().top - out.getBoundingClientRect().top;  // ‘답변 준비 중’ 줄과 카드 위 여백
-      const line = parseFloat(getComputedStyle(where).lineHeight) || 20;
-      img.style.maxHeight = Math.max(160, Math.min(480, body.clientHeight - top - line - 30)) + "px";
+      const ir = img.getBoundingClientRect(), top = ir.top - out.getBoundingClientRect().top;  // ‘답변 준비 중’ 줄과 카드 위 여백
+      const below = card.getBoundingClientRect().bottom - ir.bottom;  // 금색 제목, 그림 설명, 카드 아래 여백
+      img.style.maxHeight = Math.max(160, Math.min(480, body.clientHeight - top - below - 24)) + "px";
     };
     img.addEventListener("load", fit);
     const show = () => { const s = slides[k % slides.length]; img.src = s.src; img.alt = s.alt; where.textContent = s.where; cap.textContent = s.cap; fit(); };
@@ -1661,8 +1662,10 @@ if (!route()) {
         body.scrollTo({ top: body.scrollTop + d, behavior: reduceMotion ? "auto" : "smooth" });
       };
       requestAnimationFrame(go);
-      const im = out.querySelector(".w-card img"), t0 = performance.now();  // 그림이 늦게 뜨면 높이가 바뀌므로 한 번 더(곧바로 뜬 경우에만)
-      if (im) im.addEventListener("load", () => { if (performance.now() - t0 < 2500) requestAnimationFrame(go); }, { once: true });
+      // 그림이 늦게 뜨면 높이가 바뀌므로 한 번 더(그사이 창을 손으로 굴리지 않았을 때만. 12/05까지는 2.5초 안에 뜬 경우에만이라, 늦게 뜨면 카드가 아래로 밀려 설명이 가려졌다)
+      const im = out.querySelector(".w-card img"); let moved = false; const mark = () => { moved = true; };
+      body.addEventListener("touchstart", mark, { once: true, passive: true }); body.addEventListener("wheel", mark, { once: true, passive: true });
+      if (im) im.addEventListener("load", () => { if (!moved) requestAnimationFrame(go); }, { once: true });
     }
     const job = { t, me, out, last: out, first, ctl: new AbortController(), started: false, done: false };
     stop.addEventListener("click", () => { if (job.done) return; job.ctl.abort(); if (!job.started) finish(job, "cancelled"); });  // 차례를 기다리던 질문은 바로 거둔다
