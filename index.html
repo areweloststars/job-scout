@@ -1616,23 +1616,31 @@ if (!route()) {
       where: [(p.querySelector(".pt-r")?.textContent || "").trim(), (p.querySelector("h3")?.textContent || "").trim()].filter(Boolean).join(" · "),
       cap: (p.querySelector(".pic figcaption")?.textContent || "").replace(/\s+/g, " ").trim() }));
   }
+  const SLIDE_MS = 13000;  // 그림 하나를 보여 주는 시간(12/04 사용자 요청 “그림 화면 바뀌기 전에 보여지는 시간 지금보다 조금 더 늘려줘”: 9초 → 13초)
   function loadCard(out, c){
     const slides = slidesFor(c); if (!slides.length) return;
     const card = document.createElement("figure"), img = document.createElement("img"), where = document.createElement("p"), cap = document.createElement("figcaption");
     card.className = "w-card"; where.className = "w-where"; img.decoding = "async";
     card.append(img, where, cap);
     let k = 0, tm = 0;
-    const show = () => { const s = slides[k % slides.length]; img.src = s.src; img.alt = s.alt; where.textContent = s.where; cap.textContent = s.cap; };
+    // 창 안에 ‘답변 준비 중’과 카드가 한 번에 다 보이게 그림 높이를 맞춘다(설명 길이가 그림마다 달라 바꿀 때마다). 창이 접혀 있으면 기본 높이 그대로
+    const fit = () => {
+      if (sheet.hidden || !out.isConnected || body.clientHeight < 240) return;
+      const extra = out.offsetHeight - img.offsetHeight;
+      img.style.maxHeight = Math.max(120, Math.min(300, body.clientHeight - extra - 20)) + "px";
+    };
+    img.addEventListener("load", fit);
+    const show = () => { const s = slides[k % slides.length]; img.src = s.src; img.alt = s.alt; where.textContent = s.where; cap.textContent = s.cap; fit(); };
     const next = () => {
       if (!out.isConnected || !out.classList.contains("wait")){ clearInterval(tm); return; }  // 답이 왔거나 멈췄다
       k++;
       if (reduceMotion){ show(); return; }
       card.classList.add("w-fade"); setTimeout(() => { show(); card.classList.remove("w-fade"); }, 250);
     };
-    show(); out.append(card);
+    show(); out.append(card); out._fit = fit;
     if (slides.length > 1){
-      tm = setInterval(next, 9000);
-      card.addEventListener("click", e => { e.stopPropagation(); clearInterval(tm); next(); tm = setInterval(next, 9000); });  // 누르면 다음 그림
+      tm = setInterval(next, SLIDE_MS);
+      card.addEventListener("click", e => { e.stopPropagation(); clearInterval(tm); next(); tm = setInterval(next, SLIDE_MS); });  // 누르면 다음 그림
     }
   }
   function askClaude(q, t){
@@ -1641,6 +1649,18 @@ if (!route()) {
     const stop = document.createElement("button"); stop.type = "button"; stop.className = "w-stop"; stop.textContent = "멈추기"; out.append(stop);
     loadCard(out, t.c);
     log.append(out);
+    // 물으면 바로 그림 카드가 보이게 ‘답변 준비 중’을 창 맨 위로 옮긴다(12/04 사용자 요청: “채팅 입력하고 나서 바로 왼쪽 사진처럼 보이게”.
+    // 그 전에는 11/26 요청대로 읽던 자리를 두고 ‘새 답을 쓰고 있어요 ↓’만 띄웠다). 답이 오면 그 자리에서 답의 처음부터 읽게 된다
+    if (!sheet.hidden){
+      const go = () => {
+        if (out._fit) out._fit();
+        const d = out.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
+        body.scrollTo({ top: body.scrollTop + d, behavior: reduceMotion ? "auto" : "smooth" });
+      };
+      requestAnimationFrame(go);
+      const im = out.querySelector(".w-card img"), t0 = performance.now();  // 그림이 늦게 뜨면 높이가 바뀌므로 한 번 더(곧바로 뜬 경우에만)
+      if (im) im.addEventListener("load", () => { if (performance.now() - t0 < 2500) requestAnimationFrame(go); }, { once: true });
+    }
     const job = { t, me, out, last: out, first, ctl: new AbortController(), started: false, done: false };
     stop.addEventListener("click", () => { if (job.done) return; job.ctl.abort(); if (!job.started) finish(job, "cancelled"); });  // 차례를 기다리던 질문은 바로 거둔다
     jobs.add(job); pendAdd(job, q); renderDock(); updPill();
