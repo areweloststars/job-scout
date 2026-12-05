@@ -1,7 +1,7 @@
 # 개역한글판(1961, 2012년 저작권 만료) 본문을 한국어 위키문헌에서 받아 절별 JSON으로 저장한다.
 # python3 tools/gospels/dl_han.py <폴더>        →  다섯 책(사복음서와 잠언): <폴더>/han-mat.json 등 {장: {"verses": {절: 본문}}}
 # python3 tools/gospels/dl_han.py <폴더> all    →  성경 66권 모두(AI가 다른 구절을 찾아볼 때 쓰는 data/ref/bible-*.js용)
-import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 FIVE = ('mat', 'mrk', 'luk', 'jhn', 'pro')
 # 책 코드(대한성서공회 누리집 주소에 쓰는 것과 같다)와 위키문헌 쪽 이름(개역한글판 책 이름)
@@ -21,23 +21,36 @@ PAGE = {'lam': '예레미야애가', '1jn': '요한1서', '2jn': '요한2서', '
 # 위키문헌 본문이 대한성서공회 개역한글(bskorea.or.kr, version=HAN)과 다른 곳: 공회 본문으로 바로잡는다
 FIX = {
     'psa': {('51', '14'): '하나님이여 나의 구원의 하나님이여 피 흘린 죄에서 나를 건지소서 내 혀가 주의 의를 높이 노래하리이다'},  # 위키문헌은 뒷부분이 빠짐
+    'rev': {  # 위키문헌은 ‘들을지어다’·‘볼지어다’·‘알지라’, 2:12는 ‘죄우에’(오타). 1–3장만 공회 본문과 대조했다(12/05)
+        ('2', '7'): '귀 있는 자는 성령이 교회들에게 하시는 말씀을 들을찌어다 이기는 그에게는 내가 하나님의 낙원에 있는 생명나무의 과실을 주어 먹게 하리라',
+        ('2', '12'): '버가모 교회의 사자에게 편지하기를 좌우에 날선 검을 가진 이가 가라사대',
+        ('2', '22'): '볼찌어다 내가 그를 침상에 던질터이요 또 그로 더불어 간음하는 자들도 만일 그의 행위를 회개치 아니하면 큰 환난 가운데 던지고',
+        ('2', '23'): '또 내가 사망으로 그의 자녀를 죽이리니 모든 교회가 나는 사람의 뜻과 마음을 살피는 자인줄 알찌라 내가 너희 각 사람의 행위대로 갚아 주리라',
+        ('2', '29'): '귀 있는 자는 성령이 교회들에게 하시는 말씀을 들을찌어다',
+    },
 }
 URL = 'https://ko.wikisource.org/w/index.php?title={}&action=raw'
 UA = 'bible-study-page/1.0 (personal Bible study; low-volume)'  # 누구의 프로젝트인지 드러내지 않는 이름
 
 
+def clean(text):
+    text = html.unescape(re.sub(r'\{\{[^}]*\}\}|<[^>]+>', '', text))
+    # 위키문헌 본문은 침례교판 표기(침례)라, 1961년 개역한글판 표기(세례)로 되돌린다
+    return re.sub(r'\s+', ' ', text).strip().replace('침례', '세례')
+
+
 def parse(raw):
-    out, ch = {}, None
+    out, ch, v = {}, None, None
     for line in raw.splitlines():
         m = re.match(r'==\s*(\d+)\s*(?:장|편)\s*==', line)  # 시편은 ‘편’
         if m:
-            ch = m[1]; out[ch] = {'verses': {}}; continue
+            ch = m[1]; out[ch] = {'verses': {}}; v = None; continue
         m = re.match(r'\{\{절\|(\d*)\|(\d*)\}\}\s*(.*)', line)
         if m and ch:
             v = m[2] or '1'  # 장 첫 절은 {{절|장|}}, 나머지는 {{절||절}}
-            text = re.sub(r'\{\{[^}]*\}\}|<[^>]+>', '', m[3])
-            # 위키문헌 본문은 침례교판 표기(침례)라, 1961년 개역한글판 표기(세례)로 되돌린다
-            out[ch]['verses'][v] = re.sub(r'\s+', ' ', text).strip().replace('침례', '세례')
+            out[ch]['verses'][v] = clean(m[3])
+        elif line.startswith('<br>') and v:  # 긴 절이 다음 줄로 이어지는 쪽(요한계시록, 12/05): 그 절에 붙인다
+            out[ch]['verses'][v] = (out[ch]['verses'][v] + ' ' + clean(line)).strip()
     return out
 
 
