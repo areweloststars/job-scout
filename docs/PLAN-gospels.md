@@ -228,6 +228,11 @@
   - 1시간마다 ‘작업 자동 이어하기’(trig_012PCmRZJ3aZnq57Sva6Wo7A)가 이 세션으로 들어와 이어 간다. 다 끝나면 끈다(update_trigger enabled=false).
 - 진행:
   - [x] 창세기 1–3장(요점 20개, 그림 8점과 속표지, 아티팩트 v26, 커밋 852f5b0)
+  - [x] 창세기 4–6장(그림 3점: 목자, 휘슬러 〈대장간〉, 라위컨 〈노아의 방주를 짓다〉, 아티팩트 v27)
+    - 5장은 그림 없음. 데 브리 〈식사 전에 기도하는 에녹의 가족〉(RP-P-BI-5238)은 벗은 아이들이 있어 뺐다.
+  - [x] 창세기 7–9장(그림 3점: 판 시헴 〈방주로 들어가다〉, 피카르 공방 〈올리브 가지를 문 비둘기〉, 볼스베르트·루벤스 〈무지개가 있는 풍경〉 왼쪽 부분, 아티팩트 v28)
+    - 9:20–23은 ‘옷을 벗고 잠든 일’ 정도로만 적고, 9:25 가나안 저주는 민족을 낮추는 근거가 아니라고 설명에 밝혔다.
+    - 장마다 쓰는 차례: chsrc.py --fix → content/gen/chNN.py → check.py, rules.py → 세 장마다 rijks.py find/take → 그림 저장소에 올리고 add_assets.py → build, assemble, site_check → 커밋·푸시 → 아티팩트 올리기.
 - 그림 저장소(assets): 아티팩트 파일 수 한도(511개, v25에 500개)를 넘지 않으려고, 새 그림은 아티팩트 그림 저장소(5000개, 1 GiB)에 올린다.
   - 올리기: Artifact publish에 `url`(6AVg), `asset: true`, `file_paths`(한 번에 25개까지). 결과의 `/_blob/<id>` 주소를 `tools/gospels/assets.json`에 `{"images/gen/01-5.jpg": "/_blob/…"}`처럼 적는다.
   - build.py는 assets.json에 있는 그림(요점 그림, 속표지)에 `ia`를 붙인다.
