@@ -5,6 +5,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.pat
 sys.path.insert(0, HERE)
 from books import BOOKS, NAMES
 from urllib.parse import quote
+# 아티팩트 assets에 올린 그림(12/07부터 새 장 그림. 아티팩트는 버전당 파일 511개까지라): {저장소의 그림 경로: 아티팩트의 /_blob/… 주소}.
+# 장 데이터에는 저장소 경로(img)와 함께 ia로 넣고, 페이지는 아티팩트에서 ia를, 내려받은 파일(file://)에서는 img를 쓴다
+ASSETS = json.load(open(f'{HERE}/assets.json', encoding='utf-8')) if os.path.exists(f'{HERE}/assets.json') else {}
 # 본문 링크는 인용과 같은 개역한글판(저작권 만료)으로, 한국어 위키문헌의 장 제목으로 바로 간다
 def han_url(bid, c, v=None): return f'https://ko.wikisource.org/wiki/{quote("개역한글판")}/{quote(NAMES[bid])}#{quote(f"{c}장")}'
 
@@ -70,6 +73,7 @@ def build_book(b, warn):
             if p.get('img'):
                 w, h = Image.open(f'{REPO}/{p["img"]}').size; cm = re.search(r'〈([^〉]+)〉', p['cap'])
                 rec.update(img=p['img'], iw=w, ih=h, cap=p['cap'], alt=p.get('alt') or (cm[1] if cm else p['cap'].split('.')[0]))
+                if p['img'] in ASSETS: rec['ia'] = ASSETS[p['img']]
                 if p.get('credit'):
                     u, lic = p['credit']
                     credits.append(f'<li>{html.escape(p["cap"].split(". ")[0].rstrip("."))} · <a href="{html.escape(u)}" target="_blank" rel="noopener">출처</a> · {html.escape(lic)}</li>')
@@ -96,6 +100,7 @@ for b in BOOKS:
     meta.update({k: b[k] for k in ('klang', 'src_lang', 'src_text', 'wide', 'half', 'lede', 'unit', 'lines', 'bundle', 'only_ready') if k in b})  # 잠언·시편: 히브리어 표제, WLC, 단추 모양, 편, 절마다 줄, 한 파일, 준비된 편만
     if b['plate']:
         w, h = Image.open(f'{REPO}/{b["plate"]["img"]}').size; meta['plate'] = {k: v for k, v in b['plate'].items() if k != 'credit'} | {'w': w, 'h': h}
+        if b['plate']['img'] in ASSETS: meta['plate']['ia'] = ASSETS[b['plate']['img']]
         if b['plate'].get('credit'):  # 속표지 그림 출처(잠언 도레 판화처럼 위키미디어에서 가져온 것)
             u, lic = b['plate']['credit']; credits.append(f'<li>{html.escape(b["plate"]["cap"].split(". ")[0].rstrip("."))} · <a href="{html.escape(u)}" target="_blank" rel="noopener">출처</a> · {html.escape(lic)}</li>')
     meta['why'] = [list(x) for x in b['why']]; meta['titles'] = titles; books.append(meta)
