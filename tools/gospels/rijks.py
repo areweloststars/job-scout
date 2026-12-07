@@ -102,7 +102,11 @@ def by_number(no, cache):
     r = get('https://data.rijksmuseum.nl/search/collection?' + urllib.parse.urlencode({'objectNumber': no}))
     ids = [x['id'] for x in r.get('orderedItems', [])]
     if not ids: raise SystemExit(f'{no}: 찾지 못함')
-    return info(ids[0], cache)
+    # 검색은 번호가 비슷한 다른 작품도 돌려주므로(12/08: RP-P-H-H-27이 첫 결과로 다른 작품을 돌려줌) 번호가 똑같은 것을 고른다.
+    for i in ids[:20]:
+        x = info(i, cache)
+        if x['no'] == no: return x
+    raise SystemExit(f'{no}: 번호가 똑같은 작품을 찾지 못함(첫 결과 {info(ids[0], cache)["no"]})')
 
 def take(work, out, items):
     os.makedirs(work, exist_ok=True); cp, lp = f'{work}/cache.json', f'{work}/take_log.json'
