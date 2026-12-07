@@ -37,7 +37,9 @@ def info(lid, cache):
         for c in p.get('referred_to_by', [])[:1]: who.append(label(c)[:70])
     ts = prod.get('timespan', {}); ts = ts[0] if isinstance(ts, list) and ts else ts if isinstance(ts, dict) else {}
     when = next((label(i) for i in ts.get('identified_by', [])), '')
-    no = next((i.get('content') for i in o.get('identified_by', []) if i.get('type') == 'Identifier'), '')
+    ids = [i for i in o.get('identified_by', []) if i.get('type') == 'Identifier']  # 소장품 번호(AAT 300312355)를 먼저, 없으면 첫 번호
+    acc = [i.get('content') for i in ids if any('300312355' in (c.get('id') or '') for c in i.get('classified_as', []))]
+    no = (acc or [i.get('content') for i in ids] or [''])[0]
     iid, dig = '', []
     for s in o.get('shows', [])[:1]:
         try:
@@ -70,7 +72,7 @@ def sheet(tiles, out, W=240, cols=6):
     sh.save(out, quality=80)
 
 def used_numbers():
-    out = subprocess.run(['grep', '-rhoE', r'(RP-[A-Z]-[A-Z0-9-]+\.?[0-9A-Z.-]*|SK-[A-Z]-[0-9]+)', f'{REPO}/content'], capture_output=True, text=True).stdout
+    out = subprocess.run(['grep', '-rhoE', r'(RP-[A-Z]-[A-Z0-9-]+\.?[0-9A-Z.-]*|SK-[A-Z]-[0-9]+|BI-[0-9A-Z-]+)', f'{REPO}/content'], capture_output=True, text=True).stdout
     return set(out.split())
 
 def find(work, out, n, queries):
