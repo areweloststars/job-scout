@@ -36,6 +36,8 @@ FIX = {
         ('2', '29'): '귀 있는 자는 성령이 교회들에게 하시는 말씀을 들을찌어다',
     },
 }
+# 12/07부터: 장을 쓸 때 chsrc.py --fix가 공회 개역한글(HAN)과 다른 절을 han_fix.json({책: {"장:절": 본문}})에 모은다. FIX 다음에 덧입힌다
+HAN_FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'han_fix.json')
 URL = 'https://ko.wikisource.org/w/index.php?title={}&action=raw'
 UA = 'bible-study-page/1.0 (personal Bible study; low-volume)'  # 누구의 프로젝트인지 드러내지 않는 이름
 
@@ -86,6 +88,8 @@ def main(folder, books):
             time.sleep(3)  # 위키문헌에 부담이 없게 천천히
         data = parse(open(raw_path, encoding='utf-8').read())
         for (c, v), t in FIX.get(b, {}).items(): data[c]['verses'][v] = t
+        hf = json.load(open(HAN_FIX, encoding='utf-8')) if os.path.exists(HAN_FIX) else {}
+        for k, t in hf.get(b, {}).items(): c, v = k.split(':'); data[c]['verses'][v] = t
         json.dump(data, open(f'{folder}/han-{b}.json', 'w', encoding='utf-8'), ensure_ascii=False)
         print(b, len(data), '장', sum(len(c['verses']) for c in data.values()), '절')
     if failed: raise SystemExit(f'받지 못한 책: {failed}')

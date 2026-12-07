@@ -1,0 +1,139 @@
+# 레이크스미술관(퍼블릭 도메인 표시·CC0) 그림을 찾고 가져온다(12/07, 많은 장의 그림을 빨리 고르려고 만듦).
+# 찾기: python3 -I tools/gospels/rijks.py find <작업폴더> <시트.jpg> <쿼리마다 개수> 'A:Ark van Noach' 'B:title=Abraham&type=prent' ...
+#   쿼리는 제목 낱말, 또는 레이크스미술관 검색 항목(title, description, creator, type …)을 k=v&k=v로. 결과마다 번호(A1, A2 …)를 붙여
+#   시트 한 장과 목록(소장품 번호 | 제목 | 만든 이 | 때)을 낸다. 이미 content/에 쓴 소장품 번호는 *로 표시한다.
+# 가져오기: python3 -I tools/gospels/rijks.py take <작업폴더> <검토시트.jpg> 'images/gen/01-1.jpg=RP-P-OB-1234[@l,t,r,b[@대비[@채도]]]' ...
+#   이용 조건을 확인하고(퍼블릭 도메인 표시나 CC0가 없거나 CC BY 계열이면 멈춘다) IIIF로 받아 l,t,r,b(0–1 비율)로 잘라
+#   긴 변 800px로 줄이고 대비(autocontrast cutoff %, 0이면 그대로)·채도(1이면 그대로)를 고쳐 저장한다. 출처는 작업폴더/take_log.json
+import io, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
+from PIL import Image, ImageDraw, ImageEnhance, ImageOps
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
+UA = 'bible-reading-images/1.0'
+
+def get(url, ld=False, raw=False):
+    h = {'User-Agent': UA}
+    if ld: h['Accept'] = 'application/ld+json'
+    for wait in (0, 3, 10):
+        time.sleep(wait)
+        try:
+            b = urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=60).read()
+            return b if raw else json.loads(b)
+        except Exception as e:
+            err = e
+    raise err
+
+def label(o): return o.get('_label') or o.get('content') or ''
+
+def info(lid, cache):
+    if lid in cache: return cache[lid]
+    o = get(lid, ld=True)
+    names = [(i['content'], ','.join(l.get('_label', '') or l.get('id', '') for l in i.get('language', [])))
+             for i in o.get('identified_by', []) if i.get('type') == 'Name' and i.get('content')]
+    title = next((c for c, l in names if 'English' in l or '/en' in l.lower()), names[0][0] if names else '?')
+    nl = next((c for c, l in names if 'Dutch' in l or '/nl' in l.lower()), '')
+    prod = o.get('produced_by', {}); prod = prod[0] if isinstance(prod, list) and prod else prod if isinstance(prod, dict) else {}
+    who = []
+    for p in [prod] + prod.get('part', []):
+        for c in p.get('referred_to_by', [])[:1]: who.append(label(c)[:70])
+    ts = prod.get('timespan', {}); ts = ts[0] if isinstance(ts, list) and ts else ts if isinstance(ts, dict) else {}
+    when = next((label(i) for i in ts.get('identified_by', [])), '')
+    no = next((i.get('content') for i in o.get('identified_by', []) if i.get('type') == 'Identifier'), '')
+    iid, dig = '', []
+    for s in o.get('shows', [])[:1]:
+        try:
+            v = get(s['id'], ld=True)
+            for d in v.get('digitally_shown_by', [])[:1]:
+                dd = get(d['id'], ld=True); dig.append(dd)
+                for a in dd.get('access_point', []):
+                    m = re.search(r'iiif\.micr\.io/([^/]+)/', a.get('id', '')); iid = m[1] if m else iid
+        except Exception: pass
+    rights = sorted({v for x in [o] + dig for v in walk(x) if re.search(r'publicdomain|creativecommons|rightsstatements', v)})
+    cache[lid] = r = {'no': no, 'title': title, 'nl': nl, 'who': '; '.join(w for w in who if w), 'when': when, 'iiif': iid, 'rights': rights}
+    return r
+
+def walk(o):
+    if isinstance(o, dict):
+        for v in o.values(): yield from walk(v)
+    elif isinstance(o, list):
+        for v in o: yield from walk(v)
+    elif isinstance(o, str): yield o
+
+def thumb(iid, w=240):
+    return Image.open(io.BytesIO(get(f'https://iiif.micr.io/{iid}/full/{w},/0/default.jpg', raw=True))).convert('RGB')
+
+def sheet(tiles, out, W=240, cols=6):
+    H = max((im.height for _, im in tiles), default=100) + 18; rows = (len(tiles) + cols - 1) // cols
+    sh = Image.new('RGB', (cols * (W + 6), max(1, rows) * H), 'white'); d = ImageDraw.Draw(sh)
+    for i, (name, im) in enumerate(tiles):
+        x, y = (i % cols) * (W + 6), (i // cols) * H
+        im = im.copy(); im.thumbnail((W, H - 18)); sh.paste(im, (x, y + 16)); d.text((x + 3, y + 2), name, fill='black')
+    sh.save(out, quality=80)
+
+def used_numbers():
+    out = subprocess.run(['grep', '-rhoE', r'(RP-[A-Z]-[A-Z0-9-]+\.?[0-9A-Z.-]*|SK-[A-Z]-[0-9]+)', f'{REPO}/content'], capture_output=True, text=True).stdout
+    return set(out.split())
+
+def find(work, out, n, queries):
+    os.makedirs(work, exist_ok=True); cp = f'{work}/cache.json'
+    cache = json.load(open(cp, encoding='utf-8')) if os.path.exists(cp) else {}
+    used, tiles = used_numbers(), []
+    for q in queries:
+        lab, _, term = q.partition(':')
+        params = dict(urllib.parse.parse_qsl(term)) if '=' in term else {'title': term}
+        params['imageAvailable'] = 'true'
+        try: r = get('https://data.rijksmuseum.nl/search/collection?' + urllib.parse.urlencode(params))
+        except Exception as e: print('검색 실패', q, e); continue
+        ids = [x['id'] for x in r.get('orderedItems', [])][:n]
+        print(f'== {lab} {term}: {r.get("partOf", {}).get("totalItems", "?")}건')
+        for i, lid in enumerate(ids, 1):
+            try: x = info(lid, cache)
+            except Exception as e: print(f'   {lab}{i} 오류 {e}'); continue
+            mark = '*' if x['no'] in used else ''
+            print(f'   {lab}{i}{mark} {x["no"]} | {x["title"][:70]} | {x["who"][:60]} | {x["when"]}')
+            if x['iiif']:
+                try: tiles.append((f'{lab}{i}{mark} {x["no"]}', thumb(x['iiif'])))
+                except Exception: pass
+        json.dump(cache, open(cp, 'w', encoding='utf-8'), ensure_ascii=False)
+    sheet(tiles, out); print('시트', out, len(tiles))
+
+def by_number(no, cache):
+    r = get('https://data.rijksmuseum.nl/search/collection?' + urllib.parse.urlencode({'objectNumber': no}))
+    ids = [x['id'] for x in r.get('orderedItems', [])]
+    if not ids: raise SystemExit(f'{no}: 찾지 못함')
+    return info(ids[0], cache)
+
+def take(work, out, items):
+    os.makedirs(work, exist_ok=True); cp, lp = f'{work}/cache.json', f'{work}/take_log.json'
+    cache = json.load(open(cp, encoding='utf-8')) if os.path.exists(cp) else {}
+    log = json.load(open(lp, encoding='utf-8')) if os.path.exists(lp) else {}
+    tiles = []
+    for it in items:
+        dst, _, rest = it.partition('='); parts = rest.split('@'); no = parts[0]
+        box = tuple(map(float, parts[1].split(','))) if len(parts) > 1 and parts[1] else (0, 0, 1, 1)
+        ac = float(parts[2]) if len(parts) > 2 else 0.3; sat = float(parts[3]) if len(parts) > 3 else 1
+        x = by_number(no, cache)
+        ok = any('publicdomain/zero' in v or 'publicdomain/mark' in v for v in x['rights'])
+        bad = [v for v in x['rights'] if 'creativecommons.org/licenses' in v]
+        print(f'{dst} ← {no} | {x["title"][:60]} | {x["who"][:50]} | {x["when"]} | 이용 조건 {x["rights"]}')
+        if not ok or bad: raise SystemExit(f'{no}: 퍼블릭 도메인/CC0가 아니어서 멈춤')
+        try: b = get(f'https://iiif.micr.io/{x["iiif"]}/full/!1800,1800/0/default.jpg', raw=True)
+        except Exception: b = get(f'https://iiif.micr.io/{x["iiif"]}/full/1200,/0/default.jpg', raw=True)
+        im = Image.open(io.BytesIO(b)).convert('RGB'); W, H = im.size
+        im = im.crop((round(box[0] * W), round(box[1] * H), round(box[2] * W), round(box[3] * H)))
+        s = 800 / max(im.size)
+        if s < 1: im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+        if ac: im = ImageOps.autocontrast(im, cutoff=ac, preserve_tone=True)
+        if sat != 1: im = ImageEnhance.Color(im).enhance(sat)
+        path = f'{REPO}/{dst}'; os.makedirs(os.path.dirname(path), exist_ok=True)
+        im.save(path, quality=84, optimize=True, progressive=True)
+        log[dst] = {'no': no, 'title': x['title'], 'nl': x['nl'], 'who': x['who'], 'when': x['when'], 'size': list(im.size),
+                    'url': f'https://www.rijksmuseum.nl/en/collection/{no}'}
+        tiles.append((f'{os.path.basename(dst)} {im.size[0]}x{im.size[1]}', im))
+        json.dump(cache, open(cp, 'w', encoding='utf-8'), ensure_ascii=False)
+        json.dump(log, open(lp, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+    sheet(tiles, out, W=300, cols=4); print('검토 시트', out)
+
+if __name__ == '__main__':
+    cmd, work, out = sys.argv[1], sys.argv[2], sys.argv[3]
+    if cmd == 'find': find(work, out, int(sys.argv[4]), sys.argv[5:])
+    elif cmd == 'take': take(work, out, sys.argv[4:])
