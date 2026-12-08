@@ -119,7 +119,7 @@ def take(work, out, items):
         ac = float(parts[2]) if len(parts) > 2 else 0.3; sat = float(parts[3]) if len(parts) > 3 else 1
         x = by_number(no, cache)
         ok = any('publicdomain/zero' in v or 'publicdomain/mark' in v for v in x['rights'])
-        bad = [v for v in x['rights'] if 'creativecommons.org/licenses' in v]
+        bad = [v for v in x['rights'] if 'creativecommons.org/licenses' in v or 'rightsstatements.org' in v]  # 저작권 있음(InC) 등은 뺀다
         print(f'{dst} ← {no} | {x["title"][:60]} | {x["who"][:50]} | {x["when"]} | 이용 조건 {x["rights"]}')
         if not ok or bad: raise SystemExit(f'{no}: 퍼블릭 도메인/CC0가 아니어서 멈춤')
         try: b = get(f'https://iiif.micr.io/{x["iiif"]}/full/!1800,1800/0/default.jpg', raw=True)
