@@ -72,7 +72,8 @@ def sheet(tiles, out, W=240, cols=6):
     sh.save(out, quality=80)
 
 def used_numbers():  # 12/09: 공예품·유물 번호(BK-, NG-, AK-, KOG-)도 잡는다(BK-NM-5783-119를 못 잡아 다시 쓸 뻔함)
-    out = subprocess.run(['grep', '-rhoE', r'(RP-[A-Z]-[A-Z0-9-]+\.?[0-9A-Z.-]*|SK-[A-Z]-[0-9]+|BI-[0-9A-Z-]+|(BK|NG|AK|KOG)-[A-Z0-9.-]+)', f'{REPO}/content'], capture_output=True, text=True).stdout
+    # 12/09: 번호 끝의 (R)·(V)도 잡는다(RP-P-OB-4511H(V)를 못 잡아 출애굽기 25장의 홀바인 목판화를 다시 쓸 뻔함)
+    out = subprocess.run(['grep', '-rhoE', '--include=*.py', r'(RP-[A-Z]-[A-Z0-9-]+\.?[0-9A-Z.-]*(\([A-Z0-9]+\))?|SK-[A-Z]-[0-9]+|BI-[0-9A-Z-]+|(BK|NG|AK|KOG)-[A-Z0-9.-]+)', f'{REPO}/content'], capture_output=True, text=True).stdout
     return set(out.split())
 
 def find(work, out, n, queries):
