@@ -32,7 +32,7 @@ def parse(raw):  # 소제목과 절 본문(각주 표시·각주 팝업은 걷�
         if m[1]: titles.append((len(out) + 1, html.unescape(re.sub(r'<[^>]+>', '', m[1])).strip())); continue
         t = re.sub(r'<[^>]+>', '', m[3]); t = re.sub(r'\s+', ' ', html.unescape(t)).strip()
         t = re.sub(r'<.*$', '', t)  # 잘린 태그(마지막 절 뒤의 그림 단추)
-        t = re.sub(r'\s+', ' ', re.sub(r'\d+\)', '', t)).strip()  # 각주 번호(1), 2) …)
+        t = re.sub(r'\s+', ' ', re.sub(r'(?:\d+|[\u3131-\u314e])\)', '', t)).strip()  # 각주 번호(1), 2) …, ㄱ) ㄴ) …)
         out[m[2]] = t
     return titles, out
 
