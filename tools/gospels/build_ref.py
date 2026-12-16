@@ -12,7 +12,9 @@ import html, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
 REF = sys.argv[1] if len(sys.argv) > 1 else os.environ['GOSPEL_REF']
 ONLY = set(sys.argv[2:])  # 비어 있으면 모두
-SBL = {'mat': 'Matt', 'mrk': 'Mark', 'luk': 'Luke', 'jhn': 'John', 'heb': 'Heb', 'rev': 'Rev'}
+SBL = {'mat': 'Matt', 'mrk': 'Mark', 'luk': 'Luke', 'jhn': 'John', 'heb': 'Heb', 'rev': 'Rev',
+       'act': 'Acts', 'rom': 'Rom', '1co': '1Cor', '2co': '2Cor', 'gal': 'Gal', 'eph': 'Eph', 'php': 'Phil', 'col': 'Col', '1th': '1Thess', '2th': '2Thess', '1ti': '1Tim',
+       '2ti': '2Tim', 'tit': 'Titus', 'phm': 'Phlm', 'jas': 'Jas', '1pe': '1Pet', '2pe': '2Pet', '1jn': '1John', '2jn': '2John', '3jn': '3John', 'jud': 'Jude'}
 HEAD = {
     'grc': '원문: SBL Greek New Testament(SBLGNT). Copyright 2010 Society of Biblical Literature and Logos Bible Software. '
            'CC BY 4.0(https://creativecommons.org/licenses/by/4.0/). 사본 차이 표시(⸀⸂⸃ 등)는 지웠다.',
@@ -66,8 +68,13 @@ def han(b):
     d = json.load(open(f'{REF}/han-{b}.json', encoding='utf-8'))
     return {f'{c}:{v}': t for c in d for v, t in d[c]['verses'].items()}
 
-TOSN = {'mat': 'Matt', 'mrk': 'Mark', 'luk': 'Luke', 'jhn': 'John', 'pro': 'Pr', 'psa': 'Ps', 'heb': 'Heb', 'gen': 'Gen', 'exo': 'Exod', 'lev': 'Lev', 'deu': 'Deut', 'rev': 'Rev'}
-TOSN_INTRO = {'mat': 'Matthew', 'mrk': 'Mark', 'luk': 'Luke', 'jhn': 'John', 'pro': 'Proverbs', 'psa': 'Psalms', 'heb': 'Hebrews', 'gen': 'Genesis', 'exo': 'Exodus', 'lev': 'Leviticus', 'deu': 'Deuteronomy', 'rev': 'Revelation'}
+TOSN = {'mat': 'Matt', 'mrk': 'Mark', 'luk': 'Luke', 'jhn': 'John', 'pro': 'Pr', 'psa': 'Ps', 'heb': 'Heb', 'gen': 'Gen', 'exo': 'Exod', 'lev': 'Lev', 'deu': 'Deut', 'rev': 'Rev',
+        'act': 'Acts', 'rom': 'Rom', '1co': '1Cor', '2co': '2Cor', 'gal': 'Gal', 'eph': 'Eph', 'php': 'Phil', 'col': 'Col', '1th': '1Thes', '2th': '2Thes', '1ti': '1Tim',
+        '2ti': '2Tim', 'tit': 'Titus', 'phm': 'Phlm', 'jas': 'Jas', '1pe': '1Pet', '2pe': '2Pet', '1jn': '1Jn', '2jn': '2Jn', '3jn': '3Jn', 'jud': 'Jude'}
+TOSN_INTRO = {'mat': 'Matthew', 'mrk': 'Mark', 'luk': 'Luke', 'jhn': 'John', 'pro': 'Proverbs', 'psa': 'Psalms', 'heb': 'Hebrews', 'gen': 'Genesis', 'exo': 'Exodus', 'lev': 'Leviticus', 'deu': 'Deuteronomy', 'rev': 'Revelation',
+              'act': 'Acts', 'rom': 'Romans', '1co': 'ICorinthians', '2co': 'IICorinthians', 'gal': 'Galatians', 'eph': 'Ephesians', 'php': 'Philippians', 'col': 'Colossians',
+              '1th': 'IThessalonians', '2th': 'IIThessalonians', '1ti': 'ITimothy', '2ti': 'IITimothy', 'tit': 'Titus', 'phm': 'Philemon', 'jas': 'James', '1pe': 'IPeter',
+              '2pe': 'IIPeter', '1jn': 'IJohn', '2jn': 'IIJohn', '3jn': 'IIIJohn', 'jud': 'Jude'}
 _sn = None
 
 def text_of(body):  # XML 표시만 걷어 낸다(글은 그대로)
@@ -109,7 +116,10 @@ HAN_HEAD = '// 개역한글판(1961, 대한성서공회): 저작권 보호기간
 
 os.makedirs(f'{REPO}/data/ref', exist_ok=True)
 WLC_KJV = {'psa': 'Ps', 'gen': 'Gen', 'exo': 'Exod', 'lev': 'Lev', 'deu': 'Deut'}  # 개역한글(=KJV) 절 번호에 맞추는 구약 책(창세기 31–32장, 레위기 5–6장도 번호가 다르다)
-for b in ('mat', 'mrk', 'luk', 'jhn', 'pro', 'psa', 'heb', 'gen', 'exo', 'lev', 'deu', 'rev'):
+# 신약 서신 가운데 앱에 들어온 책: 원문(SBLGNT)과 노트까지 책마다 따로(data/ref/{책}.js). 12/17 사용자 요청(“신약성경 그냥 다 제작해줘”)으로 사도행전부터 하나씩 더한다
+NT_OWN = ['act']
+NT_ALL = 'act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm jas 1pe 2pe 1jn 2jn 3jn jud'.split()
+for b in ('mat', 'mrk', 'luk', 'jhn', 'pro', 'psa', 'heb', 'gen', 'exo', 'lev', 'deu', 'rev', *NT_OWN):
     if ONLY and b not in ONLY: continue
     lang = 'hbo' if b in ('pro', 'psa', 'gen', 'exo', 'lev', 'deu') else 'grc'
     orig = wlc('Prov') if b == 'pro' else wlc(WLC_KJV[b], kjv=True) if b in WLC_KJV else sblgnt(SBL[b])
@@ -128,7 +138,7 @@ GROUPS = {
     'ot1': 'num',  # 창세기·출애굽기·레위기·신명기는 data/ref/{gen,exo,lev,deu}.js(12/07부터 창세기·레위기도 따로)
     'ot2': 'jos jdg rut 1sa 2sa 1ki 2ki 1ch 2ch ezr neh est',
     'ot3': 'job ecc sng isa jer lam ezk dan hos jol amo oba jnh mic nam hab zep hag zec mal',  # 시편은 data/ref/psa.js
-    'nt': 'act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm jas 1pe 2pe 1jn 2jn 3jn jud',  # 히브리서는 data/ref/heb.js, 요한계시록은 data/ref/rev.js
+    'nt': ' '.join(b for b in NT_ALL if b not in NT_OWN),  # 히브리서는 data/ref/heb.js, 요한계시록은 data/ref/rev.js, NT_OWN(사도행전…)은 data/ref/{책}.js
 }
 sys.path.insert(0, HERE)
 from dl_han import ALL

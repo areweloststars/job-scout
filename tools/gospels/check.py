@@ -2,7 +2,9 @@
 import glob, importlib.util, json, os, re, sys, unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
 REF = os.environ.get('GOSPEL_REF', '/tmp/claude-0/-home-user-job-scout/994516b7-6db5-5528-99fd-98d7f06f74c4/scratchpad/ref/dl')
-MORPH = {'mat': '61-Mt', 'mrk': '62-Mk', 'luk': '63-Lk', 'jhn': '64-Jn', 'heb': '79-Heb', 'rev': '87-Re'}
+MORPH = {'mat': '61-Mt', 'mrk': '62-Mk', 'luk': '63-Lk', 'jhn': '64-Jn', 'heb': '79-Heb', 'rev': '87-Re',
+         'act': '65-Ac', 'rom': '66-Ro', '1co': '67-1Co', '2co': '68-2Co', 'gal': '69-Ga', 'eph': '70-Eph', 'php': '71-Php', 'col': '72-Col', '1th': '73-1Th', '2th': '74-2Th',
+         '1ti': '75-1Ti', '2ti': '76-2Ti', 'tit': '77-Tit', 'phm': '78-Phm', 'jas': '80-Jas', '1pe': '81-1Pe', '2pe': '82-2Pe', '1jn': '83-1Jn', '2jn': '84-2Jn', '3jn': '85-3Jn', 'jud': '86-Jud'}
 book = sys.argv[1]
 # 인용 대조는 개역한글판(dl_han.py로 받음)
 G = json.load(open(f'{REF}/han-{book}.json', encoding='utf-8'))
