@@ -27,13 +27,18 @@ def parse(raw):  # 소제목과 절 본문(각주 표시·각주 팝업은 걷�
     body = raw[raw.index('id="tdBible1"'):]
     body = body[:body.index('btn_back.gif')] if 'btn_back.gif' in body else body
     body = re.sub(r"<div id='D_[^']*'.*?</div>", '', body, flags=re.S)
-    out, titles = {}, []
-    for m in re.finditer(r'<font class="smallTitle">(.*?)</font>|<span class="number">(\d+)&nbsp;&nbsp;&nbsp;</span>(.*?)(?=<span class="number">|<font class="smallTitle">|$)', body, flags=re.S):
-        if m[1]: titles.append((len(out) + 1, html.unescape(re.sub(r'<[^>]+>', '', m[1])).strip())); continue
-        t = re.sub(r'<[^>]+>', '', m[3]); t = re.sub(r'\s+', ' ', html.unescape(t)).strip()
+    out, titles, last = {}, [], None
+    def clean(x):
+        t = re.sub(r'<[^>]+>', '', x); t = re.sub(r'\s+', ' ', html.unescape(t)).strip()
         t = re.sub(r'<.*$', '', t)  # 잘린 태그(마지막 절 뒤의 그림 단추)
-        t = re.sub(r'\s+', ' ', re.sub(r'(?:\d+|[\u3131-\u314e])\)', '', t)).strip()  # 각주 번호(1), 2) …, ㄱ) ㄴ) …)
-        out[m[2]] = t
+        return re.sub(r'\s+', ' ', re.sub(r'(?:\d+|[\u3131-\u314e])\)', '', t)).strip()  # 각주 번호(1), 2) …, ㄱ) ㄴ) …)
+    for m in re.finditer(r'<font class="smallTitle">(.*?)</font>(.*?)(?=<span class="number">|<font class="smallTitle">|$)|<span class="number">(\d+)&nbsp;&nbsp;&nbsp;</span>(.*?)(?=<span class="number">|<font class="smallTitle">|$)', body, flags=re.S):
+        if m[1] is not None:
+            titles.append((len(out) + 1, html.unescape(re.sub(r'<[^>]+>', '', m[1])).strip()))
+            rest = clean(m[2])  # 절 한가운데 있는 소제목(행 8:1 ‘사울이 교회를 핍박하다’처럼): 소제목 뒤의 글은 앞 절의 나머지(12/17까지는 여기서 절이 잘렸다)
+            if rest and last: out[last] = (out[last] + ' ' + rest).strip()
+            continue
+        out[m[3]] = clean(m[4]); last = m[3]
     return titles, out
 
 if '--fix' in sys.argv:
