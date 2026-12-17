@@ -77,8 +77,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
 
 /* 책장 */
 .leaf{background:var(--paper) var(--grain);border:1px solid var(--rule);border-radius:3px;box-shadow:0 1px 2px var(--shadow),0 30px 60px -36px var(--shadow);padding:clamp(18px,5vw,52px);min-width:0}
-:root[data-book="mat"] body,:root[data-book="mrk"] body,:root[data-book="luk"] body,:root[data-book="jhn"] body,:root[data-book="psa"] body,:root[data-book="heb"] body,:root[data-book="act"] body{background:var(--paper) var(--grain)}  /* 테두리 없는 책장(12/14 사용자 요청, 히브리서에서 시험: “본문 배경 옆에 있는 테두리 다 지워줘봐. 다 본문과 같은 살구색으로” → 12/16 “마태,마가.누가.요한 복음 이렇개 줄없이 해줘”, “시편이랑 히브리서도 이렇개 줄없이”). 바탕을 책장 색으로 칠하고 */
-:root[data-book="mat"] .leaf,:root[data-book="mrk"] .leaf,:root[data-book="luk"] .leaf,:root[data-book="jhn"] .leaf,:root[data-book="psa"] .leaf,:root[data-book="heb"] .leaf,:root[data-book="act"] .leaf{background:transparent;border-color:transparent;border-radius:0;box-shadow:none}  /* 책장의 테두리·그림자만 없앤다. 글 자리(여백·줄 길이)는 그대로 */
+:root[data-book="mat"] body,:root[data-book="mrk"] body,:root[data-book="luk"] body,:root[data-book="jhn"] body,:root[data-book="psa"] body,:root[data-book="heb"] body,:root[data-book="act"] body,:root[data-book="rom"] body{background:var(--paper) var(--grain)}  /* 테두리 없는 책장(12/14 사용자 요청, 히브리서에서 시험: “본문 배경 옆에 있는 테두리 다 지워줘봐. 다 본문과 같은 살구색으로” → 12/16 “마태,마가.누가.요한 복음 이렇개 줄없이 해줘”, “시편이랑 히브리서도 이렇개 줄없이”). 바탕을 책장 색으로 칠하고 */
+:root[data-book="mat"] .leaf,:root[data-book="mrk"] .leaf,:root[data-book="luk"] .leaf,:root[data-book="jhn"] .leaf,:root[data-book="psa"] .leaf,:root[data-book="heb"] .leaf,:root[data-book="act"] .leaf,:root[data-book="rom"] .leaf{background:transparent;border-color:transparent;border-radius:0;box-shadow:none}  /* 책장의 테두리·그림자만 없앤다. 글 자리(여백·줄 길이)는 그대로 */
 .reader-top{display:grid;gap:12px}
 .progress{display:flex;align-items:center;gap:12px}
 .pbar{flex:1;height:4px;border-radius:2px;background:var(--rule);overflow:hidden}
@@ -936,7 +936,7 @@ if (!route()) {
     + "1ki:열왕기상:ot2,2ki:열왕기하:ot2,1ch:역대상:ot2,2ch:역대하:ot2,ezr:에스라:ot2,neh:느헤미야:ot2,est:에스더:ot2,job:욥기:ot3,psa:시편:ref,pro:잠언:ref,ecc:전도서:ot3,"
     + "sng:아가:ot3,isa:이사야:ot3,jer:예레미야:ot3,lam:예레미야 애가:ot3,ezk:에스겔:ot3,dan:다니엘:ot3,hos:호세아:ot3,jol:요엘:ot3,amo:아모스:ot3,oba:오바댜:ot3,jnh:요나:ot3,"
     + "mic:미가:ot3,nam:나훔:ot3,hab:하박국:ot3,zep:스바냐:ot3,hag:학개:ot3,zec:스가랴:ot3,mal:말라기:ot3,mat:마태복음:ref,mrk:마가복음:ref,luk:누가복음:ref,jhn:요한복음:ref,"
-    + "act:사도행전:ref,rom:로마서:nt,1co:고린도전서:nt,2co:고린도후서:nt,gal:갈라디아서:nt,eph:에베소서:nt,php:빌립보서:nt,col:골로새서:nt,1th:데살로니가전서:nt,2th:데살로니가후서:nt,"
+    + "act:사도행전:ref,rom:로마서:ref,1co:고린도전서:nt,2co:고린도후서:nt,gal:갈라디아서:nt,eph:에베소서:nt,php:빌립보서:nt,col:골로새서:nt,1th:데살로니가전서:nt,2th:데살로니가후서:nt,"
     + "1ti:디모데전서:nt,2ti:디모데후서:nt,tit:디도서:nt,phm:빌레몬서:nt,heb:히브리서:ref,jas:야고보서:nt,1pe:베드로전서:nt,2pe:베드로후서:nt,1jn:요한일서:nt,2jn:요한이서:nt,"
     + "3jn:요한삼서:nt,jud:유다서:nt,rev:요한계시록:ref").split(",").map(x => { const [id, name, file] = x.split(":"); return { id, name, file }; });
   const BOOK66 = Object.fromEntries(BOOKS66.map(b => [b.id, b]));
