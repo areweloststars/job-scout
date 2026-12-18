@@ -525,7 +525,7 @@ if (store.get("gospels.done.mrk", null) == null && store.get("mark16.done", null
 const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tabs = $("tabs"), panel = $("ep"), booksNav = $("books");
 let book = null, cur = 0, done = new Set();
-const FULL = new Set(["mat", "mrk", "luk", "jhn", "pro", "psa", "heb", "gen", "exo", "lev", "deu", "rev"]);  // 모든 책에서(사용자 요청: 사복음서와 잠언 모두 누가복음처럼, 시편도): AI에게 묻기, 구절 고르기, 나에게 접기, 장·절 제목
+const FULL = new Set(BOOKS.map(b => b.id));  // 모든 책에서(사용자 요청: 사복음서와 잠언 모두 누가복음처럼, 시편도, 로마서 등 새로 넣는 책도): AI에게 묻기, 구절 고르기, 나에게 접기, 장·절 제목
 const U = b => (b && b.unit) || "장";                        // 장을 세는 말: 시편은 ‘편’
 const EPW = b => (b && b.unit === "편") ? "편" : "화";       // 한 회를 부르는 말: 복음서·잠언은 ‘화’, 시편은 ‘편’
 const isMrk = () => !!book && FULL.has(book.id);
