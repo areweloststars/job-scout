@@ -54,7 +54,9 @@ def chapter(items,st):  # items: [(묶음 u, 소리, 어절 시각)], 첫째는 
 def points(b,n):
     O={0:n}
     for k,p in enumerate(mod(b,n).PTS,1):
-        c,v=map(int,re.match(r'(\d+):(\d+)',p['r']).groups()); O.setdefault(v if c==n else 1,(p['t'],k))  # 앞 장에서 이어지는 요점은 1절부터
+        c=n
+        for x in p['r'].split(','):  # ‘3:20–21, 31–35’처럼 떨어진 절들은 다시 시작하는 곳마다. 앞 장에서 이어지는 요점은 1절부터
+            g=re.match(r'\s*(?:(\d+):)?(\d+)',x); c=int(g.group(1) or c); O.setdefault(int(g.group(2)) if c==n else 1,(p['t'],k))
     return O
 def mp3(y,p,rate=48):
     q=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','s16le','-ar','24000','-ac','1','-i','-','-c:a','libmp3lame','-b:a',f'{rate}k','-write_xing','1','-id3v2_version','0','-map_metadata','-1',p],input=(np.clip(y,-1,1)*32767).astype('<i2').tobytes(),capture_output=True); assert q.returncode==0,q.stderr
