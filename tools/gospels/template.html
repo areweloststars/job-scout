@@ -482,6 +482,33 @@ html:has(#ask:not([hidden])){background:var(--paper)}
 .ly-play[data-s="play"] .i-pause{display:block}
 .ly-play[data-s="load"]::after{content:"";width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:ly-turn 1s linear infinite}
 @keyframes ly-turn{to{transform:rotate(1turn)}}
+/* 본문 안에서 듣기(12/22 밤 사용자 요청: “본문 형태로 보면서 읽을 때에 듣기 누르면 … 본문에 하이라이트가 쳐지면서 음성 따라 … 멈추고 다시 재생하면 거기서부터 …
+   구절 클릭하면 AI 질문 버튼 나왔던 기능은 유지 … 마가복음만 일단 적용해줘”). 읽는 마디를 옅게, 그 가운데 읽은 데까지는 진하게 칠한다. 글자와 줄은 그대로라 자리가 움직이지 않는다 */
+::highlight(ls-line){background-color:rgba(240,184,48,.2)}
+::highlight(ls-on){background-color:rgba(240,184,48,.52)}
+:root[data-read="night"] ::highlight(ls-line){background-color:rgba(221,180,103,.15)}
+:root[data-read="night"] ::highlight(ls-on){background-color:rgba(221,180,103,.38)}
+.ls-boxes{position:absolute;z-index:1;top:0;left:0;pointer-events:none}  /* 하이라이트를 못 쓰는 브라우저: 글자 자리에 반투명한 칸을 얹는다 */
+.ls-boxes i{position:absolute;background:rgba(240,184,48,.18)}
+.ls-boxes i.on{background:rgba(240,184,48,.36)}
+.pt-l0{all:unset;box-sizing:border-box;padding:6px 2px;font-family:var(--ui);font-size:.8125rem;font-weight:600;line-height:1.45;color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}  /* ‘처음부터’: 듣고 있거나 멈춘 자리가 있는 요점에만. ‘↑ 4절’과 같은 모양이라 줄 높이가 바뀌지 않는다 */
+.pt-l0[hidden],.bible:not([open]) .pt-l0{display:none}
+.pt-l0:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (hover:hover){.pt-l0:hover{color:var(--ink)}}
+.lb{position:fixed;z-index:44;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;height:46px;padding:0 5px;border:1px solid var(--rule);border-color:color-mix(in srgb,var(--lake) 34%,transparent);border-radius:999px;background:var(--paper);color:var(--ink-2);font-family:var(--ui);box-shadow:0 6px 16px -10px var(--shadow)}  /* 듣는 동안만 화면 아래 가운데에: 10초 뒤로, 멈춤, 10초 앞으로, 빠르기, 끝내기 */
+.lb[hidden],.lb [hidden]{display:none}
+.lb button{all:unset;box-sizing:border-box;width:42px;height:44px;display:grid;place-items:center;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.lb svg{display:block;width:24px;height:24px}
+.lb .ly-play{width:46px;color:var(--lake)}
+.lb .ly-play svg{width:28px;height:28px}
+.lb .ly-play[data-s="load"]::after{width:22px;height:22px;border-width:2.5px;border-color:var(--rule);border-top-color:var(--lake)}
+.lb .lb-rate{font-size:.875rem;font-variant-numeric:tabular-nums}
+.lb .lb-x{font-size:1.375rem;line-height:1}
+.lb .lb-now{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:auto;height:38px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:.875rem;white-space:nowrap}
+.lb button:focus-visible{outline:2px solid var(--lake);outline-offset:-2px}
+@media (hover:hover){.lb button:not(.lb-now,.ly-play):hover{color:var(--ink)}}
+@media (max-width:359px){html:has(#ask-back:not([hidden])) .lb{transform:translateX(calc(-50% - 24px))}}
+html:has(#lb:not([hidden])) .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
 @media (max-height:520px){.ly-lines{padding-top:12vh}.ly-foot{grid-template-columns:1fr auto;column-gap:20px;width:min(900px,100%)}.ly-foot .ly-time{grid-column:1;grid-row:2}.ly-foot .ly-ctl{grid-column:2;grid-row:1/3;gap:2px}.ly-ctl button,.ly-ctl .ly-play{width:44px;height:44px}.ly-ctl .ly-play svg{width:32px;height:32px}}
 @media (min-width:900px){.ln{cursor:pointer}.ln:hover{color:rgba(255,255,255,.72)}}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -581,6 +608,14 @@ html:has(#ask:not([hidden])){background:var(--paper)}
     </div>
   </div>
 </section>
+<div class="lb" id="lb" role="group" aria-label="본문 듣기" hidden>
+  <button type="button" class="lb-now" id="lb-now" hidden>지금 읽는 곳으로</button>
+  <button type="button" id="lb-b10" aria-label="10초 뒤로"></button>
+  <button type="button" class="ly-play" id="lb-play" aria-label="듣기" data-s="load"></button>
+  <button type="button" id="lb-f10" aria-label="10초 앞으로"></button>
+  <button type="button" class="lb-rate" id="lb-rate">1×</button>
+  <button type="button" class="lb-x" id="lb-x" aria-label="듣기 끝내기">×</button>
+</div>
 <div class="ask-pop" id="ask-dock" role="status" aria-live="polite" hidden><button type="button" class="pop-open" id="ask-dock-open"><span class="pop-ic" aria-hidden="true">✓</span><span class="pop-txt"><span class="pop-t" id="ask-dock-t"></span><span class="pop-q" id="ask-dock-q"></span></span><span class="pop-go">보기</span></button><button type="button" class="pop-x" id="ask-dock-x" aria-label="알림 닫기">×</button></div>
 <div class="vw" id="vw" role="dialog" aria-modal="true" aria-labelledby="vw-h" hidden>
   <div class="vw-box">
@@ -825,7 +860,7 @@ function pointHTML(n, p, i, prev){
     ${p.q ? `<blockquote class="vq"><p>“${p.q[1]}”</p><cite>${p.q[0]} · 개역한글</cite></blockquote>` : ""}
     <p class="d">${p.d}</p>
     ${isMrk() ? `<details class="me-fold"><summary>나에게</summary><div class="me"><p>${p.me}</p></div></details>` : `<div class="me"><p class="lab">나에게</p><p>${p.me}</p></div>`}
-    <details class="bible"><summary><span class="bt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5c3-1 6.5-1 10 1.5v13c-3.5-2.5-7-2.5-10-1.5z"/><path d="M22 5.5c-3-1-6.5-1-10 1.5v13c3.5-2.5 7-2.5 10-1.5z"/></svg><span class="lb-o">본문 펼치기</span><span class="lb-c">본문 접기</span></span>${canListen(n) ? `<button type="button" class="pt-ls" data-ls="${i + 1}" aria-label="‘${p.t.replace(/<[^>]+>/g, "")}’부터 듣기">${LS_IC}듣기</button>` : ""}<span class="sm-row">${prev ? `<button type="button" class="prev-v" data-to="p${n}-${prev.j + 1}" data-c="${prev.c}" data-v="${prev.v}" data-from="p${n}-${i + 1}" data-fv="${prev.v + 1}" aria-label="바로 앞 ${prev.v}절로 올라가기">↑ ${prev.v}절</button>` : ""}<span class="sm">${p.links[0].t} · 쉬운 번역</span></span></summary>
+    <details class="bible"><summary><span class="bt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5c3-1 6.5-1 10 1.5v13c-3.5-2.5-7-2.5-10-1.5z"/><path d="M22 5.5c-3-1-6.5-1-10 1.5v13c3.5-2.5 7-2.5 10-1.5z"/></svg><span class="lb-o">본문 펼치기</span><span class="lb-c">본문 접기</span></span>${canListen(n) ? `<button type="button" class="pt-ls" data-ls="${i + 1}" aria-label="‘${p.t.replace(/<[^>]+>/g, "")}’부터 듣기">${LS_IC}듣기</button>` : ""}<span class="sm-row">${canListen(n) && PAGE_LISTEN.has(book.id) ? `<button type="button" class="pt-l0" data-ls="${i + 1}" data-new="1" aria-label="‘${p.t.replace(/<[^>]+>/g, "")}’ 처음부터 듣기" hidden>처음부터</button>` : ""}${prev ? `<button type="button" class="prev-v" data-to="p${n}-${prev.j + 1}" data-c="${prev.c}" data-v="${prev.v}" data-from="p${n}-${i + 1}" data-fv="${prev.v + 1}" aria-label="바로 앞 ${prev.v}절로 올라가기">↑ ${prev.v}절</button>` : ""}<span class="sm">${p.links[0].t} · 쉬운 번역</span></span></summary>
       <div class="bt${book.lines ? " vv" : ""}">${qm(p.bt)}
         <div class="bt-foot"><p>${src(book)}을 이 페이지에서 쉬운 우리말로 옮긴 번역입니다. 공식 번역이 아닙니다.</p><p class="bt-links">${links}</p></div>
       </div>
@@ -836,6 +871,8 @@ function pointHTML(n, p, i, prev){
 
 // 듣기(12/22): 소리가 있는 장에만. 장 제목 아래의 카드와 요점마다의 작은 단추. 카드의 글은 맨 끝 스크립트의 card()가 ‘이어 듣기’로 바꾸기도 한다
 const LS_IC = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.9.9 0 0 0 1.37.77l11-6.8a.9.9 0 0 0 0-1.54l-11-6.8A.9.9 0 0 0 8 5.2z"/></svg>`;
+const PAUSE_IC = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>`;
+const PAGE_LISTEN = new Set(["mrk"]);  // 노랫말 화면 대신 본문 안에서 듣는 책(12/22 밤 사용자 요청: 노랫말 화면은 “가독성이 별로”, “마가복음만 일단 적용해줘”)
 function canListen(n){ return !!(book.voice && book.voice[n]) && location.protocol !== "file:" && !/\.github\.io$/.test(location.hostname); }  // 소리 파일은 아티팩트에만 있다(내려받은 파일이나 GitHub에는 없다)
 function listenCard(n){
   if (!canListen(n)) return "";
@@ -1554,6 +1591,7 @@ if (!route()) {
     const w = el.offsetWidth, h = el.offsetHeight;
     let x = coarse() ? last.left : first.left, y = coarse() ? last.bottom + (pg ? 34 : 14) : first.top - h - 10;  // 휴대폰은 위에 기본 메뉴가 떠서 아래에(손잡이가 있으면 그 아래)
     if (!coarse() && y < 8) y = last.bottom + 10;
+    if (!$("lb").hidden && y + h > innerHeight - 70) y = first.top - h - 10 >= 8 ? first.top - h - 10 : Math.max(8, innerHeight - 70 - h);  // 듣는 동안에는 화면 아래의 재생 단추를 가리지 않게
     x = Math.max(12, Math.min(x, innerWidth - w - 12));
     el.style.left = (x + scrollX) + "px"; el.style.top = (y + scrollY) + "px";
   }
@@ -2515,7 +2553,7 @@ if (!route()) {
   // 본문과 단추·묻는 창 밖을 누르면 고른 절들을 푼다(‘본문 접기’도). 다른 장·책으로 가도
   document.addEventListener("click", e => {
     if (!vsel.length || !(e.target instanceof Element)) return;
-    if (e.target.closest(".pt .bt, #ask-fab, #ask, #ask-menu, #ask-dock, #ask-back, #toast")) return;
+    if (e.target.closest(".pt .bt, #ask-fab, #ask, #ask-menu, #ask-dock, #ask-back, #toast, #lb")) return;
     vClear(); if (!imgPick && !readSel()) fab.hidden = true;
   });
   document.addEventListener("gospels:chapter", () => { vClear(); if (!imgPick) fab.hidden = true; });
@@ -2549,7 +2587,7 @@ if (!route()) {
   // 책·장 고르기 등)는 골라지지 않고 원래 기능만 한다(사용자: “누른 사람은 그 낱말의 본연의 기능을 바랐던 것”). 고른 낱말은 휴대폰 기본 선택처럼
   // 파랗게 칠하고, 양 끝의 파란 손잡이로 범위를 넓히거나 좁힌다. ‘AI 질문’ 단추는 고른 글 아래에 뜬다
   const ACT = "a, button, summary, label, input, textarea, select, [role=button], [role=link], [role=tab], [tabindex], [contenteditable]";
-  const OFF = "#ask, #ask-fab, #ask-menu, #ask-dock, #ask-back, #ly, #toast, img, svg, .bt, .pg-h";
+  const OFF = "#ask, #ask-fab, #ask-menu, #ask-dock, #ask-back, #ly, #lb, #toast, img, svg, .bt, .pg-h";
   const plainAt = el => el instanceof Element && !!el.closest(".wrap") && !el.closest(ACT) && !el.closest(OFF);
   let wasPg = null;
   const pgS = document.createElement("span"), pgE = document.createElement("span");  // 시작·끝 손잡이
@@ -2655,6 +2693,8 @@ if (!route()) {
 (() => {
   const ly = $("ly"), box = $("ly-body"), ol = $("ly-lines"), play = $("ly-play"), seek = $("ly-seek"), tEl = $("ly-t"), rEl = $("ly-r"), rateB = $("ly-rate"), nowBox = $("ly-now"), cv = $("ly-bg");
   const RATES = [1, 1.2, 1.4, 1.6, .8], au = new Audio(), data = {}, sounds = new Map(), pad = n => String(n).padStart(2, "0");
+  const lb = $("lb"), lbPlay = $("lb-play"), lbNow = $("lb-now"), lbRate = $("lb-rate"), onPage = b => PAGE_LISTEN.has(b);  // 본문 안에서 듣기(V.pg)
+  $("lb-b10").innerHTML = $("ly-b10").innerHTML; $("lb-f10").innerHTML = $("ly-f10").innerHTML; lbPlay.innerHTML = play.innerHTML;
   let V = null, on = -1, lit = 0, raf = 0, follow = true, lastMove = 0, want = false, drag = false, job = 0, anims = [], lock = null, saved = 0, quiet = "", ahead = 0, req = null, shown = -9, from = null;
   let rate = +store.get("gospels.listen.rate", 1) || 1; if (!RATES.includes(rate)) rate = 1;
   au.preload = "auto";
@@ -2690,8 +2730,9 @@ if (!route()) {
   }
 
   // ── 열기, 닫기 ──
-  async function open(k){  // k: 그 요점부터. 없으면 듣던 자리나 처음부터
+  async function open(k, fresh){  // k: 그 요점부터. 없으면 듣던 자리나 처음부터
     const b = book.id, n = cur; if (!has(b, n)) return;
+    if (onPage(b)) return read(b, n, k, fresh);
     unlock(); follow = true; nowBox.hidden = true;
     ly.hidden = false; document.querySelector(".wrap").inert = true; $("ask-back").inert = true; box.focus({ preventScroll: true });
     load(b, n, k ? 0 : spot(b, n), true, k);
@@ -2708,25 +2749,31 @@ if (!route()) {
   }
   function keep(done){  // 듣던 자리를 이 기기에 적는다
     if (!V) return; const t = done ? 0 : au.src === V.url ? au.currentTime : 0; saved = performance.now();
-    if (done || t > 0) store.set("gospels.listen." + V.b, { n: V.n, t: Math.floor(t) });
+    if (done || t > 0) note(t);
   }
-  function card(){  // 장 제목 아래 단추의 글(듣던 자리가 있으면 ‘이어 듣기’)
+  const note = t => store.set("gospels.listen." + V.b, V.pg && t > 0 ? { n: V.n, t: Math.floor(t * 10) / 10, k: V.k } : { n: V.n, t: Math.floor(t) });
+  function card(){  // 장 제목 아래 단추의 글(듣던 자리가 있으면 ‘이어 듣기’). 본문 안에서 듣는 책은 읽는 동안 ‘멈추기’
     const el = document.getElementById("listen"); if (!el) return;
-    const t = spot(book.id, cur), s = book.voice[cur];
-    el.querySelector(".ls-k").textContent = t ? "이어 듣기" : "소희 목소리로 듣기";
-    el.querySelector(".ls-s").textContent = t ? `${mmss(t)}부터 · 소희 목소리` : `쉬운 번역 · 약 ${Math.max(1, Math.round(s / 60))}분`;
+    const live = onPage(book.id) && V && V.b === book.id && V.n === cur && st !== "load", run = live && st === "play", t = live ? pos() : spot(book.id, cur), s = book.voice[cur], more = t > 8;
+    if (onPage(book.id)){ const ic = el.querySelector(".ls-ic"), x = run ? "play" : ""; if ((ic.dataset.s || "") !== x){ ic.dataset.s = x; ic.innerHTML = run ? PAUSE_IC : LS_IC; } }
+    el.querySelector(".ls-k").textContent = run ? "멈추기" : more ? "이어 듣기" : "소희 목소리로 듣기";
+    el.querySelector(".ls-s").textContent = run ? "소희 목소리로 읽는 중" : more ? `${mmss(t)}부터 · 소희 목소리` : `쉬운 번역 · 약 ${Math.max(1, Math.round(s / 60))}분`;
   }
 
   // ── 한 장 불러오기 ──
   async function load(b, n, at, go, k){
-    const my = ++job, bk = byId[b]; want = go; req = { b, n, at, k }; shown = -9; au.pause(); anims.forEach(a => a.cancel()); anims = [];
-    V = null; on = -1; play.dataset.s = "load"; play.setAttribute("aria-label", "불러오는 중");
+    const my = ++job, bk = byId[b], pg = onPage(b); want = go; req = { b, n, at, k }; shown = -9; au.pause(); anims.forEach(a => a.cancel()); anims = [];
+    V = null; on = -1; show("load");
+    if (pg){ tint(0); lb.hidden = false; } else {
     $("ly-h").textContent = `${bk.name} ${n}장`; $("ly-s").textContent = bk.titles[n];
     const r = readyList(bk); $("ly-prev").disabled = !r.some(x => x < n && has(b, x)); $("ly-next").disabled = !r.some(x => x > n && has(b, x));
-    ol.replaceChildren(); box.scrollTop = 0; bar(0, bk.voice[n]); backdrop(b, n);
+    ol.replaceChildren(); box.scrollTop = 0; bar(0, bk.voice[n]); backdrop(b, n); }
     try {
       const d = (await times(b))[n]; if (my !== job) return;
-      draw(b, n, d); const p = k > 1 && d.P.find(x => x[2] === k); if (p) at = Math.max(0, d.L[p[0]][2][0] / 1000 - .3); V.at = at; paint(at * 1000 + (p ? 300 : 0), true);
+      if (pg) map(b, n, d); else draw(b, n, d);
+      const p = k > (pg ? 0 : 1) && d.P.find(x => x[2] === k); if (p) at = Math.max(0, d.L[p[0]][2][0] / 1000 - .3);
+      else if (pg && at) at = Math.max(0, d.L[Math.max(0, d.L.findLastIndex(x => x[2][0] <= at * 1000 + 100))][2][0] / 1000 - .04);  // 멈춘 자리가 든 마디의 처음부터
+      V.at = at; paint(at * 1000 + (p ? 300 : 0), true); if (pg) aimPage(true);
       const u = await sound(b, n); if (my !== job) return;
       V.url = u; au.src = u; au.defaultPlaybackRate = au.playbackRate = rate; jump(V.at); media();
       if (want) await start(); else state();
@@ -2738,15 +2785,16 @@ if (!route()) {
     catch (e) { if (e && e.name === "NotAllowedError"){ want = false; state(); } else if (!(e && e.name === "AbortError")) throw e; }  // 자동 재생이 막히면 멈춘 채로 두고, 누르면 시작
   }
   function broken(){
-    want = false; play.dataset.s = "stop"; play.setAttribute("aria-label", "다시 불러오기"); V = null;
+    want = false; V = null; show("stop", "다시 불러오기");
+    if (req && onPage(req.b)){ tint(0); say("소리를 불러오지 못했어요. 연결을 확인하고 다시 눌러 주세요."); return; }
     const li = document.createElement("li"); li.className = "lnx"; li.textContent = "소리를 불러오지 못했어요. 연결을 확인하고 가운데 단추를 다시 눌러 주세요."; ol.replaceChildren(li); box.scrollTop = 0;
   }
+  const turns = L => L.map((x, i) => i ? x[2][0] - Math.min(320, Math.max(60, (x[2][0] - L[i - 1][2].at(-1)) * .6)) : 0);  // 줄이 바뀌는 때: 읽기 조금 앞
   function draw(b, n, d){
     const P = new Map(d.P), nx = readyList(byId[b]).find(x => x > n && has(b, x));
     ol.innerHTML = d.L.map(([v, t], i) => (P.has(i) ? `<li class="lh">${esc(P.get(i))}</li>` : "") + `<li class="ln" data-i="${i}">${v ? `<sup class="vn">${v}</sup>` : ""}${t.split(" ").map(w => `<span class="w">${esc(w)}</span>`).join(" ")}</li>`).join("")
       + `<li class="lnx">${nx ? `이어서 ${nx}장 · ${esc(byId[b].titles[nx])}` : `${esc(byId[b].name)}의 마지막 장이에요.`}</li>`;
-    const L = d.L, T = L.map((x, i) => i ? x[2][0] - Math.min(320, Math.max(60, (x[2][0] - L[i - 1][2].at(-1)) * .6)) : 0);  // 줄이 바뀌는 때: 읽기 조금 앞
-    V = { b, n, d, P: d.P, T, el: [...ol.querySelectorAll(".ln")], ws: [], url: "", at: 0 }; on = -1; lit = 0; ahead = 0;
+    V = { b, n, d, P: d.P, T: turns(d.L), el: [...ol.querySelectorAll(".ln")], ws: [], url: "", at: 0 }; on = -1; lit = 0; ahead = 0;
   }
 
   // ── 때에 맞춰 그리기 ──
@@ -2760,7 +2808,7 @@ if (!route()) {
     raf = 0; if (!V || au.src !== V.url) return;
     const t = clock(); if (!drag) paint(t);
     const p = performance.now(); if (p - saved > 5000) keep();
-    if (!follow && !au.paused && p - lastMove > 6000) back();
+    if (!V.pg && !follow && !au.paused && p - lastMove > 6000) back();
     if (!ahead && V.d.d - t < 60000){ ahead = 1; const nx = next(1); if (nx) sound(V.b, nx).catch(() => {}); }  // 다음 장을 미리 받아 둔다
     if (!au.paused) raf = requestAnimationFrame(tick);
   }
@@ -2769,6 +2817,7 @@ if (!route()) {
     const T = V.T; let i = on;
     if (i < 0 || t < T[i] || (i + 1 < T.length && t >= T[i + 1])){ let a = 0, z = T.length - 1; while (a < z){ const m = (a + z + 1) >> 1; if (T[m] <= t) a = m; else z = m - 1; } i = a; }
     if (i !== on) line(i, still);
+    if (V.pg) return sweep(t);
     const w = V.d.L[i][2], ws = V.ws, n = ws.length;
     if (lit && t < w[lit - 1] - 60){ ws.forEach(x => x.classList.remove("go")); lit = 0; }  // 같은 줄 안에서 앞으로 돌아감
     for (; lit < n && t >= w[lit] - 50; lit++){
@@ -2778,6 +2827,7 @@ if (!route()) {
     if (!drag) bar(Math.min(t, V.d.d) / 1000, V.d.d / 1000);
   }
   function line(i, still){
+    if (V.pg){ on = i; lit = wd = -1; const p = V.P.findLast(x => x[0] <= i), k = p ? p[2] : 0; if (k !== V.k){ V.k = k; if (follow) unfold(); chips(); } return; }
     const E = V.el, o = on; on = i; lit = 0;
     if (o >= 0){ E[o].classList.remove("on"); E[o].removeAttribute("aria-current"); E[o].querySelectorAll(".w.go").forEach(x => x.classList.remove("go")); }
     for (let k = Math.min(o < 0 ? 0 : o, i); k <= Math.max(o, i); k++) E[k].classList.toggle("past", k < i);
@@ -2799,27 +2849,27 @@ if (!route()) {
       anims.push(k.animate([{ transform: `translateY(${y.toFixed(1)}px)` }, { transform: "none" }], { duration: 720, delay: Math.max(0, Math.min(8, j - at)) * 32, easing: "cubic-bezier(.24,.82,.26,1)", fill: "backwards" })); }
   }
   function back(){ follow = true; nowBox.hidden = true; if (V) aim(); }
-  function moved(){ lastMove = performance.now(); if (follow && V){ follow = false; nowBox.hidden = false; } }  // 손으로 넘기면 따라가기를 잠시 멈춘다
+  function moved(){ lastMove = performance.now(); if (V && V.pg){ follow = false; ownEnd = 0; return; } if (follow && V){ follow = false; nowBox.hidden = false; } }  // 손으로 넘기면 따라가기를 잠시 멈춘다
   box.addEventListener("touchmove", moved, { passive: true }); box.addEventListener("wheel", moved, { passive: true });
   box.addEventListener("scroll", () => { if (!follow) lastMove = performance.now(); }, { passive: true });
   $("ly-now-b").addEventListener("click", back);
-  addEventListener("resize", () => { if (!ly.hidden && V && follow && on >= 0) aim(true); });
+  addEventListener("resize", () => { if (V && V.pg && !HL){ lit = -1; sweep(pos() * 1000); } if (V && V.pg && follow && !au.paused) aimPage(); if (!ly.hidden && V && follow && on >= 0) aim(true); });
 
   // ── 조작 ──
   function jump(s){ const f = () => { try { au.currentTime = s; } catch (_) {} }; if (au.readyState >= 1) f(); else au.addEventListener("loadedmetadata", f, { once: true }); ct = -1; }
-  function to(s){ if (!V) return; s = Math.max(0, Math.min(V.d.d / 1000 - .3, s)); if (au.src === V.url) jump(s); else V.at = s; shown = -9; follow = true; nowBox.hidden = true; paint(s * 1000); keepSoon(s); }
-  const keepSoon = s => { if (V && s > 0) store.set("gospels.listen." + V.b, { n: V.n, t: Math.floor(s) }); };
+  function to(s){ if (!V) return; s = Math.max(0, Math.min(V.d.d / 1000 - .3, s)); if (au.src === V.url) jump(s); else V.at = s; shown = -9; follow = true; nowBox.hidden = lbNow.hidden = true; paint(s * 1000); if (V.pg){ unfold(); aimPage(true); card(); } if (s > 0) note(s); }
   const pos = () => !V ? 0 : au.src === V.url ? au.currentTime : V.at;
   function next(k){ if (!V) return 0; const r = readyList(byId[V.b]).filter(x => has(V.b, x)); return k > 0 ? r.find(x => x > V.n) || 0 : r.filter(x => x < V.n).pop() || 0; }
-  function go(k){ const n = next(k); if (n){ unlock(); follow = true; nowBox.hidden = true; keep(); load(V.b, n, 0, want || !au.paused); } }
+  function go(k){ const n = next(k); if (n && V.pg) turn(n, want || !au.paused); else if (n){ unlock(); follow = true; nowBox.hidden = true; keep(); load(V.b, n, 0, want || !au.paused); } }
   function toggle(){
-    if (play.dataset.s === "load") return;  // 소리를 받는 중
+    if (st === "load") return;  // 소리를 받는 중
+    if (V && V.pg && au.paused){ follow = true; lbNow.hidden = true; unfold(); aimPage(true); }  // 다시 재생하면 읽던 자리로
     if (!V){ if (req){ unlock(); load(req.b, req.n, req.at, true, req.k); } return; }  // 받지 못했으면 다시
     if (au.paused){ if (au.currentTime * 1000 > V.d.d - 600) to(0); start().catch(broken); } else { want = false; au.pause(); }
   }
+  function show(s, t){ st = s; for (const p of [play, lbPlay]){ p.dataset.s = s; p.setAttribute("aria-label", t || (s === "play" ? "멈추기" : s === "load" ? "불러오는 중" : "듣기")); } chips(); if (onPage(book.id)) card(); }
   function state(){
-    const s = !V || au.src !== V.url ? "load" : au.paused ? "stop" : "play"; play.dataset.s = s;
-    play.setAttribute("aria-label", s === "play" ? "멈추기" : s === "load" ? "불러오는 중" : "듣기");
+    const s = !V || au.src !== V.url ? "load" : au.paused ? "stop" : "play"; show(s); if (sayT && s === "play"){ clearTimeout(sayT); sayT = 0; $("toast").hidden = true; }
     try { navigator.mediaSession.playbackState = s === "play" ? "playing" : "paused"; } catch (_) {}
   }
   function bar(t, d){  // 막대와 때: 1초에 네 번쯤만 고친다
@@ -2830,10 +2880,10 @@ if (!route()) {
   }
   play.addEventListener("click", toggle);
   $("ly-x").addEventListener("click", close);
-  $("ly-b10").addEventListener("click", () => to(pos() - 10)); $("ly-f10").addEventListener("click", () => to(pos() + 10));
+  for (const x of ["ly", "lb"]){ $(x + "-b10").addEventListener("click", () => to(pos() - 10)); $(x + "-f10").addEventListener("click", () => to(pos() + 10)); }
   $("ly-prev").addEventListener("click", () => go(-1)); $("ly-next").addEventListener("click", () => go(1));
-  const rateT = () => { rateB.textContent = rate + "×"; rateB.setAttribute("aria-label", `읽는 빠르기 ${rate}배, 누르면 바뀜`); }; rateT();
-  rateB.addEventListener("click", () => { rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; au.defaultPlaybackRate = au.playbackRate = rate; store.set("gospels.listen.rate", rate); rateT(); });
+  const rateT = () => { for (const x of [rateB, lbRate]){ x.textContent = rate + "×"; x.setAttribute("aria-label", `읽는 빠르기 ${rate}배, 누르면 바뀜`); } }; rateT();
+  for (const x of [rateB, lbRate]) x.addEventListener("click", () => { rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; au.defaultPlaybackRate = au.playbackRate = rate; store.set("gospels.listen.rate", rate); rateT(); });
   ol.addEventListener("click", e => { const l = e.target.closest(".ln"); if (!l || !V) return; to(V.d.L[+l.dataset.i][2][0] / 1000 - .05); if (au.src === V.url && au.paused) start().catch(broken); else want = true; });  // 줄을 누르면 그 줄부터
   const slide = e => { const r = seek.getBoundingClientRect(), s = Math.max(0, Math.min(1, (e.clientX - r.left - 7) / (r.width - 14))) * seek.max; seek.value = s; bar(s, +seek.max); if (V){ follow = true; nowBox.hidden = true; paint(s * 1000, true); } return s; };
   seek.addEventListener("pointerdown", e => { if (!V) return; drag = true; try { seek.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); slide(e); });
@@ -2841,20 +2891,123 @@ if (!route()) {
   const drop = () => { if (!drag) return; drag = false; to(+seek.value); }; seek.addEventListener("pointerup", drop); seek.addEventListener("pointercancel", drop);
   seek.addEventListener("input", () => { if (!drag) to(+seek.value); });  // 자판의 화살표로
   for (const ev of ["play", "playing", "pause", "seeked"]) au.addEventListener(ev, () => { if (!V || au.src !== V.url) return; state(); if (!au.paused){ run(); keepScreen(); } else { unlockScreen(); if (ev === "seeked" && !drag) paint(au.currentTime * 1000); if (ev === "pause") keep(); } });
-  au.addEventListener("ended", () => { if (!V || au.src !== V.url) return; const n = next(1); keep(true); if (n && want){ follow = true; nowBox.hidden = true; load(V.b, n, 0, true); } else { want = false; state(); } });  // 장이 끝나면 다음 장으로
+  au.addEventListener("ended", () => { if (!V || au.src !== V.url) return; const n = next(1); keep(true); if (V.pg){ if (n && want && (follow || document.hidden)) turn(n, true); else quit(true); return; } if (n && want){ follow = true; nowBox.hidden = true; load(V.b, n, 0, true); } else { want = false; state(); } });  // 장이 끝나면 다음 장으로
   au.addEventListener("error", () => { if (V && au.src === V.url) broken(); });
   document.addEventListener("click", e => {
-    const l = e.target instanceof Element && e.target.closest("#listen, .pt-ls"); if (!l) return;
-    e.preventDefault(); from = l; open(+l.dataset.ls || 0);  // 요약 줄 안의 단추라 본문이 펼쳐지지 않게
+    const l = e.target instanceof Element && e.target.closest("#listen, .pt-ls, .pt-l0"); if (!l) return;
+    e.preventDefault(); from = l; open(+l.dataset.ls || 0, !!l.dataset.new);  // 요약 줄 안의 단추라 본문이 펼쳐지지 않게
   });
   document.addEventListener("keydown", e => {
-    if (ly.hidden || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (V && V.pg){ if (e.key === " " && e.target === document.body && $("ask").hidden){ e.preventDefault(); if (!e.repeat) toggle(); } else if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End)$/.test(e.key)) moved(); return; }
+    if (ly.hidden) return;
     const k = e.key, btn = e.target instanceof Element && e.target.closest("button, input");
     if (k === "Escape"){ e.preventDefault(); e.stopImmediatePropagation(); close(); }
     else if (k === " " && !btn){ e.preventDefault(); toggle(); }
     else if ((k === "ArrowLeft" || k === "ArrowRight") && e.target !== seek){ e.preventDefault(); to(pos() + (k === "ArrowLeft" ? -10 : 10)); }
     else if ((k === "ArrowUp" || k === "ArrowDown") && e.target !== seek && V){ e.preventDefault(); const i = Math.max(0, Math.min(V.el.length - 1, on + (k === "ArrowUp" ? -1 : 1))); to(V.d.L[i][2][0] / 1000 - .05); }
   }, true);
+
+  // ── 본문 안에서 듣기(V.pg) ──
+  // 줄마다 화면의 그 글자 자리들(V.C[줄] = [[글 조각, 번째]…])과 어절의 구간(V.W[줄] = [[시작, 끝]…])을 찾아 두고, 때에 맞춰 칠할 범위만 바꾼다.
+  // 글을 감싸거나 옮기지 않아서 절을 눌러 고르기, 복사, AI 질문이 그대로 된다. 소리(voice.js)의 줄은 화면에 놓인 요점 차례대로다(tools/voice/mix.py의 PAGE)
+  const HL = !!(window.CSS && CSS.highlights && window.Highlight), LET = /[가-힣0-9A-Za-z]/, boxes = document.createElement("div");
+  let st = "stop", wd = -1, ownEnd = 0, own = false, sayT = 0; boxes.className = "ls-boxes";
+  function say(m){ const e = $("toast"); e.textContent = m; e.hidden = false; clearTimeout(sayT); sayT = setTimeout(() => { e.hidden = true; }, 4000); }
+  function read(b, n, k, fresh){  // k: 누른 요점(0이면 장 제목 아래의 카드). fresh: ‘처음부터’
+    const same = V && V.pg && V.b === b && V.n === n, x = store.get("gospels.listen." + b, null), t = x && x.n === n ? x.t || 0 : 0;
+    if (same && !fresh && (!k || k === V.k)) return toggle();  // 읽고 있는 요점의 단추: 멈춤과 이어 듣기
+    unlock(); follow = true; lastMove = 0; lbNow.hidden = true;
+    if (same && au.src === V.url){ to(V.d.L[V.P.find(p => p[2] === k)[0]][2][0] / 1000 - .05); start().catch(broken); return; }
+    const more = !fresh && (k ? t > 0 && x.k === k : t > 8);  // 멈춘 자리가 이 요점에 있으면 거기서부터
+    load(b, n, more ? t : 0, true, more ? 0 : k);
+  }
+  function quit(done){ want = false; job++; au.pause(); if (!done) keep(); V = null; on = -1; tint(0); lb.hidden = lbNow.hidden = true; unlockScreen(); show("stop"); }
+  async function turn(n, go){  // 앞 장이나 다음 장으로: 화면도 함께 넘긴다
+    const b = V.b, my = ++job; au.pause(); V = null; on = -1; tint(0); show("load"); own = true; const p = select(n, "first"); own = false; await p;
+    if (my === job && book.id === b && cur === n){ follow = true; lastMove = 0; ownEnd = performance.now() + 900; load(b, n, 0, go); }
+  }
+  function map(b, n, d){
+    const M = new Map(), C = [], W = [], txt = (root, off, f) => { const w = document.createTreeWalker(root, 5, x => x.nodeType === 1 && x.matches(off) ? 2 : 1); for (let x; x = w.nextNode();) f(x); };
+    const put = (c, x) => { for (let i = 0; i < x.length; i++) c.push([x, i]); }, h0 = [], h1 = [], h = panel.querySelector(".ep-head h2");
+    if (h) txt(h, "none", x => { if (x.nodeType === 3) put(x.parentElement.closest(".epn") ? h0 : h1, x); });
+    for (const pt of panel.querySelectorAll(".pt")){  // '장:절' → 그 절의 글자 자리들. 절 번호, 사본 주석, ‘⋯’와 ‘9장’ 표시, 단추는 뺀다
+      let c = parseInt(pt.querySelector(".pt-r").dataset.r, 10), cell = null;
+      txt(pt.querySelector(".bt"), ".tn, .bt-foot, button", x => {
+        if (x.nodeType === 3){ if (cell && !x.parentElement.closest("sup, .ch")) put(cell, x); }
+        else if (x.matches(".ch")){ const m = /(\d+)장/.exec(x.textContent); if (m) c = +m[1]; cell = null; }
+        else if (x.nodeName === "SUP") M.set(`${c}:${parseInt(x.textContent, 10)}`, cell = []);
+      });
+    }
+    let cell = [], S = "", ix = [], q = 0; const ch = j => cell[j][0].data[cell[j][1]], mark = j => /[^\s가-힣0-9A-Za-z]/.test(ch(j));
+    const set = c => { cell = c || []; S = ""; ix = []; q = 0; cell.forEach((x, j) => { if (LET.test(ch(j))){ S += ch(j); ix.push(j); } }); };
+    d.L.forEach(([v, t], i) => {
+      if (i < 2) set(i ? h1 : h0); else if (v !== "") set(M.get(String(v).includes(":") ? v : `${n}:${v}`));
+      const ws = t.split(" ").map(w => {
+        const s = w.replace(/[^가-힣0-9A-Za-z]/g, ""); let f = s ? S.indexOf(s, q) : -1, z = f + s.length;
+        if (f < 0 || f - q > 14){  // 화면에는 괄호 풀이가 낀 어절(‘황제(가이사)에게’)은 띄어 쓴 한 덩어리째로
+          if (!s || S.slice(q, q + 2) !== s.slice(0, 2)) return null;
+          let j = ix[f = z = q]; while (j + 1 < cell.length && !/\s/.test(ch(j + 1))) j++; while (z < ix.length && ix[z] <= j) z++;
+        }
+        let a = ix[f], e = ix[z - 1] + 1; q = z;
+        while (a > 0 && mark(a - 1)) a--; while (e < cell.length && mark(e)) e++;  // 붙은 따옴표와 쉼표까지
+        return [a, e];
+      }), ok = ws.filter(Boolean), a = ok.length ? ok[0][0] : 0;
+      C.push(ok.length ? cell.slice(a, ok[ok.length - 1][1]) : null); W.push(ok.length ? ws.map(x => x && [x[0] - a, x[1] - a]) : []);
+    });
+    V = { pg: true, b, n, d, P: d.P, T: turns(d.L), C, W, k: 0, url: "", at: 0 }; on = -1; lit = wd = -1; ahead = 0;
+  }
+  function spans(C, a, z){  // 이어진 글자끼리 묶은 범위들
+    const o = []; for (let i = a, j; i < z; i = j){ for (j = i + 1; j < z && C[j][0] === C[i][0] && C[j][1] === C[j - 1][1] + 1; j++); const r = document.createRange(); r.setStart(C[i][0], C[i][1]); r.setEnd(C[i][0], C[j - 1][1] + 1); o.push(r); } return o;
+  }
+  function tint(c){  // 지금 마디의 c번째 글자까지 진하게, 나머지는 옅게. 듣지 않을 때는 지운다
+    const C = V && V.C && V.C[on], A = C ? spans(C, 0, c) : [], B = C ? spans(C, c, C.length) : [];
+    if (HL){ for (const [k, r] of [["ls-line", B], ["ls-on", A]]) if (r.length) CSS.highlights.set(k, new Highlight(...r)); else CSS.highlights.delete(k); return; }
+    if (!boxes.isConnected) document.body.append(boxes);
+    boxes.replaceChildren(...[A, B].flatMap((R, i) => R.flatMap(r => [...r.getClientRects()]).map(q => { const e = document.createElement("i"); if (!i) e.className = "on"; e.style.cssText = `left:${q.left + scrollX}px;top:${q.top + scrollY}px;width:${q.width}px;height:${q.height}px`; return e; })));
+  }
+  function sweep(t){  // t(ms)까지 읽은 글자 수
+    const W = V.W[on], w = V.d.L[on][2]; let j = W.length - 1, c = 0; while (j > 0 && t < w[j] - 50) j--;
+    if (j >= 0 && W[j] && t >= w[j] - 50){ const [a, z] = W[j], u = Math.max(1, Math.min(230, (w[j + 1] - w[j]) / (z - a))); c = a + Math.min(z - a, Math.floor((t - w[j] + 50) / u) + 1); }
+    else for (let i = j - 1; i >= 0; i--) if (W[i]){ c = W[i][1]; break; }
+    if (c !== lit){ lit = c; tint(c); }
+    if (j !== wd){ wd = j; if (!au.paused) aimPage(); }
+  }
+  const asking = () => ["ask-fab", "ask-menu"].some(i => { const e = $(i), r = e.hidden ? null : e.getBoundingClientRect(); return !!r && r.bottom > 0 && r.top < innerHeight; });  // 절을 골라 ‘AI 질문’ 단추가 화면에 떠 있다
+  function unfold(){ const d = V && V.k ? document.querySelector(`#p${V.n}-${V.k} details.bible`) : null; if (d && !d.open) d.open = true; }  // 읽는 요점의 본문을 펼친다
+  function here(){  // 지금 읽는 글자가 화면에 놓인 자리. 접힌 본문이면 null
+    const C = V && V.C[on], x = C && C[wd > 0 && V.W[on][wd] ? V.W[on][wd][0] : 0], d = x && x[0].parentElement.closest("details"); if (!x || (d && !d.open)) return null;
+    const r = document.createRange(); r.setStart(x[0], x[1]); r.setEnd(x[0], x[1] + 1); const q = r.getBoundingClientRect(); return q.height ? q : null;
+  }
+  function aimPage(must){  // 읽는 줄이 화면 가운데에 이르면 한 줄씩 올린다. 멀리 있으면(다음 요점, 이어 듣기) 위쪽 28% 자리로 간다
+    if (document.hidden || !V || !V.pg) return; const r = here(), H = innerHeight, now = performance.now();
+    if (!follow){  // 손으로 넘겼거나 절을 골라 둔 동안에는 화면을 움직이지 않는다. 읽는 줄이 알맞은 자리에 있으면 다시 따라간다
+      if (r && now - lastMove > 1200 && !asking() && r.top > 40 && r.top < H * .62) follow = true;
+      else { lbNow.hidden = !!r && r.bottom > 0 && r.top < H - 70; return; }
+    }
+    lbNow.hidden = true; if (!r || (r.top >= 56 && r.top <= H * .5)) return;
+    if (!must && asking()){ follow = false; return; }
+    const y = Math.max(0, scrollY + r.top - (r.top > H * .5 && r.top < H * .5 + r.height * 3 ? H * .5 - r.height * .4 : H * .28)); if (Math.abs(y - scrollY) < 2) return;
+    ownEnd = now + 900; scrollTo({ top: y, behavior: reduceMotion || Math.abs(y - scrollY) > H * 4 ? "instant" : "smooth" });
+  }
+  function chips(){  // 요점마다의 단추: 읽는 요점은 ‘멈춤’, 멈춘 자리가 있는 요점은 ‘이어 듣기’와 ‘처음부터’
+    const b = book.id; if (!onPage(b)) return;
+    const live = V && V.pg && V.b === b && V.n === cur, x = store.get("gospels.listen." + b, null), k = live ? V.k : x && x.n === cur && x.t > 0 ? x.k || 0 : 0;
+    for (const el of panel.querySelectorAll(".pt-l0")) el.hidden = +el.dataset.ls !== k;
+    for (const el of panel.querySelectorAll(".pt-ls")){
+      const s = +el.dataset.ls !== k || (live && st === "load") ? "" : live && st === "play" ? "play" : "more";
+      if ((el.dataset.s || "") === s) continue; el.dataset.s = s; if (!el.dataset.t) el.dataset.t = el.getAttribute("aria-label");
+      el.innerHTML = s === "play" ? PAUSE_IC + "멈춤" : LS_IC + (s ? "이어 듣기" : "듣기"); el.setAttribute("aria-label", s === "play" ? "읽기 멈춤" : s ? el.dataset.t.replace(/부터 듣기$/, " 이어 듣기") : el.dataset.t);
+    }
+  }
+  lbPlay.addEventListener("click", toggle); $("lb-x").addEventListener("click", () => quit());
+  lbNow.addEventListener("click", () => { follow = true; lastMove = 0; unfold(); aimPage(true); });
+  document.addEventListener("toggle", e => { if (V && V.pg && e.target.matches && e.target.matches(`#p${V.n}-${V.k} details.bible`)){ if (!e.target.open){ follow = false; lbNow.hidden = au.paused; } else if (!HL){ lit = -1; sweep(pos() * 1000); } } }, true);  // 읽는 본문을 접으면 소리는 그대로, 화면만 따라가지 않는다
+  const byHand = e => { if (V && V.pg && !(e.target instanceof Element && e.target.closest("#ask, #vw, #lb"))) moved(); };
+  addEventListener("wheel", byHand, { passive: true }); addEventListener("touchmove", byHand, { passive: true });
+  addEventListener("scroll", () => { const p = performance.now(); if (V && V.pg){ if (p < ownEnd) ownEnd = Math.max(ownEnd, p + 200); else moved(); } }, { passive: true });  // 스크롤 막대를 끌거나 ‘↑ 4절’로 옮겨 간 때
+  document.addEventListener("gospels:chapter", () => { if (!own && !lb.hidden) quit(); });  // 다른 장이나 책으로 가면 끝낸다(듣던 자리는 남는다)
+  new MutationObserver(() => { if (!$("ask").hidden && V && V.pg && (want || !au.paused)){ want = false; au.pause(); } }).observe($("ask"), { attributes: true, attributeFilter: ["hidden"] });  // AI 질문 창을 열면 멈춘다. 돌아와서 누르면 거기서부터
 
   // ── 바탕: 그 장 첫 그림의 빛깔만 번지게(움직이지 않는다) ──
   async function backdrop(b, n){
@@ -2866,8 +3019,8 @@ if (!route()) {
   // ── 화면 꺼지지 않게, 잠금 화면의 단추 ──
   async function keepScreen(){ try { if (!lock || lock.released) lock = await navigator.wakeLock.request("screen"); if (au.paused) unlockScreen(); } catch (_) {} }
   function unlockScreen(){ try { if (lock) lock.release(); } catch (_) {} lock = null; }
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && !ly.hidden && !au.paused){ keepScreen(); run(); if (V && follow) aim(true); } });
-  addEventListener("pagehide", () => { if (V && !ly.hidden) keep(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && V && (V.pg || !ly.hidden) && !au.paused){ keepScreen(); run(); if (V.pg) lit = -1; else if (follow) aim(true); } });
+  addEventListener("pagehide", () => { if (V && (V.pg || !ly.hidden)) keep(); });
   function media(){
     try {
       const m = navigator.mediaSession, b = byId[V.b];
@@ -2876,7 +3029,7 @@ if (!route()) {
       for (const k in h) try { m.setActionHandler(k, h[k]); } catch (_) {}
     } catch (_) {}
   }
-  document.addEventListener("gospels:drawn", card); card();
+  document.addEventListener("gospels:drawn", () => { card(); chips(); }); card(); chips();
 })();
 </script>
 
