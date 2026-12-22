@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하이라이트 비교</title>
+<meta name="claude:search" content="마가복음 1장 16–20절을 목소리로 들으면서 읽는 자리를 보여 주는 하이라이트 네 가지를 바꿔 가며 비교하는 화면. 단추를 누르면 소리는 이어지고 모양만 바뀐다. 읽기 하이라이트 비교, 오디오북 따라 읽기 시험.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#FBF8F1,#1F1D18);--ink:light-dark(#2A2620,#ECE5D5);--ink-2:light-dark(#675E51,#B2A893);--rule:light-dark(#DBD2C1,#3A352C);--gold:light-dark(#855A0E,#DDB467);--gold-t:light-dark(#F4EAD2,#352B18);--lake:light-dark(#1D5A62,#86C3C1);
+  --fl:light-dark(rgba(240,184,48,.42),rgba(221,180,103,.34));--fl0:light-dark(rgba(240,184,48,0),rgba(221,180,103,0));--gl:light-dark(rgba(240,184,48,.28),rgba(221,180,103,.22));--un:light-dark(rgba(224,160,30,1),rgba(221,180,103,.95));--un0:light-dark(rgba(224,160,30,0),rgba(221,180,103,0));--n1:light-dark(rgba(240,184,48,.2),rgba(221,180,103,.15));--n2:light-dark(rgba(240,184,48,.52),rgba(221,180,103,.38))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.85 "Gowun Batang","Noto Serif KR",AppleMyungjo,serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+main{max-width:43rem;margin:0 auto;padding:26px 22px 130px}
+h1{margin:0 0 4px;font-size:1.5rem;line-height:1.35}
+.how{margin:0 0 18px;color:var(--ink-2);font-size:.9375rem;line-height:1.65}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#pick button{min-height:50px;padding:7px 6px;border:1px solid var(--rule);border-radius:12px;background:none;font-family:"Gowun Dodum",system-ui,sans-serif;font-size:.9375rem;line-height:1.3}
+#pick button[aria-pressed=true]{background:var(--gold-t);border-color:var(--gold);color:var(--gold);font-weight:700}
+#say{min-height:3.3em;margin:12px 2px 20px;color:var(--ink-2);font-size:.9375rem;line-height:1.65}
+#bt{position:relative;z-index:0;font-size:clamp(1.0625rem,.98rem + .35vw,1.1875rem)}
+#bt p{margin:0}
+#hl{position:absolute;inset:0;z-index:-1;pointer-events:none}
+#hl .s{position:absolute;inset:0}
+#hl .r{position:absolute;overflow:hidden;border-radius:4px}
+#hl .r b{position:absolute;inset:0 auto 0 0;will-change:transform}
+::highlight(o-line){background-color:var(--n1)}
+::highlight(o-on){background-color:var(--n2)}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:12px 16px 18px;background:var(--paper);border-top:1px solid var(--rule)}
+.bar button{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--rule);background:none;font-family:"Gowun Dodum",system-ui,sans-serif;font-size:1rem}
+#play{min-width:9.5em;background:var(--lake);border-color:var(--lake);color:var(--paper);font-weight:700}
+@media(max-width:560px){#pick{grid-template-columns:1fr 1fr}#say{min-height:5.1em;margin-bottom:12px}}
+</style></head><body>
+<main>
+<h1>어느 쪽이 읽기 편한가요?</h1>
+<p class="how">단추를 누르면 소희 목소리가 나와요. 듣는 도중에 다른 단추를 누르면 소리는 이어지고 하이라이트 모양만 바뀌어요.</p>
+<div id="pick" role="group" aria-label="하이라이트 모양">
+<button type="button" id="k-now" data-k="now">지금</button>
+<button type="button" id="k-flow" data-k="flow">① 번지는 칠</button>
+<button type="button" id="k-under" data-k="under">② 밑줄</button>
+<button type="button" id="k-glow" data-k="glow">③ 문장 전체</button>
+</div>
+<p id="say" aria-live="polite"></p>
+<div id="bt"><div id="hl" aria-hidden="true"></div><p id="p"></p></div>
+</main>
+<div class="bar"><button type="button" id="play">듣기</button><button type="button" id="again">처음부터</button></div>
+<script>
+{
+const D = /*DATA*/0;
+const SAY = {
+  now: "지금 앱의 방식이에요. 글자 하나씩 끊어서 칠하고, 노란 상자가 통째로 다음 마디로 옮겨 가요.",
+  flow: "앞쪽이 붓처럼 번지면서 쉬지 않고 흘러가요. 색은 한 가지이고, 다 읽은 문장은 천천히 사라져요.",
+  under: "글자 뒤에는 아무것도 칠하지 않아요. 손가락으로 짚으며 읽듯이 밑줄만 부드럽게 따라가요.",
+  glow: "읽는 문장 전체가 은은하게 켜졌다가 다음 문장으로 넘어가요. 문장 안에서는 움직이지 않아요."
+};
+const $ = i => document.getElementById(i), P = D.L.map(l => l[1]).join(" "), bt = $("bt"), layer = $("hl"), au = new Audio(), HL = !!(window.CSS && CSS.highlights && window.Highlight);
+$("p").textContent = P; const node = $("p").firstChild; let q = 0, mode = "flow", ready = null, raf = 0, ct = 0, pt = 0;
+const LEAD = .22, SOFT = 2.4, LOOK = { flow: { c: "--fl", top: 0, bot: 1 }, under: { c: "--un", top: .86, bot: 1.01 }, glow: { c: "--gl", top: 0, bot: 1 } };
+// 어절마다 글자 구간과 때(초). 문장은 마침표·물음표·느낌표로 끝날 때까지의 마디들
+const W = D.L.map(([v, t, w]) => t.split(" ").map((x, j) => { const a = P.indexOf(x, q); q = a + x.length; return { a, z: q, t: w[j] / 1000, e: w[j + 1] / 1000 }; })), SEN = [];
+{ let cur = null; D.L.forEach(([v, t], i) => { if (!cur) SEN.push(cur = { a: i }); cur.z = i + 1; if (/[.?!][”’"')]*$/.test(t)) cur = null; }); }
+SEN.forEach(s => { s.t0 = W[s.a][0].t; s.t1 = W[s.z - 1].at(-1).e; }); SEN.forEach((s, i) => { s.n0 = SEN[i + 1] ? SEN[i + 1].t0 : s.t1 + .9; });
+const range = (a, z) => { const r = document.createRange(); r.setStart(node, a); r.setEnd(node, z); return r; };
+function layout(s){  // 문장이 놓인 화면의 줄들과, 때를 자리로 바꾸는 점들
+  const o = bt.getBoundingClientRect(), rows = [], keys = []; let R = null;
+  for (let i = s.a; i < s.z; i++) W[i].forEach((w, j) => {
+    let x1 = 0; [...range(w.a, w.z).getClientRects()].forEach((c, n) => {
+      const x = c.left - o.left, y = c.top - o.top; x1 = c.right - o.left;
+      if (!R || Math.abs(y - R.y) > c.height * .5) rows.push(R = { x0: x, x1, y, h: c.height, s0: R ? R.s0 + R.x1 - R.x0 : 0 }); else R.x1 = x1;
+      if (!n) keys.push([w.t - LEAD, R.s0 + x - R.x0]);
+    });
+    if (j === W[i].length - 1) keys.push([w.e - LEAD * .2, R.s0 + x1 - R.x0]);
+  });
+  const F = s.F = SOFT * parseFloat(getComputedStyle(bt).fontSize), S = R.s0 + R.x1 - R.x0, K = [[keys[0][0] - .28, -F / 2]];
+  for (const x of [...keys, [keys.at(-1)[0] + .3, S + F / 2]]) if (x[0] > K.at(-1)[0] + .01 && x[1] >= K.at(-1)[1]) K.push(x);
+  const n = K.length, d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((K[i + 1][1] - K[i][1]) / (K[i + 1][0] - K[i][0]));
+  m[0] = d[0]; m[n - 1] = d[n - 2]; for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 / (1 / d[i - 1] + 1 / d[i]);
+  s.rows = rows; s.K = K; s.m = m;  // 단조 3차 보간: 어절이 바뀌어도 빠르기가 갑자기 달라지지 않는다
+}
+function at(s, t){
+  const K = s.K, m = s.m, n = K.length - 1; if (t <= K[0][0]) return K[0][1]; if (t >= K[n][0]) return K[n][1];
+  let i = 0; while (t > K[i + 1][0]) i++; const h = K[i + 1][0] - K[i][0], u = (t - K[i][0]) / h, a = u * u, b = a * u;
+  return (2 * b - 3 * a + 1) * K[i][1] + (b - 2 * a + u) * h * m[i] + (3 * a - 2 * b) * K[i + 1][1] + (b - a) * h * m[i + 1];
+}
+const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+function make(s){
+  if (!s.rows) layout(s); const L = LOOK[mode], g = document.createElement("div"); g.className = "s";
+  s.b = s.rows.map(r => {
+    const e = document.createElement("i"), b = document.createElement("b"), w = r.x1 - r.x0 + 6; e.className = "r";
+    e.style.cssText = `left:${r.x0 - 3}px;top:${r.y + r.h * L.top}px;width:${w}px;height:${r.h * (L.bot - L.top)}px`;
+    b.style.cssText = mode === "glow" ? `width:100%;background:var(${L.c})` : `width:${w + s.F}px;background:linear-gradient(90deg,var(${L.c}) ${w}px,var(${L.c}0) ${w + s.F}px)`; e.append(b); g.append(e); return b;
+  });
+  s.g = g; layer.append(g);
+}
+function wipe(){ layer.replaceChildren(); for (const s of SEN) s.g = null; if (HL){ CSS.highlights.delete("o-line"); CSS.highlights.delete("o-on"); } }
+function draw(t){
+  if (mode === "now") return HL && now(t);
+  for (const s of SEN){
+    const glow = mode === "glow", inn = glow ? sm((t - s.t0 + .5) / .45) : +(t > s.t0 - LEAD - .35), out = 1 - sm((t - (s.n0 - (glow ? .5 : LEAD + .1))) / (glow ? .6 : .9)), o = Math.min(inn, out);
+    if (o <= 0){ if (s.g){ s.g.remove(); s.g = null; } continue; }
+    if (!s.g) make(s); s.g.style.opacity = o.toFixed(3); if (glow) continue;
+    const f = at(s, t); s.rows.forEach((r, i) => { const w = r.x1 - r.x0 + 6, x = Math.max(-s.F / 2, Math.min(w + s.F / 2, f - r.s0 + 3)); s.b[i].style.transform = `translate3d(${(x - s.F / 2 - w).toFixed(2)}px,0,0)`; });
+  }
+}
+function now(t){  // 지금 앱의 방식: 글자 하나씩, 마디마다
+  if (t < W[0][0].t - .05){ wipe(); return; }
+  let i = 0; while (i < W.length - 1 && t >= W[i + 1][0].t - .05) i++; const w = W[i]; let j = w.length - 1; while (j > 0 && t < w[j].t - .05) j--;
+  const n = w[j].z - w[j].a, u = Math.max(.001, Math.min(.23, (w[j].e - w[j].t) / n)), c = w[j].a + Math.min(n, Math.floor((t - w[j].t + .05) / u) + 1), z = w.at(-1).z;
+  CSS.highlights.set("o-on", new Highlight(range(w[0].a, c))); if (c < z) CSS.highlights.set("o-line", new Highlight(range(c, z))); else CSS.highlights.delete("o-line");
+}
+function clock(){  // 소리의 때는 띄엄띄엄 알려 주는 기기가 있어서, 그 사이는 흐른 시간으로 메운다
+  const n = performance.now(), a = au.currentTime; if (au.paused || !pt) ct = a; else { ct += (n - pt) / 1000 * au.playbackRate; const e = a - ct; ct = Math.abs(e) > .2 ? a : ct + e * .08; } pt = n; return ct;
+}
+function tick(){ raf = 0; draw(clock()); if (!au.paused) raf = requestAnimationFrame(tick); }
+const run = () => { pt = 0; if (!raf) raf = requestAnimationFrame(tick); };
+const face = () => { $("play").textContent = !au.paused ? "멈춤" : au.ended ? "다시 듣기" : au.currentTime > 0 ? "이어 듣기" : "듣기"; for (const b of document.querySelectorAll("#pick button")) b.setAttribute("aria-pressed", b.dataset.k === mode); $("say").textContent = SAY[mode]; };
+const get = () => ready ||= fetch("voice.mp3").then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { au.src = URL.createObjectURL(b); }).catch(e => { ready = null; throw e; });
+async function play(){ try { await get(); await au.play(); } catch (_) { $("say").textContent = "소리를 불러오지 못했어요. 연결을 확인하고 다시 눌러 주세요."; } }
+$("pick").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const first = au.paused && (au.ended || !au.currentTime); mode = b.dataset.k; wipe(); face(); if (first) play(); else draw(clock()); });
+$("play").addEventListener("click", () => { if (au.paused) play(); else au.pause(); });
+$("again").addEventListener("click", async () => { wipe(); if (au.src) au.currentTime = 0; pt = 0; await play(); });
+for (const k of ["play", "pause", "ended"]) au.addEventListener(k, () => { face(); run(); });
+let rw = innerWidth; addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; for (const s of SEN) s.rows = null; wipe(); draw(clock()); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const s of SEN) s.rows = null; wipe(); draw(clock()); });
+get().catch(() => {}); face();
+}
+</script></body></html>
