@@ -48,7 +48,8 @@ for c in sorted(chs):
     m = load(f'{REPO}/content/{book}/ch{c:02d}.py'); tag = f'{book} {c}'
     want = {f'{c}:{v}' for v in S[str(c)]}; have = set(m.TX) - {f'{c}:0'}  # 시편 표제(편:0)는 따로
     if want - have: errs.append(f'{tag} 번역 빠짐 {sorted(want - have, key=lambda k: int(k.split(":")[1]))}')
-    if have - want: errs.append(f'{tag} SBLGNT에 없는 절 {sorted(have - want)}')
+    extra = have - want - set(getattr(m, 'WH', ()))  # WH: SBLGNT에는 없고 Westcott–Hort에서 옮긴 절(롬 16:25–27)
+    if extra: errs.append(f'{tag} SBLGNT에 없는 절 {sorted(extra)}')
     ok, src = gae_has(m.EP['verse'][1], m.EP['verse'][0])
     if not ok: errs.append(f'{tag} 핵심 구절 ≠ 개역한글: {src}')
     texts = [('EP', m.EP[k]) for k in ('fun', 'plot', 'mission') if k in m.EP] + [(p['r'], p[k]) for p in m.PTS for k in ('d', 'me') if p.get(k)]
