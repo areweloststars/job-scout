@@ -56,13 +56,14 @@ MAPS = json.load(open(f'{HERE}/motion/maps.json', encoding='utf-8')) if os.path.
 def motion_of(bid):
     f = f'{REPO}/content/{bid}/motion.py'
     if not os.path.exists(f): return None
-    sys.path.insert(0, f'{HERE}/motion'); from caps import captions
-    return load(f).MV, json.load(open(f'{HERE}/motion/inner-{bid}.json')), captions
+    sys.path.insert(0, f'{HERE}/motion'); from caps import captions, same
+    return load(f).MV, json.load(open(f'{HERE}/motion/inner-{bid}.json')), captions, same
 def motion_rec(MO, bid, n, i, p, warn):
-    MV, IN, captions = MO; k = f'{n}-{i}'; J = MAPS.get(f'{bid}-{n}')
+    MV, IN, captions, same = MO; k = f'{n}-{i}'; J = MAPS.get(f'{bid}-{n}')
     if k not in MV or not J or k not in J['cells'] or not p.get('img'): return None
-    v = MV[k]; c = v.get('c') or captions(p['d']); d, m = J['cells'][k]
+    v = MV[k]; c = v.get('c') or captions(p['d'], v.get('b', ())); d, m = J['cells'][k]
     if any(len(x) > 38 for x in c): warn.append(f'{bid} {k}: 자막이 38자를 넘음 {[x for x in c if len(x) > 38]}')
+    if v.get('c') and not same(c, p['d']): warn.append(f'{bid} {k}: 손으로 나눈 자막이 요점 해설과 다름')
     if any(not (0 <= a <= len(c) and 0 <= x <= 1 and 0 <= y <= 1 and .9 <= z <= 3) for a, x, y, z in v['k']) or [a[0] for a in v['k']] != sorted(a[0] for a in v['k']): warn.append(f'{bid} {k}: 카메라 자리 확인')
     r = {'a': IN[k], 'c': c, 'k': [list(x) for x in v['k']], 'fx': v.get('fx', {}), 'i': d, 'j': m}
     if 'p' in v: r['p'] = v['p']

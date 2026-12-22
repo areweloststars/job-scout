@@ -4,7 +4,7 @@
 // 원본은 tools/gospels/motion/motion.js이고, build.py가 data/motion.js로 옮긴다. 마가복음을 열 때만 불러온다.
 "use strict";
 (() => {
-  const LEAD = 1.1, TAIL = 2.6, BAR = [20 / 255, 17 / 255, 13 / 255];
+  const LEAD = 1.1, TAIL = 2.6;
   const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait = c => Math.min(6.2, Math.max(2.2, 1 + .118 * c.length));  // 자막 한 토막이 떠 있는 시간(caps.py의 dur와 같음)
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
@@ -16,7 +16,7 @@
   uniform vec4 uIn, uView, uPar, uSky, uWat, uLum, uLumA, uDst, uMist, uRay;
   uniform vec4 uGl[8]; uniform vec4 uGc[8];
   uniform float uT, uFx, uAsp, uTree, uRoll, uSharp;
-  uniform vec2 uPx; uniform vec3 uBar;
+  uniform vec2 uPx;
   in vec2 f; out vec4 o;
   float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float noise(vec2 p){ vec2 i = floor(p), u = fract(p); u = u * u * (3. - 2. * u);
@@ -26,6 +26,9 @@
   vec3 imgS(vec2 p){ vec3 c = img(p); vec2 h = uPx * 1.1;
     vec3 b = (img(p + vec2(h.x, 0.)) + img(p - vec2(h.x, 0.)) + img(p + vec2(0., h.y)) + img(p - vec2(0., h.y))) * .25;
     return clamp(c + (c - b) * uSharp, 0., 1.); }
+  vec3 amb(vec2 q){  // 그림이 닿지 않는 양옆·위아래: 그림을 크게 흐려 어둡게
+    vec3 s = vec3(0.); for (int i = 0; i < 10; i++){ float a = float(i) * 2.39996, r = .03 + .012 * float(i); s += textureLod(uImg, uIn.xy + clamp(q + vec2(cos(a), sin(a)) * r, .01, .99) * uIn.zw, 5.).rgb; }
+    return s * .1 * .46; }
   float dep(vec2 p){ return texture(uAux, clamp(p, .002, .998)).r; }
   void main(){
     vec2 g = f - .5;
@@ -90,7 +93,7 @@
       }
     }
     float vg = dot(g, g); c *= 1. - .3 * uFx * smoothstep(.12, .62, vg);
-    float edge = smoothstep(-.0015, .0015, outm); o = vec4(mix(c, uBar, edge), 1.);
+    float edge = smoothstep(-.0015, .0015, outm); if (edge > 0.) c = mix(c, amb(mix(vec2(.12), vec2(.88), f)), edge); o = vec4(c, 1.);
   }`;
 
   // ── 그리는 판: 한 장만 만들어, 지금 움직이는 그림 위로 옮겨 다닌다 ──
@@ -111,7 +114,6 @@
       const n = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS);
       for (let i = 0; i < n; i++){ const nm = gl.getActiveUniform(pr, i).name; U[nm.replace("[0]", "")] = gl.getUniformLocation(pr, nm); }
       ["uImg", "uAux", "uMsk"].forEach((k, i) => { gl.uniform1i(U[k], i); tex[k] = gl.createTexture(); });
-      gl.uniform3fv(U.uBar, BAR);
     } catch (e) { console.warn("motion", e); gl = null; broken = true; return false; }
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); gl = null; broken = true; stop(); });
     return true;
@@ -179,7 +181,7 @@
     put("uImg", 0, v.img, true); put("uAux", 1, v.dep, false); put("uMsk", 2, v.msk, false);
     gl.uniform4fv(U.uIn, m.a); gl.uniform1f(U.uAsp, v.P.a); gl.uniform1f(U.uSharp, .38);
     gl.uniform2f(U.uPx, 1 / (v.img.naturalWidth * m.a[2]), 1 / (v.img.naturalHeight * m.a[3]));
-    const w = fx.water || [0, 0, 0, 0]; gl.uniform4f(U.uWat, w[0] || 0, w[1] || 60, w[2] || 1.4, w[3] == null ? .5 : w[3]);
+    v.w = fx.water ? [fx.water[0], fx.water[1] || 60, fx.water[2] || 1.4, fx.water[3] == null ? .5 : fx.water[3]] : [0, 60, 1.4, 0]; gl.uniform4fv(U.uWat, v.w);
     gl.uniform4fv(U.uSky, arr(fx.sky ? [fx.sky[0], fx.sky[1], 0, fx.sky[2] || 16] : [0, 0, 0, 0], 4));
     gl.uniform1f(U.uTree, fx.tree || 0);
     gl.uniform4fv(U.uLum, arr(fx.lum, 4)); gl.uniform4fv(U.uLumA, arr(fx.lum ? [fx.lum[4], fx.lum[5], fx.lum[6] || 3, 0] : [], 4));
@@ -203,7 +205,8 @@
     const sx = Math.sin(run * .42) * .0085 + (k.x - .5) * .034, sy = Math.sin(run * .31 + 1.1) * .0045 + (k.y - .5) * .02;
     if (gl){
       gl.uniform4f(U.uView, k.x, k.y, k.vw, k.vh); gl.uniform4f(U.uPar, sx * amt * 1.5, sy * amt * 1.5, clamp((k.z - 1) * .17, 0, .09) * (m.p == null ? 1 : m.p), .45);
-      gl.uniform1f(U.uT, run); gl.uniform1f(U.uFx, fade); gl.uniform1f(U.uRoll, fx.roll ? Math.sin(run * .55) * fx.roll * amt * fade : 0);
+      let hush = 1; if (fx.calm){ const c = clamp((t - P.T[fx.calm[0]]) / 3.2, 0, 1); hush = mix(1, fx.calm[1], c * c * (3 - 2 * c)); gl.uniform4f(U.uWat, v.w[0] * hush, v.w[1], v.w[2], v.w[3]); }  // 바람이 그치면 물결도 잦아든다
+      gl.uniform1f(U.uT, run); gl.uniform1f(U.uFx, fade); gl.uniform1f(U.uRoll, fx.roll ? Math.sin(run * .55) * fx.roll * amt * fade * hush : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     } else {  // WebGL2가 없을 때: 그림을 옮기고 키우기만
       const s = k.z / P.fit; v.stage.style.transform = `translate(${((.5 - k.x) * s * 100).toFixed(3)}%,${((.5 - k.y) * s * 100).toFixed(3)}%) scale(${s.toFixed(4)})`;
