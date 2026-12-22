@@ -112,7 +112,7 @@ def intro(b):
 NOTE_HEAD = ('// 연구 노트(notes, intro): Tyndale Open Study Notes. Copyright (C) 2022 by Tyndale House Publishers. '
              'CC BY-SA 4.0(https://creativecommons.org/licenses/by-sa/4.0/). 원래 자료: http://www.tyndaleopenresources.com. '
              'XML 표시만 걷어 냈고 글은 바꾸지 않았다.\n')
-HAN_HEAD = '// 개역한글판(1961, 대한성서공회): 저작권 보호기간이 끝난 번역. 본문은 한국어 위키문헌.\n'
+HAN_HEAD = '// 개역한글판(1961, 대한성서공회): 저작권 보호기간이 끝난 번역. 본문은 한국어 위키문헌에서 받아 대한성서공회 누리집 본문과 맞추었다(han_fix.json).\n'
 
 os.makedirs(f'{REPO}/data/ref', exist_ok=True)
 WLC_KJV = {'psa': 'Ps', 'gen': 'Gen', 'exo': 'Exod', 'lev': 'Lev', 'deu': 'Deut'}  # 개역한글(=KJV) 절 번호에 맞추는 구약 책(창세기 31–32장, 레위기 5–6장도 번호가 다르다)
