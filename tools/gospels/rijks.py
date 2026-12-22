@@ -127,6 +127,12 @@ def take(work, out, items):
         except Exception: b = get(f'https://iiif.micr.io/{x["iiif"]}/full/1200,/0/default.jpg', raw=True)
         im = Image.open(io.BytesIO(b)).convert('RGB'); W, H = im.size
         im = im.crop((round(box[0] * W), round(box[1] * H), round(box[2] * W), round(box[3] * H)))
+        if max(im.size) < 800 and box != (0, 0, 1, 1):  # 작게 자른 그림은 그 부분만 크게 다시 받는다
+            try:
+                pct = ','.join(f'{v * 100:.3f}' for v in (box[0], box[1], box[2] - box[0], box[3] - box[1]))
+                big = Image.open(io.BytesIO(get(f'https://iiif.micr.io/{x["iiif"]}/pct:{pct}/!1600,1600/0/default.jpg', raw=True))).convert('RGB')
+                if max(big.size) > max(im.size) and abs(big.width / big.height - im.width / im.height) < 0.03: im = big
+            except Exception as e: print('  부분만 다시 받지 못함', str(e)[:80])
         s = 800 / max(im.size)
         if s < 1: im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
         if ac: im = ImageOps.autocontrast(im, cutoff=ac, preserve_tone=True)
