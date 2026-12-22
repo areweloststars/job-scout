@@ -117,7 +117,7 @@ HAN_HEAD = '// 개역한글판(1961, 대한성서공회): 저작권 보호기간
 os.makedirs(f'{REPO}/data/ref', exist_ok=True)
 WLC_KJV = {'psa': 'Ps', 'gen': 'Gen', 'exo': 'Exod', 'lev': 'Lev', 'deu': 'Deut'}  # 개역한글(=KJV) 절 번호에 맞추는 구약 책(창세기 31–32장, 레위기 5–6장도 번호가 다르다)
 # 신약 서신 가운데 앱에 들어온 책: 원문(SBLGNT)과 노트까지 책마다 따로(data/ref/{책}.js). 12/17 사용자 요청(“신약성경 그냥 다 제작해줘”)으로 사도행전부터 하나씩 더한다
-NT_OWN = ['act', 'rom', '1co', '2co', 'gal', 'eph', 'php', 'col', '1th', '2th']
+NT_OWN = ['act', 'rom', '1co', '2co', 'gal', 'eph', 'php', 'col', '1th', '2th', '1ti']
 NT_ALL = 'act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm jas 1pe 2pe 1jn 2jn 3jn jud'.split()
 for b in ('mat', 'mrk', 'luk', 'jhn', 'pro', 'psa', 'heb', 'gen', 'exo', 'lev', 'deu', 'rev', *NT_OWN):
     if ONLY and b not in ONLY: continue
