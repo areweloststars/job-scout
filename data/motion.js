@@ -21,6 +21,7 @@
   float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float noise(vec2 p){ vec2 i = floor(p), u = fract(p); u = u * u * (3. - 2. * u);
     return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), u.x), u.y); }
+  float flick(vec2 p, float t){ float i = floor(t), u = fract(t); u = u * u * (3. - 2. * u); return mix(noise(p + i * 17.13), noise(p + i * 17.13 + 17.13), u); }  // 자리마다 저마다 때를 달리해 밝아졌다 어두워지는 값(네모 얼룩 없이)
   float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 4; i++){ s += a * noise(p); p = p * 2.03 + 17.; a *= .5; } return s; }
   vec3 img(vec2 p){ return texture(uImg, uIn.xy + clamp(p, .002, .998) * uIn.zw, -.6).rgb; }
   vec3 imgS(vec2 p){ vec3 c = img(p); vec2 h = uPx * 1.1;
@@ -66,7 +67,7 @@
     }
     if (uLumA.y > 0.){  // 밝은 점(등불·불꽃)만 저마다 흔들리게
       vec2 e = smoothstep(uLum.xy, uLum.xy + .05, p) * (1. - smoothstep(uLum.zw - .05, uLum.zw, p));
-      float k = smoothstep(uLumA.x, uLumA.x + .16, lum) * e.x * e.y, n = noise(vec2(floor(p * 26.)) + uT * uLumA.z) * .6 + noise(p * 40. + uT * uLumA.z * 1.7) * .4;
+      float k = smoothstep(uLumA.x, uLumA.x + .16, lum) * e.x * e.y, n = flick(p * vec2(uAsp, 1.) * 20., uT * uLumA.z) * .6 + flick(p * vec2(uAsp, 1.) * 38. + 5., uT * uLumA.z * 1.7) * .4;
       c *= 1. + uFx * k * uLumA.y * (n * 2. - .85);
     }
     for (int i = 0; i < 8; i++){
@@ -212,7 +213,7 @@
       const s = k.z / P.fit; v.stage.style.transform = `translate(${((.5 - k.x) * s * 100).toFixed(3)}%,${((.5 - k.y) * s * 100).toFixed(3)}%) scale(${s.toFixed(4)})`;
     }
     let i = -1; for (let j = 0; j < m.c.length; j++) if (t >= P.T[j] && t < P.T[j + 1]) { i = j; break; }
-    if (i !== v.ci){ v.ci = i; if (i < 0) v.cc.classList.remove("on"); else { v.cs.textContent = m.c[i]; v.cc.classList.add("on"); } }
+    if (i !== v.ci){ v.ci = i; if (i < 0) v.cc.classList.remove("on"); else { v.cs.textContent = m.c[i].replace(/(\d)([–-])(?=\d)/g, "$1$2\u2060"); v.cc.classList.add("on"); } }
     v.bar.style.transform = `scaleX(${clamp(t / P.end, 0, 1).toFixed(4)})`;
   }
   const covered = () => document.hidden || !!document.querySelector("#ask:not([hidden]), #vw:not([hidden])");
