@@ -9,6 +9,27 @@ def trim(w):  # 앞뒤 조용한 곳을 잘라 낸 구간(표본)
 def level(w,ref=.105):  # 말하는 부분의 크기를 고르게
     e=env(w); a=e[e>max(.02,.25*np.percentile(e,95))]; g=ref/np.sqrt((a**2).mean()) if len(a) else 1; x=w*min(g,4)
     p=np.abs(x); return np.where(p>.8,np.sign(x)*(.8+.18*np.tanh((p-.8)/.18)),x)
+def tighten(w,al):  # 묶음 안의 긴 쉼을 줄인다: 문장 끝 .5초·쉼표 .38초·그 밖 .32초를 넘는 만큼은 35%만. 어절 시각도 함께 당긴다
+    q=env(w)<.007; D=[]; s=None
+    for i,x in enumerate(list(q)+[False]):
+        if x and s is None: s=i
+        if not x and s is not None:
+            if i-s>=20: D.append((s*10,i*10))
+            s=None
+    cut=[]
+    for a,b in D:  # 조용한 곳이 걸친 어절 사이를 찾아 쉼의 갈래를 정한다
+        k=max(range(len(al)-1),key=lambda j: min(b,al[j+1][1]+80)-max(a,al[j][2]-80),default=None)
+        if k is None or min(b,al[k+1][1]+80)-max(a,al[k][2]-80)<=0: continue
+        t=al[k][0]; base=500 if re.search(r'[.?!…][”’]*$',t) else 380 if re.search(r',[”’]*$',t) else 320; L=b-a; n=min(1150,base+.35*(L-base)) if L>base else L
+        if L-n>=40: m=a+L*.45; cut.append((m-(L-n)*.45,m+(L-n)*.55))
+    if not cut: return w,al
+    out=[]; p=0; f=240
+    for a,b in cut:
+        i,j=int(a*24),int(b*24); x=w[p:i].copy()
+        if len(x)>f and j+f<len(w): h=np.linspace(1,0,f); x[-f:]=x[-f:]*h+w[j-f:j]*(1-h)
+        out.append(x); p=j
+    out.append(w[p:]); mp=lambda t: t-sum(min(max(t-a,0),b-a) for a,b in cut)
+    return np.concatenate(out),[(x,mp(s),mp(e)) for x,s,e in al]
 CONN=re.compile(r'(고|며|서|니|면|자|여|때|뒤|데|려고|도록|면서|지만|니까|해|러|아|어|와|과|은|는|이|가|을|를|에게|에서|으로|로|에)$')
 def lines(ws,gap=None):  # 어절들 → 줄(어절 번호 구간). 문장 끝에서 끊고, 긴 문장은 목소리가 쉬는 곳(gap: 어절 뒤의 쉼 ms)·쉼표·이어 주는 말에서 나눈다
     n=[max(1,syl(w)) for w in ws]; S=[]; a=0
@@ -35,7 +56,7 @@ def lines(ws,gap=None):  # 어절들 → 줄(어절 번호 구간). 문장 끝�
 def chapter(items,st):  # items: [(묶음 u, 소리, 어절 시각)], 첫째는 장 제목. st: 요점 {시작 절: (제목, 차례)}, st[0]은 장 번호
     Y=[np.zeros(int(.35*SR),'float32')]; pos=len(Y[0]); L=[]; P=[]; seen=set()
     for i,(u,w,al) in enumerate(items):
-        a,b=trim(w); x=level(w[a:b]).astype('float32'); f=int(.012*SR); x[:f]*=np.linspace(0,1,f); f=int(.09*SR); x[-f:]*=np.linspace(1,0,f)
+        w,al=tighten(w,al); a,b=trim(w); x=level(w[a:b]).astype('float32'); f=int(.012*SR); x[:f]*=np.linspace(0,1,f); f=int(.09*SR); x[-f:]*=np.linspace(1,0,f)
         v0=int(u[0][0].split(':')[1]) if ':' in u[0][0] else 0; new=v0 in st and v0 not in seen
         if i: gap=1.3 if items[i-1][0][0][0]=='0' else 1.25 if new else .7; g=int(gap*SR); Y.append(np.zeros(g,'float32')); pos+=g
         off=pos-a; ms=lambda t: int(round((off+t*24)/24)); W=[(t,ms(s),ms(e)) for t,s,e in al]; j=0
@@ -59,7 +80,7 @@ def points(b,n):
             g=re.match(r'\s*(?:(\d+):)?(\d+)',x); c=int(g.group(1) or c); O.setdefault(int(g.group(2)) if c==n else 1,(p['t'],k))
     return O
 def mp3(y,p,rate=48):
-    q=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','s16le','-ar','24000','-ac','1','-i','-','-c:a','libmp3lame','-b:a',f'{rate}k','-write_xing','1','-id3v2_version','0','-map_metadata','-1',p],input=(np.clip(y,-1,1)*32767).astype('<i2').tobytes(),capture_output=True); assert q.returncode==0,q.stderr
+    q=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','s16le','-ar','24000','-ac','1','-i','-','-af','acompressor=threshold=0.08:ratio=3:attack=6:release=160:knee=4:makeup=3.4,alimiter=limit=0.84:attack=4:release=60:level=false:latency=1','-ar','24000','-c:a','libmp3lame','-b:a',f'{rate}k','-write_xing','1','-id3v2_version','0','-map_metadata','-1',p],input=(np.clip(y,-1,1)*32767).astype('<i2').tobytes(),capture_output=True); assert q.returncode==0,q.stderr
 def main(b):
     os.makedirs('voice',exist_ok=True); os.makedirs('tl',exist_ok=True); A=book(b); best=json.load(open(f'bad/{b}-best.json')); O={}
     for n in range(1,NCH[b]+1):

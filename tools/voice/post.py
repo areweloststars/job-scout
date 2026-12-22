@@ -26,6 +26,15 @@ def dist(a,b):  # 편집 거리와 가장 길게 이어진 어긋남
             ok+=1
             if ok>=3: run=0
     return int(D[n,m]),best
+def sino(n):
+    u=['','일','이','삼','사','오','육','칠','팔','구']; o=''
+    if n>=10000: q,n=divmod(n,10000); o=('' if q==1 else sino(q))+'만'
+    for v,w in ((1000,'천'),(100,'백'),(10,'십')):
+        q,n=divmod(n,v)
+        if q: o+=('' if q==1 else u[q])+w
+    return o+u[n]
+def nat(n): return sino(n) if n>99 or n<1 else '스무' if n==20 else ['','열','스물','서른','마흔','쉰','예순','일흔','여든','아흔'][n//10]+['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'][n%10]
+def reads(s): return [re.sub(r'\d[\d,]*',lambda m:f(int(m.group().replace(',',''))),s) for f in (sino,nat)]  # 받아쓰기가 숫자로 적은 것(‘30배’)은 두 가지로 읽어 가까운 쪽으로
 if __name__=='__main__':
     T={n:t for n,t,_ in book(b)}; N=[n for n in T if os.path.exists(f'codes/{n}.{tr}.npy') and not os.path.exists(f'res/{n}.{tr}.json')]
     f=Dec(load().decoder); W={}; t0=time.time()
@@ -38,7 +47,7 @@ if __name__=='__main__':
         for s in range(0,len(O),48):
             K=O[s:s+48]
             for n,r in zip(K,m.transcribe(audio=[(W[k],24000) for k in K],language=['Korean']*len(K))):
-                e,run=dist(pho(T[n]),pho(r.text)); json.dump({'t':T[n],'asr':r.text,'e':e,'n':len(pho(T[n])),'run':run,'sec':round(len(W[n])/24000,2),'syl':syl(T[n])},open(f'res/{n}.{tr}.json','w'),ensure_ascii=False)
+                e,run=min(dist(pho(T[n]),pho(x)) for x in reads(r.text)); json.dump({'t':T[n],'asr':r.text,'e':e,'n':len(pho(T[n])),'run':run,'sec':round(len(W[n])/24000,2),'syl':syl(T[n])},open(f'res/{n}.{tr}.json','w'),ensure_ascii=False)
             print(' 받아쓰기',s+len(K),'/',len(O),round(time.time()-t0),'초',flush=True)
     best={}; bad=[]
     for n in T:
