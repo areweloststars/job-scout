@@ -40,7 +40,12 @@ if __name__=='__main__':
     f=Dec(load().decoder); W={}; t0=time.time()
     with torch.inference_mode():
         for n in N:
-            w=f(torch.from_numpy(np.load(f'codes/{n}.{tr}.npy').astype('int64')).T[None])[0].numpy(); np.save(f'wav/{n}.{tr}.npy',(w*32767).round().astype('int16')); W[n]=w
+            c=np.load(f'codes/{n}.{tr}.npy'); p=f'wav/{n}.{tr}.npy'
+            try:  # 멈췄다 다시 할 때 이미 푼 소리는 그대로 쓴다(길이가 맞을 때만)
+                w=np.load(p); W[n]=w.astype('float32')/32767
+                if abs(len(w)-len(c)*1920)<1920: continue
+            except Exception: pass
+            w=f(torch.from_numpy(c.astype('int64')).T[None])[0].numpy(); np.save(p,(w*32767).round().astype('int16')); W[n]=w
     dur=sum(map(len,W.values()))/24000 or 1; print(b,tr,len(N),'묶음 풀기',round(time.time()-t0),'초 / 소리',round(dur),flush=True)
     if N:
         m=Qwen3ASRModel.from_pretrained('models/Qwen3-ASR-0.6B',dtype=torch.bfloat16,device_map='cpu',max_inference_batch_size=24,max_new_tokens=600); O=sorted(N,key=lambda k:-len(W[k])); t0=time.time()
