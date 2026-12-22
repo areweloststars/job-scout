@@ -12,6 +12,7 @@
 | fast.py, gen.py | 여러 묶음을 한꺼번에 만들기 → codes/이름.시도.npy |
 | fdec.py, dec.py, post.py | 소리로 풀기, 받아쓰기, 견주기 → wav, res, bad/책.json(다시 만들 것), bad/책-best.json |
 | align.py | 어절 시각 → al/이름.json |
+| fit.py | 어절 시각을 실제로 소리가 난 곳에 맞추고(동적 계획법), 긴 쉼 한가운데의 숨소리·잡음을 지우기. mix.py가 부른다 |
 | mix.py | 묶음을 장으로 잇기 → voice/책-장.mp3(24 kHz 48 kbps), tl/책.json |
 | pack.py | 고른 소리 부호를 codes/책.npz로 묶기, 풀기 |
 | one.sh, all.sh | 한 책(만들기→확인→다시), 여러 책 차례로 |

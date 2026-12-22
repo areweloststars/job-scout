@@ -1,6 +1,7 @@
 # 묶음 소리들을 장 하나로 잇고(MP3), 가사처럼 볼 줄과 어절 시각(ms)을 만든다 → voice/책-장.mp3, tl/책.json
 import sys,os,json,re,subprocess,numpy as np
 from units import *
+from fit import fit,hush
 SR=24000
 def env(w): return np.sqrt(np.convolve(w**2,np.ones(480)/480,'same')[::240])  # 10 ms마다의 크기
 def trim(w):  # 앞뒤 조용한 곳을 잘라 낸 구간(표본)
@@ -56,7 +57,7 @@ def lines(ws,gap=None):  # 어절들 → 줄(어절 번호 구간). 문장 끝�
 def chapter(items,st):  # items: [(묶음 u, 소리, 어절 시각)], 첫째는 장 제목. st: 요점 {시작 절: (제목, 차례)}, st[0]은 장 번호
     Y=[np.zeros(int(.35*SR),'float32')]; pos=len(Y[0]); L=[]; P=[]; seen=set()
     for i,(u,w,al) in enumerate(items):
-        w,al=tighten(w,al); a,b=trim(w); x=level(w[a:b]).astype('float32'); f=int(.012*SR); x[:f]*=np.linspace(0,1,f); f=int(.09*SR); x[-f:]*=np.linspace(1,0,f)
+        al=fit(w,al); w=hush(w,al)[0]; w,al=tighten(w,al); a,b=trim(w); x=level(w[a:b]).astype('float32'); f=int(.012*SR); x[:f]*=np.linspace(0,1,f); f=int(.09*SR); x[-f:]*=np.linspace(1,0,f)
         v0=int(u[0][0].split(':')[1]) if ':' in u[0][0] else 0; new=v0 in st and v0 not in seen
         if i: gap=1.3 if items[i-1][0][0][0]=='0' else 1.25 if new else .7; g=int(gap*SR); Y.append(np.zeros(g,'float32')); pos+=g
         off=pos-a; ms=lambda t: int(round((off+t*24)/24)); W=[(t,ms(s),ms(e)) for t,s,e in al]; j=0
