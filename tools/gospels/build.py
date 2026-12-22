@@ -51,6 +51,23 @@ def passage(r, tx, lastv, per_verse=False):  # per_verse: 잠언·시편은 절�
     if miss: parts.append(f'<p class="tn">※ {", ".join(miss)}절은 가장 오래된 사본들에 없어서 싣지 않았습니다.</p>')
     return ''.join(parts), miss
 
+# 움직이는 그림(12/22, 마가복음): content/책/motion.py의 카메라·효과와 motion/maps.json의 지도 판을 장 데이터에 넣는다
+MAPS = json.load(open(f'{HERE}/motion/maps.json', encoding='utf-8')) if os.path.exists(f'{HERE}/motion/maps.json') else {}
+def motion_of(bid):
+    f = f'{REPO}/content/{bid}/motion.py'
+    if not os.path.exists(f): return None
+    sys.path.insert(0, f'{HERE}/motion'); from caps import captions
+    return load(f).MV, json.load(open(f'{HERE}/motion/inner-{bid}.json')), captions
+def motion_rec(MO, bid, n, i, p, warn):
+    MV, IN, captions = MO; k = f'{n}-{i}'; J = MAPS.get(f'{bid}-{n}')
+    if k not in MV or not J or k not in J['cells'] or not p.get('img'): return None
+    v = MV[k]; c = v.get('c') or captions(p['d']); d, m = J['cells'][k]
+    if any(len(x) > 38 for x in c): warn.append(f'{bid} {k}: 자막이 38자를 넘음 {[x for x in c if len(x) > 38]}')
+    if any(not (0 <= a <= len(c) and 0 <= x <= 1 and 0 <= y <= 1 and .9 <= z <= 3) for a, x, y, z in v['k']) or [a[0] for a in v['k']] != sorted(a[0] for a in v['k']): warn.append(f'{bid} {k}: 카메라 자리 확인')
+    r = {'a': IN[k], 'c': c, 'k': [list(x) for x in v['k']], 'fx': v.get('fx', {}), 'i': d, 'j': m}
+    if 'p' in v: r['p'] = v['p']
+    return r
+
 def build_book(b, warn):
     files = sorted(glob.glob(f'{REPO}/content/{b["id"]}/ch*.py'))
     mods = {int(re.search(r'ch(\d+)\.py$', f)[1]): load(f) for f in files}
@@ -59,9 +76,10 @@ def build_book(b, warn):
     for k in tx: c, v = map(int, k.split(':')); lastv[c] = max(lastv.get(c, 0), v)
     unit = b.get('unit', '장'); bundle = []
     os.makedirs(f'{REPO}/data/{b["id"]}', exist_ok=True); credits = []; titles = {}; covered = set()
+    MO = motion_of(b['id'])
     for n, m in sorted(mods.items()):
         e = m.EP; pts = []
-        for p in m.PTS:
+        for pi, p in enumerate(m.PTS, 1):
             lab, c, v = ref_label(b['name'], p['r'], unit)
             links = [{'t': lab, 'u': han_url(b['id'], c, v)}]
             if p.get('also'):
@@ -74,6 +92,8 @@ def build_book(b, warn):
                 w, h = Image.open(f'{REPO}/{p["img"]}').size; cm = re.search(r'〈([^〉]+)〉', p['cap'])
                 rec.update(img=p['img'], iw=w, ih=h, cap=p['cap'], alt=p.get('alt') or (cm[1] if cm else p['cap'].split('.')[0]))
                 if p['img'] in ASSETS: rec['ia'] = ASSETS[p['img']]
+                mv = motion_rec(MO, b['id'], n, pi, p, warn) if MO else None
+                if mv: rec['mv'] = mv
                 if p.get('credit'):
                     u, lic = p['credit']
                     credits.append(f'<li>{html.escape(p["cap"].split(". ")[0].rstrip("."))} · <a href="{html.escape(u)}" target="_blank" rel="noopener">출처</a> · {html.escape(lic)}</li>')
@@ -82,6 +102,9 @@ def build_book(b, warn):
         ep = {'n': n, 'v': lastv.get(n, 0), 'title': e['title'], 'verse': list(e['verse']), 'fun': mark(e['fun'])}
         ep['plot'] = mark(e['plot'])  # 줄거리: 10/28부터 모든 장이 예전 ‘저자의 의도’ 칸 대신 쓴다
         ep.update(m=e['m'], mission=mark(e['mission']), points=pts)
+        if any('mv' in x for x in pts):
+            J = MAPS[f'{b["id"]}-{n}']; ep['mvs'] = {'img': J['img'], 's': J['s'], 'n': J['n']}
+            if J['img'] in ASSETS: ep['mvs']['ia'] = ASSETS[J['img']]
         call = f'gospelChapter({json.dumps(b["id"])}, {n}, ' + json.dumps(ep, ensure_ascii=False, indent=0) + ');\n'
         if b.get('bundle'): bundle.append(call)
         else: open(f'{REPO}/data/{b["id"]}/{n:02d}.js', 'w', encoding='utf-8').write(f'// {b["name"]} {n}{unit}. tools/gospels/build.py가 content/{b["id"]}/ch{n:02d}.py에서 만듭니다.\n' + call)
@@ -93,6 +116,7 @@ def build_book(b, warn):
     if gap: warn.append(f'{b["id"]}: 요점이 덮지 않는 절 {gap}')
     return titles, credits, len([k for k in tx if not k.endswith(':0')])  # 시편 표제(:0)는 절로 세지 않는다
 
+open(f'{REPO}/data/motion.js', 'w', encoding='utf-8').write(open(f'{HERE}/motion/motion.js', encoding='utf-8').read())  # 움직이는 그림 재생기(마가복음을 열 때 불러온다)
 warn, books, credits, total = [], [], [], {}
 for b in BOOKS:
     titles, cr, nv = build_book(b, warn); credits += cr; total[b['id']] = (len(titles), nv)

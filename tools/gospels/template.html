@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>사복음서와 잠언</title>
-<meta name="claude:search" content="성경을 장마다 요점과 쉬운 번역, 옛 그림으로 따라 읽는 한국어 성경 읽기 앱입니다. 책과 장을 골라 요점을 읽고, 개역한글 본문과 원어 낱말 풀이를 펼쳐 보며, 묵상 질문과 실천 과제를 따라갑니다. 살구색 책장 위에 퍼블릭 도메인 판화와 그림을 곁들였습니다. 성경 통독, 묵상, 큐티 앱이라고도 부를 수 있습니다.">
+<meta name="claude:search" content="성경을 장마다 요점과 쉬운 번역, 옛 그림으로 따라 읽는 한국어 성경 읽기 앱입니다. 책과 장을 골라 요점을 읽고, 개역한글 본문과 원어 낱말 풀이를 펼쳐 보며, 묵상 질문과 실천 과제를 따라갑니다. 살구색 책장 위에 퍼블릭 도메인 판화와 그림을 곁들였습니다. 마가복음 1장 그림은 화면에 들어오면 소리 없이 천천히 움직이며 요점 해설을 자막으로 보여 줍니다. 성경 통독, 묵상, 큐티 앱이라고도 부를 수 있습니다.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -115,6 +115,26 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .pt-mk h3{color:var(--gold);font-size:clamp(1.45rem,calc(5.6vw * var(--k)),1.75rem)}  /* 마가·누가복음: 새 요점이 시작되는 것이 보이게, 페이지의 금빛 갈색으로(사용자 요청) */
 .pic{margin:2px 0;display:grid;gap:10px;justify-items:center}
 .pic img{display:block;width:100%;height:auto;padding:7px;background:var(--paper);border:1px solid var(--rule);box-shadow:0 14px 26px -20px var(--shadow)}
+/* 움직이는 그림(마가복음): 영상처럼 어두운 틀, 아래에 자막과 가는 진행 막대. 그림을 누르면 멈추고 다시 누르면 움직인다 */
+.mv-f{position:relative;width:100%;max-width:calc(min(72vh,560px) * var(--fa));aspect-ratio:var(--fa);overflow:hidden;border-radius:10px;background:#14110d;box-shadow:0 16px 30px -20px var(--shadow);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mv-s{position:absolute;overflow:hidden}
+.pt > .pic.mv .mv-s img,.pic.mv .mv-s img{position:absolute;max-width:none!important;max-height:none;padding:0;border:0;box-shadow:none;background:none}
+.mv-f:has(img.img-on){outline:3px solid #3b78e7;outline-offset:2px}
+.mv-cv{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s ease;pointer-events:none}
+.mv.is-on .mv-cv{opacity:1}
+.mv-cc{position:absolute;inset:auto 0 0;display:grid;justify-items:center;padding:44px 14px 13px;pointer-events:none;opacity:0;transition:opacity .22s ease;background:linear-gradient(transparent,rgba(10,7,4,.36) 38%,rgba(10,7,4,.74))}
+.mv-cc.on{opacity:1}
+.mv-cc span{max-width:100%;color:#fff;font-family:var(--ui);font-size:1.0625rem;line-height:1.42;text-align:center;text-wrap:balance;word-break:keep-all;-webkit-text-stroke:.25px rgba(255,255,255,.7);text-shadow:0 0 2px #000,0 1px 3px #000,0 0 8px rgba(0,0,0,.85),0 0 16px rgba(0,0,0,.6)}
+.mv-bar{position:absolute;inset:auto 0 0;height:3px;background:rgba(255,255,255,.22);opacity:0;transition:opacity .3s ease;pointer-events:none}
+.mv-bar b{display:block;height:100%;background:#e8b04a;transform:scaleX(0);transform-origin:0 50%}
+.mv.is-on .mv-bar{opacity:1}
+.mv-b{position:absolute;top:8px;right:8px;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(14,11,7,.5);color:#fff;cursor:pointer;opacity:.85;transition:opacity .25s ease,transform .25s ease}
+.mv-b svg{width:20px;height:20px;fill:currentColor}
+.mv-b .pz,.mv.is-on:not(.is-hold) .mv-b .pl{display:none}
+.mv.is-on:not(.is-hold) .mv-b .pz{display:block}
+.mv.is-on:not(.is-hold) .mv-b{opacity:.42}
+@media (hover:hover){.mv.is-on:not(.is-hold) .mv-b{opacity:0}.mv-f:hover .mv-b,.mv.is-on .mv-b:focus-visible{opacity:.9!important}}
+.mv.is-hold .mv-b{top:50%;right:50%;transform:translate(50%,-50%) scale(1.5);opacity:.92}
 .pic figcaption{justify-self:stretch;font-family:var(--ui);font-size:.8125rem;line-height:1.65;color:var(--ink-2)}
 .vq{margin:0;padding:2px 0 2px 18px;display:grid;gap:4px}
 .vq p{font-weight:700;font-size:1.04em;line-height:1.75}
@@ -422,6 +442,8 @@ html:has(#vw:not([hidden])),html:has(#vw:not([hidden])) body{overflow:hidden}
   .pt > .pic{grid-area:pic;position:sticky;top:20px;margin:0}
   .pt > .pic img{width:auto;max-width:100%!important;max-height:min(74vh,700px)}
   .pt-txt{grid-area:txt;display:grid;gap:16px;min-width:0}
+  .mv-f{max-width:calc(min(74vh,700px) * var(--fa))}
+  .mv-cc span{font-size:1.1875rem}
   .pt.pt-noimg{grid-template-columns:minmax(0,760px);grid-template-areas:"head" "txt";justify-content:center}
   .close .rows{grid-template-columns:1fr 1fr;column-gap:40px}
   .sources{max-width:900px}
@@ -712,11 +734,23 @@ panel.addEventListener("click", ev => {
     scrollToEl(first ? first.parentElement : d, .25); if (first) flashVerse(first);
   }
 });
+// 움직이는 그림(12/22 사용자 요청, 마가복음): 받침 종이를 뺀 안쪽만 보이게 자른 틀. 그림이 화면에 들어오면 data/motion.js가 소리 없이 움직이고 요점 해설을 자막으로 띄운다
+function mvFig(p){
+  const [l, t, w, h] = p.mv.a, a = w * p.iw / (h * p.ih), fa = Math.min(1.9, Math.max(.75, a)), W = Math.min(1, a / fa) * 100, H = Math.min(1, fa / a) * 100, f = x => x.toFixed(3) + "%";
+  return `<figure class="pic mv" style="--fa:${fa.toFixed(4)}"><div class="mv-f"><div class="mv-s" style="width:${f(W)};height:${f(H)};left:${f((100 - W) / 2)};top:${f((100 - H) / 2)}"><img src="${isrc(p)}" data-local="${p.img}" width="${p.iw}" height="${p.ih}" loading="lazy" style="width:${f(100 / w)};height:${f(100 / h)};left:${f(-l / w * 100)};top:${f(-t / h * 100)}" alt="${p.alt}"></div></div><figcaption>${p.cap}</figcaption></figure>`;
+}
+let motionJs = null, motionEp = null;
+function motion(e){
+  motionEp = e;
+  if (window.gospelMotion) window.gospelMotion(panel, e);
+  else if (e.mvs && !motionJs){ motionJs = document.createElement("script"); motionJs.src = "data/motion.js"; document.head.append(motionJs); }
+}
+document.addEventListener("gospels:motion", () => { if (motionEp) window.gospelMotion(panel, motionEp); });
 function pointHTML(n, p, i, prev){
   const links = p.links.map(l => `<a href="${l.u}" target="_blank" rel="noopener" data-vw="${l.t}">${l.t} · 개역한글 ↗</a>`).join("");  // data-vw: 누르면 이 페이지 안의 본문 보기 창으로(12/17)
   return `<li class="pt${isMrk() ? " pt-mk" : ""}${p.img ? "" : " pt-noimg"}" id="p${n}-${i + 1}">
     <header class="pt-head"><p class="pt-r" data-r="${p.r}">${rangeLabel(p.r)}</p><h3>${p.t}</h3></header>
-    ${p.img ? `<figure class="pic"><img src="${isrc(p)}" data-local="${p.img}" width="${p.iw}" height="${p.ih}" loading="lazy" style="max-width:${Math.round(440 * p.iw / p.ih)}px" alt="${p.alt}"><figcaption>${p.cap}</figcaption></figure>` : ""}
+    ${p.img && p.mv ? mvFig(p) : p.img ? `<figure class="pic"><img src="${isrc(p)}" data-local="${p.img}" width="${p.iw}" height="${p.ih}" loading="lazy" style="max-width:${Math.round(440 * p.iw / p.ih)}px" alt="${p.alt}"><figcaption>${p.cap}</figcaption></figure>` : ""}
     <div class="pt-txt">
     ${p.q ? `<blockquote class="vq"><p>“${p.q[1]}”</p><cite>${p.q[0]} · 개역한글</cite></blockquote>` : ""}
     <p class="d">${p.d}</p>
@@ -789,7 +823,7 @@ async function select(n, scroll){
   try {
     const e = await loadChapter(b.id, n);
     if (book === b && cur === n) {
-      render(n, e);
+      render(n, e); motion(e);
       const first = scroll === "first" && $("reader");  // 다음 화는 진행 막대와 화 선택이 있는 카드 맨 위부터 보이게(사용자 요청)
       if (first) {
         const go = () => { try { first.scrollIntoView({behavior: "instant", block: "start"}); } catch (_) { first.scrollIntoView(true); } };  // 긴 페이지를 훑어 내려가지 않고 바로 첫 요점으로

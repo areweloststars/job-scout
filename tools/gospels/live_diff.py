@@ -13,7 +13,7 @@ if len(sys.argv) > 2:
         r = subprocess.run(['git', '-C', ROOT, 'show', f'{sys.argv[2]}:{p}'], capture_output=True)
         if r.returncode or sha(r.stdout) != h: odd.append(p)
     print(f'기준 커밋 {sys.argv[2]}과 다른 라이브 파일', odd)
-local = [os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, 'data', '**', '*.js'), recursive=True)]
+local = [os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, 'data', '**', '*.js'), recursive=True) + glob.glob(os.path.join(ROOT, 'images', 'mv', '*.jpg'))]  # images/mv: 움직이는 그림의 깊이·영역 지도
 change = [p for p in local if p in live and sha(open(os.path.join(ROOT, p), 'rb').read()) != live[p]]
 new = [p for p in local if p not in live]
 gone = [p for p in live if p != 'index.html' and not os.path.exists(os.path.join(ROOT, p))]
