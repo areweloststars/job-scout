@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>사복음서와 잠언</title>
-<meta name="claude:search" content="성경을 장마다 요점과 쉬운 번역, 옛 그림으로 따라 읽는 한국어 성경 읽기 앱입니다. 책과 장을 골라 요점을 읽고, 개역한글 본문과 원어 낱말 풀이를 펼쳐 보며, 묵상 질문과 실천 과제를 따라갑니다. 살구색 책장 위에 퍼블릭 도메인 판화와 그림을 곁들였습니다. 성경 통독, 묵상, 큐티 앱이라고도 부를 수 있습니다.">
+<meta name="claude:search" content="성경을 장마다 요점과 쉬운 번역, 옛 그림으로 따라 읽는 한국어 성경 읽기 앱입니다. 책과 장을 골라 요점을 읽고, 개역한글 본문과 원어 낱말 풀이를 펼쳐 보며, 묵상 질문과 실천 과제를 따라갑니다. 사복음서는 장마다 AI 목소리로 들을 수 있고, 읽는 줄이 노랫말처럼 밝아지며 화면이 저절로 내려갑니다. 살구색 책장 위에 퍼블릭 도메인 판화와 그림을 곁들였습니다. 성경 통독, 묵상, 큐티 앱이라고도 부를 수 있습니다.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,7 +40,7 @@
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;font-size:calc(100% * var(--k))}  /* rem으로 잡은 글씨(제목·캡션·단추)도 모두 배율대로 함께 바뀐다 */
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scrollbar-gutter:stable;font-size:calc(100% * var(--k))}  /* rem으로 잡은 글씨(제목·캡션·단추)도 모두 배율대로 함께 바뀐다 */
 body{margin:0;background:var(--ground) var(--grain);color:var(--ink);font-family:var(--body);font-size:clamp(1.0625rem,.9rem + .45vw,1.1875rem);line-height:var(--read-lh);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
 p{margin:0}
 a{color:var(--lake);text-underline-offset:3px;text-decoration-thickness:1px}
@@ -404,6 +404,82 @@ img.img-on{outline:3px solid #3b78e7;outline-offset:2px}  /* 꾹 눌러 고른 �
 @media (prefers-reduced-motion: reduce){.vw-box{animation:none}}
 html:has(#vw:not([hidden])),html:has(#vw:not([hidden])) body{overflow:hidden}
 .ask-new:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* AI 질문으로 돌아가는 단추(12/22 사용자 요청: “성경 ai 질문 창 닫고 본문 읽을 때에 깜박이지 않게 다시 질문으로 돌아갈 수 있으며 스크롤 내릴 때도 고정된 위치에서 볼 수 있는
+   버튼 하나 만들어줘. 읽는데 지장가지 않게”). 창을 한 번이라도 열었다 접으면 화면 오른쪽 아래 같은 자리에 늘 있다. 나타나거나 사라지는 움직임도, 깜박임도 없다 */
+.ask-back{all:unset;box-sizing:border-box;position:fixed;z-index:45;right:max(8px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid var(--rule);border-color:color-mix(in srgb,var(--gold) 40%,transparent);background:var(--paper);color:var(--gold);box-shadow:0 6px 16px -10px var(--shadow);cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}  /* 휴대폰: 글 오른쪽 여백에 거의 다 들어가 글을 가리지 않는 크기와 자리 */
+@media (min-width:900px){.ask-back{right:max(16px,calc((100vw - 1240px) / 2 - 72px));bottom:28px}}  /* 컴퓨터: 책장 바깥 오른쪽 여백 */
+.ask-back[hidden]{display:none}
+.ask-back svg{display:block;width:30px;height:30px;margin-top:2px}
+.ask-back text{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:10.4px;font-weight:700;letter-spacing:.1px}
+.ask-back.new::after{content:"";position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:var(--gold);border:2px solid var(--paper)}  /* 아직 보지 않은 새 답: 움직이지 않는 점 하나 */
+.ask-back:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (hover:hover){.ask-back:hover{border-color:var(--gold)}}
+html:has(#ask-back:not([hidden])) .toast{bottom:calc(76px + env(safe-area-inset-bottom))}  /* 알림이 이 단추를 덮지 않게 */
+/* 듣기(12/22 사용자 요청: “Qwen 3의 소희 목소리로 자동으로 애플뮤직 가사가 하이라이트 되면서 목소리 따라 부르는 가사가 밑으로 내려가듯이 지금 읽는 사복음서 4개도 그렇게 작동”).
+   장 제목 아래의 카드를 누르면 화면 전체에 본문이 노랫말처럼 크게 뜨고, 읽는 글자가 차례로 밝아지며, 줄이 바뀔 때마다 화면이 스스로 올라간다 */
+.listen{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;max-width:460px;margin-top:4px;padding:9px 16px 9px 9px;border:1px solid var(--rule);border-color:color-mix(in srgb,var(--lake) 26%,transparent);border-radius:999px;background:var(--lake-t);color:var(--ink);font-family:var(--ui);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.listen:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
+@media (hover:hover){.listen:hover{border-color:var(--lake)}}
+.pt-ls{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;padding:8px 15px 8px 11px;border-radius:999px;border:1px solid var(--rule);color:var(--ink-2);font-family:var(--ui);font-size:.9375rem;line-height:1.45;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}  /* 요점마다: 그 요점부터 듣기. 색 없이 테두리만(읽을 때 눈에 덜 띄게) */
+.pt-ls svg{width:15px;height:15px;flex:none;color:var(--lake)}
+.bible[open] .pt-ls{padding:6px 13px 6px 9px}
+.pt-ls:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
+@media (hover:hover){.pt-ls:hover{border-color:var(--lake);color:var(--ink)}}
+.ls-ic{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--lake);color:var(--paper)}
+.ls-ic svg{width:22px;height:22px}
+.ls-t{display:grid;gap:2px;min-width:0}
+.ls-k{font-size:1rem;line-height:1.35}
+.ls-s{font-size:.8125rem;line-height:1.4;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ly{--dim:rgba(255,255,255,.46);--past:rgba(255,255,255,.3);position:fixed;z-index:66;inset:0;display:flex;flex-direction:column;overflow:hidden;background:#1b1710;color:#fff;color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.ly[hidden]{display:none}
+html:has(#ly:not([hidden])),html:has(#ly:not([hidden])) body{overflow:hidden}
+html:has(#ly:not([hidden])){background:#1b1710}  /* 컴퓨터: 비워 둔 스크롤 막대 자리도 어둡게 */
+html:has(#ask:not([hidden])){background:var(--paper)}
+.ly-bg{position:absolute;inset:-14%;width:128%;height:128%;filter:blur(34px) saturate(2.4) brightness(.84)}  /* 그 장 그림의 빛깔만 옅게 번진 바탕(그림은 알아볼 수 없고 움직이지 않는다) */
+.ly::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,14,8,.38),rgba(18,14,8,.3) 40%,rgba(18,14,8,.54))}
+.ly > header,.ly-body,.ly-foot,.ly-now{position:relative;z-index:1}
+.ly > header{display:grid;grid-template-columns:44px minmax(0,1fr) 52px;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left))}
+.ly-tt{text-align:center;min-width:0}
+.ly-tt h2{margin:0;font-family:inherit;font-size:1rem;font-weight:700;line-height:1.35;letter-spacing:-.01em;color:#fff}
+.ly-tt p{font-size:.8125rem;line-height:1.4;color:rgba(255,255,255,.66);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ly button{all:unset;box-sizing:border-box;cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ly button:focus-visible,.ly input:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:12px}
+.ly button:disabled{opacity:.28;cursor:default}
+.ly svg{display:block;width:26px;height:26px}
+.ly .ly-x{width:44px;height:44px;display:grid;place-items:center}
+.ly .ly-rate{min-width:44px;height:32px;padding:0 9px;display:grid;place-items:center;justify-self:end;border-radius:999px;background:rgba(255,255,255,.16);font-size:.8125rem;font-weight:600;font-variant-numeric:tabular-nums}
+.ly-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;outline:none;scrollbar-width:none;padding:0 max(clamp(22px,6.4vw,64px),env(safe-area-inset-right)) 0 max(clamp(22px,6.4vw,64px),env(safe-area-inset-left));-webkit-mask-image:linear-gradient(180deg,transparent,#000 11%,#000 82%,transparent);mask-image:linear-gradient(180deg,transparent,#000 11%,#000 82%,transparent)}
+.ly-body::-webkit-scrollbar{display:none}
+.ly-lines{list-style:none;max-width:820px;margin:0 auto;padding:26vh 0 62vh;word-break:keep-all;overflow-wrap:break-word}
+.ln{margin:0 0 .58em;font-size:clamp(1.75rem,7.5vw,2.5rem);font-weight:700;line-height:1.34;letter-spacing:-.028em;color:var(--dim);transition:color .6s ease;cursor:pointer}
+.ln i{font-style:normal;color:inherit;transition:color .6s ease}
+.ln.past{color:var(--past)}
+.ln.on .w.go,.ln.on .w.go i{color:#fff;transition:color var(--s,.12s) linear var(--d,0s)}
+.ln .vn{font-size:.4em;font-weight:600;line-height:0;vertical-align:.86em;margin-right:.4em;letter-spacing:0;font-variant-numeric:tabular-nums;opacity:.85}
+.lh{margin:2.4em 0 .8em;font-size:.9375rem;font-weight:600;line-height:1.4;color:rgba(255,255,255,.6)}
+.lh:first-child{margin-top:0}
+.lnx{margin-top:3em;font-size:.9375rem;line-height:1.6;color:rgba(255,255,255,.6)}
+.ly-now{align-self:center;height:0;overflow:visible}
+.ly-now button{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.92);color:#221c12;font-size:.875rem;font-weight:600;line-height:1.2;white-space:nowrap;box-shadow:0 8px 24px -10px rgba(0,0,0,.6)}
+.ly-now[hidden]{display:none}
+.ly-foot{width:min(560px,100%);margin:0 auto;padding:4px clamp(22px,6vw,40px) calc(14px + env(safe-area-inset-bottom));display:grid;gap:2px}
+.ly-seek{-webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:0;background:transparent;cursor:pointer;touch-action:none}
+.ly-seek::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,rgba(255,255,255,.94) var(--p,0%),rgba(255,255,255,.26) var(--p,0%))}
+.ly-seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-4.5px;border-radius:50%;background:#fff;border:0}
+.ly-seek::-moz-range-track{height:5px;border-radius:3px;background:rgba(255,255,255,.26)}
+.ly-seek::-moz-range-progress{height:5px;border-radius:3px;background:rgba(255,255,255,.94)}
+.ly-seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:0}
+.ly-time{display:flex;justify-content:space-between;gap:12px;font-size:.75rem;line-height:1.3;color:rgba(255,255,255,.66);font-variant-numeric:tabular-nums}
+.ly-ctl{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:340px;margin:0 auto}
+.ly-ctl button{width:52px;height:52px;display:grid;place-items:center;border-radius:50%}
+.ly-ctl .ly-play{width:68px;height:68px}
+.ly-ctl .ly-play svg{width:42px;height:42px}
+.ly-play .i-pause,.ly-play[data-s="play"] .i-play,.ly-play[data-s="load"] .i-play{display:none}
+.ly-play[data-s="play"] .i-pause{display:block}
+.ly-play[data-s="load"]::after{content:"";width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:ly-turn 1s linear infinite}
+@keyframes ly-turn{to{transform:rotate(1turn)}}
+@media (max-height:520px){.ly-lines{padding-top:12vh}.ly-foot{grid-template-columns:1fr auto;column-gap:20px;width:min(900px,100%)}.ly-foot .ly-time{grid-column:1;grid-row:2}.ly-foot .ly-ctl{grid-column:2;grid-row:1/3;gap:2px}.ly-ctl button,.ly-ctl .ly-play{width:44px;height:44px}.ly-ctl .ly-play svg{width:32px;height:32px}}
+@media (min-width:900px){.ln{cursor:pointer}.ln:hover{color:rgba(255,255,255,.72)}}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
 /* 넓은 화면(컴퓨터) 배치(12/17 사용자 요청: “웹 버젼에서는 너무 여백이 많다는 느낌이 들어서 데스크탑 웹버전에 최적화 된 버젼을 데스크탑 웹에서 보면 볼 수 있도록”).
    1100px부터 책장을 1240px까지 넓히고, 요점마다 그림을 왼쪽(글을 읽는 동안 따라 내려온다), 제목·인용·설명·나에게·본문을 오른쪽에 둔다. 휴대폰과 좁은 창은 그대로 */
@@ -465,6 +541,7 @@ html:has(#vw:not([hidden])),html:has(#vw:not([hidden])) body{overflow:hidden}
     <p>성경 인용: 개역한글판(대한성서공회, 1961). 저작권 보호기간이 끝난 번역이며, 본문은 <a href="https://ko.wikisource.org/wiki/%EA%B0%9C%EC%97%AD%ED%95%9C%EA%B8%80%ED%8C%90" target="_blank" rel="noopener">한국어 위키문헌</a>에서 가져와 대한성서공회 누리집의 본문과 절마다 맞추었습니다. 헬라어는 SBLGNT, 히브리어는 WLC와 대조했습니다. 읽는 시간은 분당 약 475자로 자동 계산한 어림값입니다.</p>
     <p>‘본문 펼치기’의 쉬운 번역은 복음서는 헬라어 원문 SBL Greek New Testament(SBLGNT, Society of Biblical Literature), 잠언은 히브리어 원문 Westminster Leningrad Codex(WLC)를 이 페이지에서 쉬운 우리말로 옮긴 것으로, 공식 번역이 아닙니다.</p>
     <p>‘AI에게 묻기’는 답할 때 다음 자료를 함께 봅니다. 개역한글판(대한성서공회, 1961, 성경 66권), SBLGNT(Copyright 2010 Society of Biblical Literature and Logos Bible Software, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, 사본 차이 표시는 지움), WLC(퍼블릭 도메인, <a href="https://github.com/openscriptures/morphhb" target="_blank" rel="noopener">Open Scriptures</a>), 그리고 Tyndale Open Study Notes(Copyright 2022 Tyndale House Publishers, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, <a href="https://tyndaleopenresources.com/" target="_blank" rel="noopener">tyndaleopenresources.com</a>). 노트는 영어 원문 그대로 두었고, AI의 답에 나오는 노트 내용은 Claude가 우리말로 옮기거나 줄인 것입니다.</p>
+    <p>‘듣기’: 사람이 녹음한 소리가 아니라 인공지능이 만든 목소리입니다. 사복음서의 쉬운 번역을 <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice" target="_blank" rel="noopener">Qwen3-TTS</a>(Alibaba Cloud, Apache License 2.0)의 ‘소희(Sohee)’ 목소리로 읽었습니다. 괄호 속 풀이는 소리로 듣기 좋게 조금 바꾸어 읽은 곳이 있습니다.</p>
     <p>그림: 모두 저작권이 만료된 퍼블릭 도메인(CC0 포함) 작품이며, 화면에 맞게 크기를 줄였습니다. 대부분은 제임스 티소의 〈예수의 생애〉 연작(1886–94, <a href="https://www.brooklynmuseum.org/" target="_blank" rel="noopener">브루클린 미술관</a> 소장)이고, 이름난 화가들의 작품은 <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">위키미디어 공용</a>에서 가져왔습니다.</p>
     <details class="credits"><summary>그 밖의 그림 출처</summary><ul id="credits"></ul></details>
   </footer>
@@ -477,6 +554,28 @@ html:has(#vw:not([hidden])),html:has(#vw:not([hidden])) body{overflow:hidden}
   <button type="button" role="menuitem" data-act="ask">AI 질문</button>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<button type="button" class="ask-back" id="ask-back" aria-label="AI 질문 창으로 돌아가기" hidden><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 4.6h16A2.9 2.9 0 0 1 24.9 7.5v10A2.9 2.9 0 0 1 22 20.4h-8.2L9 24.2v-3.8H6a2.9 2.9 0 0 1-2.9-2.9v-10A2.9 2.9 0 0 1 6 4.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><text x="14" y="16.2" text-anchor="middle" fill="currentColor">AI</text></svg></button>
+<section class="ly" id="ly" role="dialog" aria-modal="true" aria-labelledby="ly-h" hidden>
+  <canvas class="ly-bg" id="ly-bg" width="5" height="8" aria-hidden="true"></canvas>
+  <header>
+    <button type="button" class="ly-x" id="ly-x" aria-label="듣기 닫고 본문으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+    <div class="ly-tt"><h2 id="ly-h"></h2><p id="ly-s"></p></div>
+    <button type="button" class="ly-rate" id="ly-rate" aria-label="읽는 빠르기 바꾸기">1×</button>
+  </header>
+  <div class="ly-body" id="ly-body" tabindex="-1"><ol class="ly-lines" id="ly-lines"></ol></div>
+  <div class="ly-now" id="ly-now" hidden><button type="button" id="ly-now-b">지금 읽는 곳으로</button></div>
+  <div class="ly-foot">
+    <input type="range" class="ly-seek" id="ly-seek" min="0" max="100" step="0.1" value="0" aria-label="듣는 자리">
+    <div class="ly-time"><span id="ly-t">0:00</span><span id="ly-r"></span></div>
+    <div class="ly-ctl">
+      <button type="button" id="ly-prev" aria-label="앞 장"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 6.2v11.6a.9.9 0 0 1-1.4.75L9.6 12.9v4.6a1 1 0 0 1-1 1H7.2a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1h1.4a1 1 0 0 1 1 1v4.6l8.5-5.65a.9.9 0 0 1 1.4.75z"/></svg></button>
+      <button type="button" id="ly-b10" aria-label="10초 뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2a8.3 8.3 0 1 1-7.9 5.8"/><path d="M12.6 1.4L9.4 4.2l3.2 2.8"/><text x="12" y="15.9" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" stroke="none">10</text></svg></button>
+      <button type="button" class="ly-play" id="ly-play" aria-label="듣기" data-s="load"><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.52.85l12-7.4a1 1 0 0 0 0-1.7l-12-7.4A1 1 0 0 0 7 4.6z"/></svg><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5.6" y="4" width="4.6" height="16" rx="1.3"/><rect x="13.8" y="4" width="4.6" height="16" rx="1.3"/></svg></button>
+      <button type="button" id="ly-f10" aria-label="10초 앞으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2a8.3 8.3 0 1 0 7.9 5.8"/><path d="M11.4 1.4l3.2 2.8-3.2 2.8"/><text x="12" y="15.9" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" stroke="none">10</text></svg></button>
+      <button type="button" id="ly-next" aria-label="다음 장"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.5 6.2v11.6a.9.9 0 0 0 1.4.75l8.5-5.65v4.6a1 1 0 0 0 1 1h1.4a1 1 0 0 0 1-1v-11a1 1 0 0 0-1-1h-1.4a1 1 0 0 0-1 1v4.6L5.9 5.45a.9.9 0 0 0-1.4.75z"/></svg></button>
+    </div>
+  </div>
+</section>
 <div class="ask-pop" id="ask-dock" role="status" aria-live="polite" hidden><button type="button" class="pop-open" id="ask-dock-open"><span class="pop-ic" aria-hidden="true">✓</span><span class="pop-txt"><span class="pop-t" id="ask-dock-t"></span><span class="pop-q" id="ask-dock-q"></span></span><span class="pop-go">보기</span></button><button type="button" class="pop-x" id="ask-dock-x" aria-label="알림 닫기">×</button></div>
 <div class="vw" id="vw" role="dialog" aria-modal="true" aria-labelledby="vw-h" hidden>
   <div class="vw-box">
@@ -722,13 +821,21 @@ function pointHTML(n, p, i, prev){
     ${p.q ? `<blockquote class="vq"><p>“${p.q[1]}”</p><cite>${p.q[0]} · 개역한글</cite></blockquote>` : ""}
     <p class="d">${p.d}</p>
     ${isMrk() ? `<details class="me-fold"><summary>나에게</summary><div class="me"><p>${p.me}</p></div></details>` : `<div class="me"><p class="lab">나에게</p><p>${p.me}</p></div>`}
-    <details class="bible"><summary><span class="bt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5c3-1 6.5-1 10 1.5v13c-3.5-2.5-7-2.5-10-1.5z"/><path d="M22 5.5c-3-1-6.5-1-10 1.5v13c3.5-2.5 7-2.5 10-1.5z"/></svg><span class="lb-o">본문 펼치기</span><span class="lb-c">본문 접기</span></span><span class="sm-row">${prev ? `<button type="button" class="prev-v" data-to="p${n}-${prev.j + 1}" data-c="${prev.c}" data-v="${prev.v}" data-from="p${n}-${i + 1}" data-fv="${prev.v + 1}" aria-label="바로 앞 ${prev.v}절로 올라가기">↑ ${prev.v}절</button>` : ""}<span class="sm">${p.links[0].t} · 쉬운 번역</span></span></summary>
+    <details class="bible"><summary><span class="bt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5c3-1 6.5-1 10 1.5v13c-3.5-2.5-7-2.5-10-1.5z"/><path d="M22 5.5c-3-1-6.5-1-10 1.5v13c3.5-2.5 7-2.5 10-1.5z"/></svg><span class="lb-o">본문 펼치기</span><span class="lb-c">본문 접기</span></span>${canListen(n) ? `<button type="button" class="pt-ls" data-ls="${i + 1}" aria-label="‘${p.t.replace(/<[^>]+>/g, "")}’부터 듣기">${LS_IC}듣기</button>` : ""}<span class="sm-row">${prev ? `<button type="button" class="prev-v" data-to="p${n}-${prev.j + 1}" data-c="${prev.c}" data-v="${prev.v}" data-from="p${n}-${i + 1}" data-fv="${prev.v + 1}" aria-label="바로 앞 ${prev.v}절로 올라가기">↑ ${prev.v}절</button>` : ""}<span class="sm">${p.links[0].t} · 쉬운 번역</span></span></summary>
       <div class="bt${book.lines ? " vv" : ""}">${qm(p.bt)}
         <div class="bt-foot"><p>${src(book)}을 이 페이지에서 쉬운 우리말로 옮긴 번역입니다. 공식 번역이 아닙니다.</p><p class="bt-links">${links}</p></div>
       </div>
     </details>
     </div>
   </li>`;
+}
+
+// 듣기(12/22): 소리가 있는 장에만. 장 제목 아래의 카드와 요점마다의 작은 단추. 카드의 글은 맨 끝 스크립트의 card()가 ‘이어 듣기’로 바꾸기도 한다
+const LS_IC = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.9.9 0 0 0 1.37.77l11-6.8a.9.9 0 0 0 0-1.54l-11-6.8A.9.9 0 0 0 8 5.2z"/></svg>`;
+function canListen(n){ return !!(book.voice && book.voice[n]) && location.protocol !== "file:" && !/\.github\.io$/.test(location.hostname); }  // 소리 파일은 아티팩트에만 있다(내려받은 파일이나 GitHub에는 없다)
+function listenCard(n){
+  if (!canListen(n)) return "";
+  return `<button type="button" class="listen" id="listen"><span class="ls-ic">${LS_IC}</span><span class="ls-t"><span class="ls-k">소희 목소리로 듣기</span><span class="ls-s">쉬운 번역 · 약 ${Math.max(1, Math.round(book.voice[n] / 60))}분</span></span></button>`;
 }
 
 function render(n, e){
@@ -743,6 +850,7 @@ function render(n, e){
     <header class="ep-head">
       <p class="ep-meta">${book.name} ${n}${U(book)} · 요점 ${pts.length}개 · 약 ${mins}분</p>
       <h2><span class="epn">${n}${EPW(book)}</span>${e.title}</h2>
+      ${listenCard(n)}
       <nav class="toc" aria-label="${n}${U(book)} 요점">${pts.map((p, i) => `<a href="#p${n}-${i + 1}">${p.r} ${p.t}</a>`).join("")}</nav>
     </header>
     <ol class="points">${pts.map((p, i) => pointHTML(n, p, i, prevVerse(pts, i))).join("")}</ol>
@@ -777,6 +885,7 @@ function render(n, e){
   });
   if (prev) $("prev-btn").addEventListener("click", () => select(prev, true));
   if (next) $("next-btn").addEventListener("click", () => select(next, "first"));
+  document.dispatchEvent(new Event("gospels:drawn"));
 }
 
 async function select(n, scroll){
@@ -1619,12 +1728,28 @@ if (!route()) {
   // 보여 주고, 새 답이 하나라도 오면(다른 답을 아직 쓰고 있어도) ‘답이 왔어요’로 바뀌어 깜박인다. 누르면 그 답의 본문 카드나 질문부터 보인다
   // 12/17부터: 접힌 동안 답을 쓰는 중에는 아무것도 띄우지 않고, 새 답이 오면 화면 위쪽에 ‘답이 왔어요’ 팝업(질문 앞부분과 ‘보기’)을 띄운다(사용자 요청:
   // “답변 준비중 표시 안되다가 준비되면 팝업 뜨게 해줘”). ×는 팝업만 닫고(답은 창에 그대로), 그 뒤에 새 답이 또 오면 다시 띄운다
-  const dockEl = $("ask-dock"), dockT = $("ask-dock-t"), dockQ = $("ask-dock-q"), dockX = $("ask-dock-x");
+  const backEl = $("ask-back"), dockEl = $("ask-dock"), dockT = $("ask-dock-t"), dockQ = $("ask-dock-q"), dockX = $("ask-dock-x");
   const wide = () => matchMedia("(min-width: 900px)").matches;
+  // 돌아가기 단추(12/22): 창을 접으면 화면 오른쪽 아래 같은 자리에 늘 보인다. 앱을 다시 열어도 지난번 대화(last)가 있으면 보이고, 누르면 그 대화를 연다
+  let keepTop = 0;  // 접을 때 대화에서 보던 자리
+  const lastTalk = () => { const x = lget("last"); return typeof x === "string" ? x : ""; };
+  function renderBack(){
+    const n = news.length > 0;
+    backEl.hidden = !(sheet.hidden && (th || lastTalk())); backEl.classList.toggle("new", n);
+    const t = n ? "AI 질문 창으로 돌아가기, 새 답이 있어요" : "AI 질문 창으로 돌아가기"; if (backEl.getAttribute("aria-label") !== t){ backEl.setAttribute("aria-label", t); backEl.title = t; }
+  }
+  backEl.addEventListener("click", async () => {
+    if (th){ expand(); if (!coarse()) input.focus({ preventScroll: true }); return; }
+    const id = lastTalk(); if (!id) return;
+    toast("지난번 대화를 여는 중이에요");
+    if (await loadTalk(id).catch(() => 0) === null){ ldel("last"); renderBack(); toast("지난번 대화가 지워졌어요"); return; }
+    await openSaved(id); if (th) toastEl.hidden = true;
+  });
   let docked = false, popSeen = 0;  // popSeen: ×로 닫을 때까지 알린 새 답의 수
   const WAIT_HTML = `답변 준비 중<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>`;  // 창 안에서만. 점 셋은 움직인다
   function renderDock(){
     if (!news.length) popSeen = 0;
+    renderBack();
     const ok = news.filter(x => !x.fail), st = ok.length ? "new" : news.length ? "error" : "";
     const show = sheet.hidden && docked && !!st && news.length > popSeen;
     dockEl.hidden = !show;
@@ -1637,16 +1762,16 @@ if (!route()) {
   function collapse(){
     if (sheet.hidden) return;
     if (nat){ try { getSelection().removeAllRanges(); } catch (_) {} nat = ""; }
+    keepTop = pastOn ? pastTop : body.scrollTop;
     sheet.hidden = true; docked = true; try { input.blur(); } catch (_) {} drawSel(); renderDock();
+    if (!lget("backTold")){ try { lset("backTold", 1); } catch (_) {} toast("오른쪽 아래 단추를 누르면 질문으로 돌아가요"); }  // 처음 한 번만
   }
   function expand(to){  // to: 이 자리부터 보이게. 없으면 아직 보지 못한 새 답(그 본문 카드나 질문)부터
     if (pastOn) showPast(false);  // 지난 대화 목록을 보다 접었어도 펼치면 대화로
-    sheet.hidden = false; renderDock();
-    requestAnimationFrame(() => {
-      const el = to || (news.length ? startOf(news[0].job) : null);
-      if (el) scrollToEl(el);
-      updPill(); if (qa >= 0) drawSel();
-    });
+    const el = to || (news.length ? startOf(news[0].job) : null);
+    sheet.hidden = false; if (el) scrollToEl(el); else body.scrollTop = keepTop;  // 화면에 그려지기 전에 자리를 맞춘다: 딴 곳이 번쩍 보이지 않게(12/22 “깜박이지 않게 다시 질문으로”)
+    updPill(); renderDock();
+    requestAnimationFrame(() => { if (el) scrollToEl(el); updPill(); if (qa >= 0) drawSel(); });
   }
   $("ask-dock-open").addEventListener("click", () => expand());
   log.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target instanceof Element && e.target.matches(".cg")){ e.preventDefault(); toggleCite(e.target); } });
@@ -1654,7 +1779,7 @@ if (!route()) {
   // 창 바깥을 누르면 접는다(12/04부터 창이 화면 전체라 바깥은 거의 없다). 그 한 번의 누름은 접기만 하고 절 고르기나 링크로 넘어가지 않는다
   document.addEventListener("click", e => {
     if (sheet.hidden || wide() || !(e.target instanceof Element)) return;
-    if (e.target.closest("#ask, #ask-dock, #ask-fab, #ask-menu, #ask-top, #ask-ch, #toast, #vw")) return;
+    if (e.target.closest("#ask, #ask-dock, #ask-back, #ask-fab, #ask-menu, #ask-top, #ask-ch, #toast, #vw")) return;
     e.preventDefault(); e.stopPropagation(); collapse();
   }, true);
   document.querySelector(".wrap")?.addEventListener("click", () => {});  // 아이폰 사파리에서도 글자를 누르면 click이 생기게
@@ -1982,7 +2107,7 @@ if (!route()) {
     if (!PAST.kind && localOk()) PAST.kind = "local";
     if (PAST.kind === "db" && (lget("idx")?.list || []).length) PAST.chain = PAST.chain.then(moveLocal).catch(() => {});
   })();
-  Promise.all([ready, pastReady]).then(() => { histBtn.hidden = !(PAST.kind && (mode === "claude" || PAST.kind === "db")); });  // Claude가 답하지 않는 화면(복사해서 묻기)에서는 저장할 대화가 없다
+  Promise.all([ready, pastReady]).then(() => { histBtn.hidden = !(PAST.kind && (mode === "claude" || PAST.kind === "db")); if (PAST.kind) renderBack(); });  // Claude가 답하지 않는 화면(복사해서 묻기)에서는 저장할 대화가 없다
   const normIdx = d => ({ v: 1, list: Array.isArray(d?.list) ? d.list.filter(e => e && typeof e.id === "string") : [], gone: Array.isArray(d?.gone) ? d.gone.filter(x => typeof x === "string") : [] });
   function mergeIdx(a, b){  // 두 목록을 합친다: 같은 대화는 나중에 고친 쪽, 지운 대화(gone)는 빼고
     const gone = [...new Set([...a.gone, ...b.gone])].slice(-300), by = new Map();
@@ -2022,6 +2147,7 @@ if (!route()) {
       if (sizeOf(b) > DOC_MAX && t.qa.length > 1){ t.sid = newId(); t.at = Date.now(); t.qa = t.qa.slice(-1); b = talkBody(t); b.ctx.page = []; }  // 그래도 넘치면 새 대화로 이어 적는다(앞의 것은 그대로 남는다)
       if (PAST.kind === "db") await talkRef(b.id).set(b); else lset("t." + b.id, b);
       await putIdx(x => ({ ...x, list: [entryOf(b), ...x.list.filter(e => e.id !== b.id)].slice(0, IDX_MAX) }));
+      try { lset("last", b.id); } catch (_) {}
       const say = PAST.say || (lget("told") ? "" : "이 대화는 ‘지난 대화’에 저장돼요");  // 처음 한 번만(이 기기로 바꾼 때는 그 알림을)
       if (say){ PAST.say = ""; try { lset("told", 1); } catch (_) {} toast(say); }
     }).catch(e => pastFail(e, t, again));
@@ -2048,6 +2174,7 @@ if (!route()) {
     return PAST.kind === "local" ? normTalk(lget("t." + id)) : null;
   }
   function dropTalk(id){
+    if (lastTalk() === id){ ldel("last"); renderBack(); }
     for (const t of threads) if (t.sid === id){ t.sid = null; t.qa = []; }  // 창에 열린 대화는 그대로 두고, 이어서 물으면 새 대화로 저장
     const p = PAST.chain.then(async () => {
       if (PAST.kind === "db") await talkRef(id).delete(); else ldel("t." + id);
@@ -2167,6 +2294,7 @@ if (!route()) {
     log.append(selBox);
     const at = talk.at || talk.up || Date.now();
     th = newThread(c, { asked: talk.qa.length, prior: talk.prior || "", sid: talk.id, at, qa: talk.qa });
+    try { lset("last", talk.id); } catch (_) {}
     threads.push(th);
     fillCard(c);
     log.append(mk("note", `${dayLabel(at)} ${timeLabel(at)}에 나눈 대화예요. 이어서 물으면 이 대화에 이어서 저장돼요.`));
@@ -2282,7 +2410,7 @@ if (!route()) {
   // 본문과 단추·묻는 창 밖을 누르면 고른 절들을 푼다(‘본문 접기’도). 다른 장·책으로 가도
   document.addEventListener("click", e => {
     if (!vsel.length || !(e.target instanceof Element)) return;
-    if (e.target.closest(".pt .bt, #ask-fab, #ask, #ask-menu, #ask-dock, #toast")) return;
+    if (e.target.closest(".pt .bt, #ask-fab, #ask, #ask-menu, #ask-dock, #ask-back, #toast")) return;
     vClear(); if (!imgPick && !readSel()) fab.hidden = true;
   });
   document.addEventListener("gospels:chapter", () => { vClear(); if (!imgPick) fab.hidden = true; });
@@ -2316,7 +2444,7 @@ if (!route()) {
   // 책·장 고르기 등)는 골라지지 않고 원래 기능만 한다(사용자: “누른 사람은 그 낱말의 본연의 기능을 바랐던 것”). 고른 낱말은 휴대폰 기본 선택처럼
   // 파랗게 칠하고, 양 끝의 파란 손잡이로 범위를 넓히거나 좁힌다. ‘AI 질문’ 단추는 고른 글 아래에 뜬다
   const ACT = "a, button, summary, label, input, textarea, select, [role=button], [role=link], [role=tab], [tabindex], [contenteditable]";
-  const OFF = "#ask, #ask-fab, #ask-menu, #ask-dock, #toast, img, svg, .bt, .pg-h";
+  const OFF = "#ask, #ask-fab, #ask-menu, #ask-dock, #ask-back, #ly, #toast, img, svg, .bt, .pg-h";
   const plainAt = el => el instanceof Element && !!el.closest(".wrap") && !el.closest(ACT) && !el.closest(OFF);
   let wasPg = null;
   const pgS = document.createElement("span"), pgE = document.createElement("span");  // 시작·끝 손잡이
@@ -2413,6 +2541,237 @@ if (!route()) {
   document.addEventListener("pointermove", e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) lpStop(); }, true);  // 스크롤하면 그만
   document.addEventListener("pointerup", lpStop, true); document.addEventListener("pointercancel", lpStop, true);
   document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!menu.hidden) menu.hidden = true; else if (!sheet.hidden) collapse(); });
+})();
+</script>
+<script>
+/* 듣기(12/22 사용자 요청): 사복음서의 쉬운 번역을 소희 목소리로 듣는다. 읽는 줄이 밝아지고 화면이 저절로 내려간다(애플뮤직 가사처럼).
+   소리는 voice/책-장.mp3, 줄과 어절 시각은 data/책/voice.js({장:{d:길이 ms, L:[[절, 줄, [어절 시작 ms…, 끝 ms]]…], P:[[줄 번호, 요점 제목, 요점 차례]…]}}).
+   아이폰은 누른 순간에 재생을 시작한 소리 칸만 나중에 스스로 재생할 수 있어, 누를 때 짧은 고요를 먼저 튼 뒤 받은 소리로 바꾼다 */
+(() => {
+  const ly = $("ly"), box = $("ly-body"), ol = $("ly-lines"), play = $("ly-play"), seek = $("ly-seek"), tEl = $("ly-t"), rEl = $("ly-r"), rateB = $("ly-rate"), nowBox = $("ly-now"), cv = $("ly-bg");
+  const RATES = [1, 1.2, 1.4, 1.6, .8], au = new Audio(), data = {}, sounds = new Map(), pad = n => String(n).padStart(2, "0");
+  let V = null, on = -1, lit = 0, raf = 0, follow = true, lastMove = 0, want = false, drag = false, job = 0, anims = [], lock = null, saved = 0, quiet = "", ahead = 0, req = null, shown = -9, from = null;
+  let rate = +store.get("gospels.listen.rate", 1) || 1; if (!RATES.includes(rate)) rate = 1;
+  au.preload = "auto";
+  const mmss = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + pad(m) : m) + ":" + pad(s % 60); };
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const spot = (b, n) => { const x = store.get("gospels.listen." + b, null); return x && x.n === n && x.t > 8 ? x.t : 0; };  // 듣다 멈춘 자리(초)
+  const has = (b, n) => !!(byId[b].voice && byId[b].voice[n]);
+
+  window.gospelVoice = (b, d) => { data[b] = d; };
+  function times(b){
+    if (data[b]) return Promise.resolve(data[b]);
+    return new Promise((res, rej) => {
+      const s = document.createElement("script"); s.src = `data/${b}/voice.js`;
+      s.onload = () => { s.remove(); if (data[b]) res(data[b]); else rej(new Error("voice")); }; s.onerror = () => { s.remove(); rej(new Error("load")); };
+      document.head.append(s);
+    });
+  }
+  function sound(b, n){  // 장 소리 전체를 받아 둔 주소. 최근 셋만 갖고 있는다
+    const k = `${b}-${pad(n)}`; let p = sounds.get(k);
+    if (p){ sounds.delete(k); sounds.set(k, p); return p; }
+    p = fetch(`voice/${k}.mp3`).then(r => { if (!r.ok) throw new Error("http " + r.status); return r.arrayBuffer(); }).then(x => URL.createObjectURL(new Blob([x], { type: "audio/mpeg" })));
+    sounds.set(k, p); p.catch(() => sounds.delete(k));
+    for (const [o, q] of sounds){ if (sounds.size <= 3) break; if (V && o === `${V.b}-${pad(V.n)}`) continue; sounds.delete(o); q.then(u => URL.revokeObjectURL(u), () => {}); }
+    return p;
+  }
+  function unlock(){  // 누른 순간에: 고요 0.1초를 튼다
+    if (!quiet){ const v = new DataView(new ArrayBuffer(844)), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      w(0, "RIFF"); v.setUint32(4, 836, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, 800, true);
+      for (let i = 44; i < 844; i++) v.setUint8(i, 128);
+      quiet = URL.createObjectURL(new Blob([v.buffer], { type: "audio/wav" })); }
+    if (au.src && au.src !== quiet) return;  // 이미 열린 소리 칸
+    au.src = quiet; const p = au.play(); if (p) p.catch(() => {});
+  }
+
+  // ── 열기, 닫기 ──
+  async function open(k){  // k: 그 요점부터. 없으면 듣던 자리나 처음부터
+    const b = book.id, n = cur; if (!has(b, n)) return;
+    unlock(); follow = true; nowBox.hidden = true;
+    ly.hidden = false; document.querySelector(".wrap").inert = true; $("ask-back").inert = true; box.focus({ preventScroll: true });
+    load(b, n, k ? 0 : spot(b, n), true, k);
+  }
+  async function close(){
+    want = false; job++; au.pause(); keep(); ly.hidden = true; document.querySelector(".wrap").inert = false; $("ask-back").inert = false; unlockScreen();
+    if (!V) return;
+    const { b, n } = V, x = V.P.filter(p => p[0] <= on).pop(), k = x ? x[2] : 0;  // 듣던 요점의 차례
+    if (book.id === b && cur !== n) await select(n, true);
+    card();
+    const was = from && from.isConnected ? +from.dataset.ls || 1 : 0, pt = k && k !== was ? document.getElementById(`p${n}-${k}`) : null;
+    if (pt) pt.scrollIntoView({ behavior: "instant", block: "start" });  // 닫으면 듣던 요점부터 이어 읽게. 누른 요점에서 멈췄으면 읽던 자리 그대로
+    else if (from && from.isConnected) from.focus({ preventScroll: true });
+  }
+  function keep(done){  // 듣던 자리를 이 기기에 적는다
+    if (!V) return; const t = done ? 0 : au.src === V.url ? au.currentTime : 0; saved = performance.now();
+    if (done || t > 0) store.set("gospels.listen." + V.b, { n: V.n, t: Math.floor(t) });
+  }
+  function card(){  // 장 제목 아래 단추의 글(듣던 자리가 있으면 ‘이어 듣기’)
+    const el = document.getElementById("listen"); if (!el) return;
+    const t = spot(book.id, cur), s = book.voice[cur];
+    el.querySelector(".ls-k").textContent = t ? "이어 듣기" : "소희 목소리로 듣기";
+    el.querySelector(".ls-s").textContent = t ? `${mmss(t)}부터 · 소희 목소리` : `쉬운 번역 · 약 ${Math.max(1, Math.round(s / 60))}분`;
+  }
+
+  // ── 한 장 불러오기 ──
+  async function load(b, n, at, go, k){
+    const my = ++job, bk = byId[b]; want = go; req = { b, n, at, k }; shown = -9; au.pause(); anims.forEach(a => a.cancel()); anims = [];
+    V = null; on = -1; play.dataset.s = "load"; play.setAttribute("aria-label", "불러오는 중");
+    $("ly-h").textContent = `${bk.name} ${n}장`; $("ly-s").textContent = bk.titles[n];
+    const r = readyList(bk); $("ly-prev").disabled = !r.some(x => x < n && has(b, x)); $("ly-next").disabled = !r.some(x => x > n && has(b, x));
+    ol.replaceChildren(); box.scrollTop = 0; bar(0, bk.voice[n]); backdrop(b, n);
+    try {
+      const d = (await times(b))[n]; if (my !== job) return;
+      draw(b, n, d); const p = k > 1 && d.P.find(x => x[2] === k); if (p) at = Math.max(0, d.L[p[0]][2][0] / 1000 - .3); V.at = at; paint(at * 1000 + (p ? 300 : 0), true);
+      const u = await sound(b, n); if (my !== job) return;
+      V.url = u; au.src = u; au.defaultPlaybackRate = au.playbackRate = rate; jump(V.at); media();
+      if (want) await start(); else state();
+    } catch (e) { if (my === job) broken(); }
+  }
+  async function start(){
+    want = true;
+    try { await au.play(); }
+    catch (e) { if (e && e.name === "NotAllowedError"){ want = false; state(); } else if (!(e && e.name === "AbortError")) throw e; }  // 자동 재생이 막히면 멈춘 채로 두고, 누르면 시작
+  }
+  function broken(){
+    want = false; play.dataset.s = "stop"; play.setAttribute("aria-label", "다시 불러오기"); V = null;
+    const li = document.createElement("li"); li.className = "lnx"; li.textContent = "소리를 불러오지 못했어요. 연결을 확인하고 가운데 단추를 다시 눌러 주세요."; ol.replaceChildren(li); box.scrollTop = 0;
+  }
+  function draw(b, n, d){
+    const P = new Map(d.P), nx = readyList(byId[b]).find(x => x > n && has(b, x));
+    ol.innerHTML = d.L.map(([v, t], i) => (P.has(i) ? `<li class="lh">${esc(P.get(i))}</li>` : "") + `<li class="ln" data-i="${i}">${v ? `<sup class="vn">${v}</sup>` : ""}${t.split(" ").map(w => `<span class="w">${esc(w)}</span>`).join(" ")}</li>`).join("")
+      + `<li class="lnx">${nx ? `이어서 ${nx}장 · ${esc(byId[b].titles[nx])}` : `${esc(byId[b].name)}의 마지막 장이에요.`}</li>`;
+    const L = d.L, T = L.map((x, i) => i ? x[2][0] - Math.min(320, Math.max(60, (x[2][0] - L[i - 1][2].at(-1)) * .6)) : 0);  // 줄이 바뀌는 때: 읽기 조금 앞
+    V = { b, n, d, P: d.P, T, el: [...ol.querySelectorAll(".ln")], ws: [], url: "", at: 0 }; on = -1; lit = 0; ahead = 0;
+  }
+
+  // ── 때에 맞춰 그리기 ──
+  let ct = -1, cp = 0;
+  function clock(){  // 소리의 지금 자리(ms). 브라우저가 드문드문 알려 주는 사이는 시계로 잇는다
+    const c = au.currentTime, p = performance.now();
+    if (c !== ct || au.paused){ ct = c; cp = p; return c * 1000; }
+    return c * 1000 + Math.min(300, (p - cp) * au.playbackRate);
+  }
+  function tick(){
+    raf = 0; if (!V || au.src !== V.url) return;
+    const t = clock(); if (!drag) paint(t);
+    const p = performance.now(); if (p - saved > 5000) keep();
+    if (!follow && !au.paused && p - lastMove > 6000) back();
+    if (!ahead && V.d.d - t < 60000){ ahead = 1; const nx = next(1); if (nx) sound(V.b, nx).catch(() => {}); }  // 다음 장을 미리 받아 둔다
+    if (!au.paused) raf = requestAnimationFrame(tick);
+  }
+  const run = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  function paint(t, still){
+    const T = V.T; let i = on;
+    if (i < 0 || t < T[i] || (i + 1 < T.length && t >= T[i + 1])){ let a = 0, z = T.length - 1; while (a < z){ const m = (a + z + 1) >> 1; if (T[m] <= t) a = m; else z = m - 1; } i = a; }
+    if (i !== on) line(i, still);
+    const w = V.d.L[i][2], ws = V.ws, n = ws.length;
+    if (lit && t < w[lit - 1] - 60){ ws.forEach(x => x.classList.remove("go")); lit = 0; }  // 같은 줄 안에서 앞으로 돌아감
+    for (; lit < n && t >= w[lit] - 50; lit++){
+      const x = ws[lit], c = x.childElementCount || 1, u = t - w[lit] > 400 ? 0 : Math.min(230, (w[lit + 1] - w[lit]) / c) / au.playbackRate;
+      x.style.setProperty("--u", u.toFixed(0) + "ms"); x.style.setProperty("--s", Math.max(120, u * 1.5).toFixed(0) + "ms"); x.classList.add("go");
+    }
+    if (!drag) bar(Math.min(t, V.d.d) / 1000, V.d.d / 1000);
+  }
+  function line(i, still){
+    const E = V.el, o = on; on = i; lit = 0;
+    if (o >= 0){ E[o].classList.remove("on"); E[o].removeAttribute("aria-current"); E[o].querySelectorAll(".w.go").forEach(x => x.classList.remove("go")); }
+    for (let k = Math.min(o < 0 ? 0 : o, i); k <= Math.max(o, i); k++) E[k].classList.toggle("past", k < i);
+    const el = E[i]; el.setAttribute("aria-current", "true");
+    el.querySelectorAll(".w").forEach(w => { if (!w.childElementCount) w.innerHTML = [...w.textContent].map((c, k) => `<i style="--k:${k}">${esc(c)}</i>`).join(""); });
+    V.ws = [...el.querySelectorAll(".w")]; el.classList.add("on");
+    if (follow) aim(still);
+  }
+  function aim(still){  // 지금 줄을 위에서 30% 자리로. 줄마다 조금씩 늦게 따라 올라온다
+    const el = V.el[on]; if (!el) return;
+    const H = box.clientHeight, B = box.getBoundingClientRect().top, kids = [...ol.children], seen = k => { const r = k.getBoundingClientRect(); return r.bottom > B - H * .4 && r.top < B + H * 1.4 ? r.top : null; };
+    if (still || reduceMotion || document.hidden || !el.animate){ anims.forEach(a => a.cancel()); anims = []; box.scrollTop += el.getBoundingClientRect().top - B - H * .3; return; }
+    const was = kids.map(seen); anims.forEach(a => a.cancel()); anims = [];
+    box.scrollTop += el.getBoundingClientRect().top - B - H * .3;
+    const at = kids.indexOf(el), list = [];
+    kids.forEach((k, j) => { const r = k.getBoundingClientRect(), in2 = r.bottom > B - H * .2 && r.top < B + H * 1.2; if (was[j] == null && !in2) return; list.push([k, j, was[j] == null ? null : was[j] - r.top]); });
+    const d0 = (list.find(x => x[0] === el && x[2] != null) || list.find(x => x[2] != null) || [0, 0, 0])[2];
+    for (const [k, j, d] of list){ const y = d == null ? d0 : d; if (Math.abs(y) < .5 || Math.abs(y) > H * 1.6) continue;
+      anims.push(k.animate([{ transform: `translateY(${y.toFixed(1)}px)` }, { transform: "none" }], { duration: 720, delay: Math.max(0, Math.min(8, j - at)) * 32, easing: "cubic-bezier(.24,.82,.26,1)", fill: "backwards" })); }
+  }
+  function back(){ follow = true; nowBox.hidden = true; if (V) aim(); }
+  function moved(){ lastMove = performance.now(); if (follow && V){ follow = false; nowBox.hidden = false; } }  // 손으로 넘기면 따라가기를 잠시 멈춘다
+  box.addEventListener("touchmove", moved, { passive: true }); box.addEventListener("wheel", moved, { passive: true });
+  box.addEventListener("scroll", () => { if (!follow) lastMove = performance.now(); }, { passive: true });
+  $("ly-now-b").addEventListener("click", back);
+  addEventListener("resize", () => { if (!ly.hidden && V && follow && on >= 0) aim(true); });
+
+  // ── 조작 ──
+  function jump(s){ const f = () => { try { au.currentTime = s; } catch (_) {} }; if (au.readyState >= 1) f(); else au.addEventListener("loadedmetadata", f, { once: true }); ct = -1; }
+  function to(s){ if (!V) return; s = Math.max(0, Math.min(V.d.d / 1000 - .3, s)); if (au.src === V.url) jump(s); else V.at = s; shown = -9; follow = true; nowBox.hidden = true; paint(s * 1000); keepSoon(s); }
+  const keepSoon = s => { if (V && s > 0) store.set("gospels.listen." + V.b, { n: V.n, t: Math.floor(s) }); };
+  const pos = () => !V ? 0 : au.src === V.url ? au.currentTime : V.at;
+  function next(k){ if (!V) return 0; const r = readyList(byId[V.b]).filter(x => has(V.b, x)); return k > 0 ? r.find(x => x > V.n) || 0 : r.filter(x => x < V.n).pop() || 0; }
+  function go(k){ const n = next(k); if (n){ unlock(); follow = true; nowBox.hidden = true; keep(); load(V.b, n, 0, want || !au.paused); } }
+  function toggle(){
+    if (play.dataset.s === "load") return;  // 소리를 받는 중
+    if (!V){ if (req){ unlock(); load(req.b, req.n, req.at, true, req.k); } return; }  // 받지 못했으면 다시
+    if (au.paused){ if (au.currentTime * 1000 > V.d.d - 600) to(0); start().catch(broken); } else { want = false; au.pause(); }
+  }
+  function state(){
+    const s = !V || au.src !== V.url ? "load" : au.paused ? "stop" : "play"; play.dataset.s = s;
+    play.setAttribute("aria-label", s === "play" ? "멈추기" : s === "load" ? "불러오는 중" : "듣기");
+    try { navigator.mediaSession.playbackState = s === "play" ? "playing" : "paused"; } catch (_) {}
+  }
+  function bar(t, d){  // 막대와 때: 1초에 네 번쯤만 고친다
+    if (!drag && Math.abs(t - shown) < .25 && +seek.max === d) return; shown = t;
+    if (!drag){ seek.max = d; seek.value = t; }
+    seek.style.setProperty("--p", (d ? Math.min(100, t / d * 100) : 0).toFixed(2) + "%"); const a = mmss(t), z = "-" + mmss(d - t);
+    if (tEl.textContent !== a){ tEl.textContent = a; rEl.textContent = z; seek.setAttribute("aria-valuetext", `${a}, 전체 ${mmss(d)}`); }
+  }
+  play.addEventListener("click", toggle);
+  $("ly-x").addEventListener("click", close);
+  $("ly-b10").addEventListener("click", () => to(pos() - 10)); $("ly-f10").addEventListener("click", () => to(pos() + 10));
+  $("ly-prev").addEventListener("click", () => go(-1)); $("ly-next").addEventListener("click", () => go(1));
+  const rateT = () => { rateB.textContent = rate + "×"; rateB.setAttribute("aria-label", `읽는 빠르기 ${rate}배, 누르면 바뀜`); }; rateT();
+  rateB.addEventListener("click", () => { rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; au.defaultPlaybackRate = au.playbackRate = rate; store.set("gospels.listen.rate", rate); rateT(); });
+  ol.addEventListener("click", e => { const l = e.target.closest(".ln"); if (!l || !V) return; to(V.d.L[+l.dataset.i][2][0] / 1000 - .05); if (au.src === V.url && au.paused) start().catch(broken); else want = true; });  // 줄을 누르면 그 줄부터
+  const slide = e => { const r = seek.getBoundingClientRect(), s = Math.max(0, Math.min(1, (e.clientX - r.left - 7) / (r.width - 14))) * seek.max; seek.value = s; bar(s, +seek.max); if (V){ follow = true; nowBox.hidden = true; paint(s * 1000, true); } return s; };
+  seek.addEventListener("pointerdown", e => { if (!V) return; drag = true; try { seek.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); slide(e); });
+  seek.addEventListener("pointermove", e => { if (drag) slide(e); });
+  const drop = () => { if (!drag) return; drag = false; to(+seek.value); }; seek.addEventListener("pointerup", drop); seek.addEventListener("pointercancel", drop);
+  seek.addEventListener("input", () => { if (!drag) to(+seek.value); });  // 자판의 화살표로
+  for (const ev of ["play", "playing", "pause", "seeked"]) au.addEventListener(ev, () => { if (!V || au.src !== V.url) return; state(); if (!au.paused){ run(); keepScreen(); } else { unlockScreen(); if (ev === "seeked" && !drag) paint(au.currentTime * 1000); if (ev === "pause") keep(); } });
+  au.addEventListener("ended", () => { if (!V || au.src !== V.url) return; const n = next(1); keep(true); if (n && want){ follow = true; nowBox.hidden = true; load(V.b, n, 0, true); } else { want = false; state(); } });  // 장이 끝나면 다음 장으로
+  au.addEventListener("error", () => { if (V && au.src === V.url) broken(); });
+  document.addEventListener("click", e => {
+    const l = e.target instanceof Element && e.target.closest("#listen, .pt-ls"); if (!l) return;
+    e.preventDefault(); from = l; open(+l.dataset.ls || 0);  // 요약 줄 안의 단추라 본문이 펼쳐지지 않게
+  });
+  document.addEventListener("keydown", e => {
+    if (ly.hidden || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key, btn = e.target instanceof Element && e.target.closest("button, input");
+    if (k === "Escape"){ e.preventDefault(); e.stopImmediatePropagation(); close(); }
+    else if (k === " " && !btn){ e.preventDefault(); toggle(); }
+    else if ((k === "ArrowLeft" || k === "ArrowRight") && e.target !== seek){ e.preventDefault(); to(pos() + (k === "ArrowLeft" ? -10 : 10)); }
+    else if ((k === "ArrowUp" || k === "ArrowDown") && e.target !== seek && V){ e.preventDefault(); const i = Math.max(0, Math.min(V.el.length - 1, on + (k === "ArrowUp" ? -1 : 1))); to(V.d.L[i][2][0] / 1000 - .05); }
+  }, true);
+
+  // ── 바탕: 그 장 첫 그림의 빛깔만 번지게(움직이지 않는다) ──
+  async function backdrop(b, n){
+    const g = cv.getContext("2d"); let p = null;
+    try { p = (await loadChapter(b, n)).points.find(x => x.img); } catch (_) {}
+    if (!p) return; const im = new Image(); im.onload = () => { g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, cv.width, cv.height); };
+    im.onerror = () => { im.onerror = null; if (p.ia) im.src = p.img; }; im.src = isrc(p);
+  }
+  // ── 화면 꺼지지 않게, 잠금 화면의 단추 ──
+  async function keepScreen(){ try { if (!lock || lock.released) lock = await navigator.wakeLock.request("screen"); if (au.paused) unlockScreen(); } catch (_) {} }
+  function unlockScreen(){ try { if (lock) lock.release(); } catch (_) {} lock = null; }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !ly.hidden && !au.paused){ keepScreen(); run(); if (V && follow) aim(true); } });
+  addEventListener("pagehide", () => { if (V && !ly.hidden) keep(); });
+  function media(){
+    try {
+      const m = navigator.mediaSession, b = byId[V.b];
+      m.metadata = new MediaMetadata({ title: `${b.name} ${V.n}장 · ${b.titles[V.n]}`, artist: "쉬운 번역 · 소희 목소리(AI)", album: "사복음서와 잠언" });
+      const h = { play: () => { if (au.paused) toggle(); }, pause: () => { if (!au.paused) toggle(); }, seekbackward: () => to(pos() - 10), seekforward: () => to(pos() + 10), previoustrack: () => go(-1), nexttrack: () => go(1), seekto: d => to(d.seekTime) };
+      for (const k in h) try { m.setActionHandler(k, h[k]); } catch (_) {}
+    } catch (_) {}
+  }
+  document.addEventListener("gospels:drawn", card); card();
 })();
 </script>
 

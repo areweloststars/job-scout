@@ -103,6 +103,10 @@ for b in BOOKS:
         if b['plate']['img'] in ASSETS: meta['plate']['ia'] = ASSETS[b['plate']['img']]
         if b['plate'].get('credit'):  # 속표지 그림 출처(잠언 도레 판화처럼 위키미디어에서 가져온 것)
             u, lic = b['plate']['credit']; credits.append(f'<li>{html.escape(b["plate"]["cap"].split(". ")[0].rstrip("."))} · <a href="{html.escape(u)}" target="_blank" rel="noopener">출처</a> · {html.escape(lic)}</li>')
+    vp = f'{REPO}/content/{b["id"]}/voice.json'  # 듣기(12/22): 장마다 줄과 어절 시각(tools/voice/mix.py가 만든다). 소리는 아티팩트의 voice/책-장.mp3
+    if os.path.exists(vp):
+        raw = open(vp, encoding='utf-8').read().strip(); meta['voice'] = {n: round(v['d'] / 1000) for n, v in json.loads(raw).items()}
+        open(f'{REPO}/data/{b["id"]}/voice.js', 'w', encoding='utf-8').write(f'// {b["name"]} 듣기: 장마다 읽는 줄과 어절 시각(ms). tools/gospels/build.py가 content/{b["id"]}/voice.json에서 만듭니다.\ngospelVoice("{b["id"]}", {raw});\n')
     meta['why'] = [list(x) for x in b['why']]; meta['titles'] = titles; books.append(meta)
 js = '// 책 목록과 장 제목, 그림 출처. tools/gospels/build.py가 만듭니다.\nconst META = ' + json.dumps({'books': books, 'credits': ''.join(credits)}, ensure_ascii=False, indent=0) + ';\n'
 open(f'{REPO}/data/meta.js', 'w', encoding='utf-8').write(js)
