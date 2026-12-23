@@ -2,10 +2,10 @@
 //   node run.js phone|wide 장 요점 초 결 [night] [듣는 빠르기] [앞섬 ms]
 const { chromium } = require('playwright'), { serve, probe } = require('./srv.js');
 (async () => {
-  const [V = 'phone', ch = '1', k = '4', sec = '24', way = 'crayon', night = '', rate = '1', lead = '570'] = process.argv.slice(2), wide = V === 'wide';
+  const [V = 'phone', ch = '1', k = '4', sec = '24', way = 'pencil', night = '', rate = '1', lead = '600'] = process.argv.slice(2), wide = V === 'wide';
   const srv = serve(), b = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] }), errs = [];
   const cx = await b.newContext(wide ? { viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1 } : { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 }), pg = await cx.newPage(); pg.on('pageerror', e => errs.push(String(e).slice(0, 300)));
-  await pg.addInitScript(([w, r, l]) => { const A = window.Audio; window.Audio = function(...a){ const x = new A(...a); window.__au = x; return x; }; try { localStorage.setItem('gospels.listen.pen', JSON.stringify({ way: w, lead: +l })); localStorage.setItem('gospels.listen.rate', r); } catch (_) {} }, [way, rate, lead]);
+  await pg.addInitScript(([w, r, l]) => { const A = window.Audio; window.Audio = function(...a){ const x = new A(...a); window.__au = x; return x; }; try { localStorage.setItem('gospels.listen.line', JSON.stringify({ way: w, lead: +l })); localStorage.setItem('gospels.listen.rate', r); } catch (_) {} }, [way, rate, lead]);
   await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html#mrk${ch}`); await pg.waitForSelector('.pt-ls'); await pg.waitForTimeout(500); await pg.evaluate(probe); if (night) await pg.evaluate(() => { document.documentElement.dataset.read = 'night'; });
   const el = pg.locator(`#p${ch}-${k} .pt-ls`).first(); await el.scrollIntoViewIfNeeded(); await (wide ? el.click() : el.tap()); await pg.waitForFunction(() => document.querySelector('#lb-play').dataset.s === 'play', null, { timeout: 20000 });
   const r = await pg.evaluate(async ([ms, ch, k, rate]) => {
