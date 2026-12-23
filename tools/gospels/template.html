@@ -2814,7 +2814,7 @@ if (!route()) {
       near(t){ return Math.max(0, V.G.findLastIndex(q => q.t0 - 350 <= t * 1000)); },  // 그 자리(초)가 든 문장
       snap(t){ return Math.max(0, V.G[self.near(t)].t0 - 50) / 1000; },
       skip(d){ const G = V.G, t = ref(i, x); let j = i; if (d > 0){ if (i === G.length - 1) return null; j = G.findIndex((q, a) => a > i && q.t0 > t + 6000); if (j < 0) j = G.length - 1; } else { if (x < 1500 && j) j--; while (j && G[j].t0 > t - 8000) j--; } return G[j].t0 / 1000; },  // 10초쯤 앞이나 뒤의 문장. 마지막 문장에서 앞으로 가면 null
-      async play(){ if (on) return; on = true; self.away = false; if (s === "paused") T.resume().catch(() => {}); else go(i); emit("play"); },
+      async play(){ if (on) return; on = true; self.away = false; if (s === "paused"){ T.resume().catch(() => {}); clearTimeout(timer); timer = setTimeout(() => { if (on && s === "paused") go(i); }, 2500); } else go(i); emit("play"); },  // 이어지지 않으면(오래 멈춰 끝난 때) 그 문장부터 다시
       pause(){ if (!on) return; on = false; clearTimeout(timer); if (s === "speaking"){ took += (now() - beat) * p; s = "paused"; T.pause().catch(() => {}); } else if (s !== "paused") drop(); emit("pause"); }, drop,
       step(){  // 한 화면마다 불러 소희의 때(ms)를 얻는다. 들은 만큼(m)을 따라가되 빠르기를 조금씩만 바꿔, 밑줄이 튀거나 뒤로 가지 않는다. 문장이 어림보다 길면 그 끝에서 천천히 기다린다
         const n = now(), w = at ? Math.min(100, n - at) : 0; at = n; if (s !== "speaking" || !begun) return ref(i, x);
@@ -2830,6 +2830,7 @@ if (!route()) {
     return self;
   })();
   const mine = b => onPage(b) && !(tts.known && !tts.ok) ? who : "so", NAME = { cl: "클로드", so: "소희" };  // 그 책을 읽을 목소리
+  const voice = () => V && V.pg ? (au === tts ? "cl" : "so") : mine(book.id);  // 지금 읽는(멈춰 있으면 읽을) 목소리
 
   // ── 열기, 닫기 ──
   async function open(k, fresh){  // k: 그 요점부터. 없으면 듣던 자리나 처음부터
@@ -2856,7 +2857,7 @@ if (!route()) {
   const note = t => store.set("gospels.listen." + V.b, V.pg && t > 0 ? { n: V.n, t: Math.floor(t * 10) / 10, k: V.k } : { n: V.n, t: Math.floor(t) });
   function card(){  // 장 제목 아래 단추의 글(듣던 자리가 있으면 ‘이어 듣기’). 본문 안에서 듣는 책은 읽는 동안 ‘멈추기’
     const el = document.getElementById("listen"); if (!el) return;
-    const live = onPage(book.id) && V && V.b === book.id && V.n === cur && st !== "load", run = live && st === "play", t = live ? pos() : spot(book.id, cur), s = book.voice[cur], more = t > 8, k = mine(book.id), by = NAME[k] + " 목소리";
+    const live = onPage(book.id) && V && V.b === book.id && V.n === cur && st !== "load", run = live && st === "play", t = live ? pos() : spot(book.id, cur), s = book.voice[cur], more = t > 8, k = live ? voice() : mine(book.id), by = NAME[k] + " 목소리";
     if (onPage(book.id)){ const ic = el.querySelector(".ls-ic"), x = run ? "play" : ""; if ((ic.dataset.s || "") !== x){ ic.dataset.s = x; ic.innerHTML = run ? PAUSE_IC : LS_IC; } }
     el.querySelector(".ls-k").textContent = run ? "멈추기" : more ? "이어 듣기" : k === "cl" && !tts.known ? "듣기" : by + "로 듣기";
     el.querySelector(".ls-s").textContent = run ? by + "로 읽는 중" : more ? `${mmss(t)}부터 · ${by}` : `쉬운 번역 · 약 ${Math.max(1, Math.round(s / 60))}분`;
@@ -3146,12 +3147,12 @@ if (!route()) {
   // 표시 고르기: 막대의 ‘가’를 누르면 위로 펼쳐진다. 들으면서 바꿔 볼 수 있고, 고른 것은 이 기기에 남는다
   const lbWay = $("lb-way"), lbSet = $("lb-set"); if (!HL) $("lb-ways").querySelector('[data-k="ink"]').remove();
   const mark = (i, k) => { i.querySelector(".pen")?.remove(); if (WAYS.includes(k) && i.offsetWidth) pen(i, [{ t: 0, e: 1, x: 1, x1: i.offsetWidth - 1, y: 0, h: i.offsetHeight - 4 }], k, 5).to(1e4); };  // 단추의 글에도 그 결로 그어 보여 준다
-  const setFace = () => { const by = mine(book.id); for (const e of $("lb-who").children) e.setAttribute("aria-pressed", e.dataset.k === by); $("lb-tip").textContent = tts.known && !tts.ok ? "지금 보는 화면에서는 클로드 목소리가 나오지 않아요." : by === "cl" ? "그 자리에서 읽어 줘요. 화면을 끄거나 다른 앱으로 가면 멈춰요." : "화면을 꺼도 이어서 들려요.";
+  const setFace = () => { const by = voice(); for (const e of $("lb-who").children) e.setAttribute("aria-pressed", e.dataset.k === by); $("lb-tip").textContent = tts.known && !tts.ok ? "지금 보는 화면에서는 클로드 목소리가 나오지 않아요." : by === "cl" ? "그 자리에서 읽어 줘요. 화면을 끄거나 다른 앱으로 가면 멈춰요." : "화면을 꺼도 이어서 들려요.";
     lb.dataset.way = way; for (const e of lbSet.querySelectorAll("#lb-ways button, #lb-leads button")){ e.setAttribute("aria-pressed", e.dataset.k === way || +e.dataset.k === lead); if (e.firstElementChild) mark(e.firstElementChild, e.dataset.k); } mark(lbWay.firstElementChild, way); };
   const setOpen = x => { lbSet.hidden = !x; lbWay.setAttribute("aria-expanded", x); if (x){ setFace(); $("toast").hidden = true; } }; setFace();
   lbWay.addEventListener("click", () => setOpen(lbSet.hidden));
   $("lb-who").addEventListener("click", e => {  // 목소리 바꾸기: 듣던 자리에서 이어서
-    const k = e.target.closest("button"); if (!k || k.dataset.k === mine(book.id) || (k.dataset.k === "cl" && tts.known && !tts.ok)) return; who = k.dataset.k; store.set("gospels.listen.who", who); setFace(); if (!V){ if (st === "load" && req) load(req.b, req.n, req.at, want, req.k); return; }
+    const k = e.target.closest("button"); if (!k || k.dataset.k === voice() || (k.dataset.k === "cl" && tts.known && !tts.ok)) return; who = k.dataset.k; store.set("gospels.listen.who", who); setFace(); if (!V){ if (st === "load" && req) load(req.b, req.n, req.at, want, req.k); return; }
     const { b, n } = V, t = pos(), run = want || !au.paused; if (who === "so") unlock(); keep(); load(b, n, t, run);
   });
   $("lb-ways").addEventListener("click", e => { const k = e.target.closest("button"); if (!k || k.dataset.k === way) return; clean(); way = k.dataset.k; store.set("gospels.listen.pen", { way, lead }); setFace(); relay(); });
