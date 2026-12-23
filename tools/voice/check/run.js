@@ -1,10 +1,10 @@
 // 실제로 틀어 놓고 잰다: 칠이 목소리보다 얼마나 앞서는지, 뒤로 가지 않는지, 한 화면(프레임) 사이, 화면은 언제 얼마나 움직이는지
 const { chromium } = require('playwright'), { serve, probe } = require('./srv.js');
 (async () => {
-  const [V = 'phone', ch = '1', k = '4', sec = '30', way = 'phrase', night = '', rate = '1', lead = '700'] = process.argv.slice(2), wide = V === 'wide';
+  const [V = 'phone', ch = '1', k = '4', sec = '30', way = 'word', night = '', rate = '1', lead = '700'] = process.argv.slice(2), wide = V === 'wide';
   const srv = serve(), b = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] }), errs = [];
   const cx = await b.newContext(wide ? { viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2 } : { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), pg = await cx.newPage(); pg.on('pageerror', e => errs.push(String(e).slice(0, 300)));
-  await pg.addInitScript(([n, w, r, l]) => { const A = window.Audio; window.Audio = function(...a){ const x = new A(...a); window.__au = x; return x; }; try { localStorage.setItem('gospels.listen.fill', JSON.stringify(w)); localStorage.setItem('gospels.listen.lead', l); localStorage.setItem('gospels.listen.rate', r); if (n) localStorage.setItem('gospels.read', JSON.stringify('night')); } catch (_) {} }, [night, way, rate, lead]);
+  await pg.addInitScript(([n, w, r, l]) => { const A = window.Audio; window.Audio = function(...a){ const x = new A(...a); window.__au = x; return x; }; try { localStorage.setItem('gospels.listen.paint', JSON.stringify(w)); localStorage.setItem('gospels.listen.lead', l); localStorage.setItem('gospels.listen.rate', r); if (n) localStorage.setItem('gospels.read', JSON.stringify('night')); } catch (_) {} }, [night, way, rate, lead]);
   await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html#mrk${ch}`); await pg.waitForSelector('.pt-ls'); await pg.waitForTimeout(500); await pg.evaluate(probe); if (night) await pg.evaluate(() => { document.documentElement.dataset.read = 'night'; });
   const el = pg.locator(`#p${ch}-${k} .pt-ls`).first(); await el.scrollIntoViewIfNeeded(); await (wide ? el.click() : el.tap()); await pg.waitForFunction(() => document.querySelector('#lb-play').dataset.s === 'play', null, { timeout: 20000 });
   const r = await pg.evaluate(async ([ms, ch, way, rate]) => {

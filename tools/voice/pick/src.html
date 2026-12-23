@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>목소리 고르기</title>
-<meta name="claude:search" content="마가복음 1장 16–20절을 AI 목소리로 들으면서 성경을 읽어 줄 목소리를 고르는 화면. 50대 후반 여성으로 들리는 다1, 같은 목소리를 빠른 모델로 읽힌 새 다1, 다1과 비슷한 목소리들, 클로드가 그 자리에서 읽는 목소리, 앞서 들어 본 목소리들이 있고, 읽는 마디가 목소리보다 0.6초나 0.7초 먼저 칠해진다.">
+<meta name="claude:search" content="마가복음 1장 16–20절을 AI 목소리로 들으면서 성경을 읽어 줄 목소리를 고르는 화면. 50대 후반 여성으로 들리는 다1, 같은 목소리를 빠른 모델로 읽힌 새 다1, 다1과 비슷한 목소리들, 클로드가 그 자리에서 읽는 목소리, 앞서 들어 본 목소리들이 있고, 읽는 어절이 하나씩 목소리보다 0.6초나 0.7초 먼저 칠해진다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
 <style>
 :root{color-scheme:light dark;--paper:light-dark(#FBF8F1,#1F1D18);--ink:light-dark(#2A2620,#ECE5D5);--ink-2:light-dark(#675E51,#B2A893);--rule:light-dark(#DBD2C1,#3A352C);--gold:light-dark(#855A0E,#DDB467);--gold-t:light-dark(#F4EAD2,#352B18);--lake:light-dark(#1D5A62,#86C3C1);--fl:light-dark(rgba(240,184,48,.42),rgba(221,180,103,.34))}
@@ -35,7 +35,7 @@ button[aria-pressed=true]{background:var(--gold-t)!important;border-color:var(--
 #bt p{margin:0}
 #hl{position:absolute;inset:0;z-index:-1;pointer-events:none}
 #hl .s{position:absolute;inset:0}
-#hl i{position:absolute;border-radius:4px;background:var(--fl)}
+#hl i{position:absolute;background:var(--fl)}
 details{margin-top:26px;border-top:1px solid var(--rule);padding-top:12px;font-size:.9375rem;line-height:1.65}
 details+details{margin-top:12px}
 summary{cursor:pointer;color:var(--ink-2);font-family:"Gowun Dodum",system-ui,sans-serif;min-height:44px;display:flex;align-items:center}
@@ -106,19 +106,20 @@ async function say(i){  // i째 문장부터 끝까지를 한 번에 맡긴다
   let e = null; try { await t.speak(sens.slice(i).map(s => ({ text: P.slice(words[s.a][0].a, words[s.z - 1].at(-1).z), language: "ko" })), cv ? { voice: cv } : {}); } catch (x){ e = x || {}; }
   if (my !== seq) return; C.st = "idle"; C.end = !e; note = !e ? "" : WHY[e.reason] ?? WHY[e.code] ?? "소리가 끊겼어요. 다시 눌러 주세요."; if (e && !C.on) loaded = null; if (!e) wipe(); face(); run();
 }
-const range = (a, z) => { const r = document.createRange(); r.setStart(node, a); r.setEnd(node, z); return r; }, PAD = 2.5, IN = .3, OUT = .55;
+const range = (a, z) => { const r = document.createRange(); r.setStart(node, a); r.setEnd(node, z); return r; }, PAD = 2.5, IN = .15, OUT = .9;
 const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-function make(s){  // 마디를 화면의 줄마다 한 칸으로
-  const o = bt.getBoundingClientRect(), g = s.g = document.createElement("div"), R = []; g.className = "s";
-  for (const w of words[s.i]) for (const c of range(w.a, w.z).getClientRects()){ const p = R.at(-1), x1 = c.right - o.left, y = c.top - o.top; if (p && Math.abs(p.y - y) < p.h * .5) p.x1 = x1; else R.push({ x: c.left - o.left, x1, y, h: c.height }); }
-  for (const r of R){ const e = document.createElement("i"); e.style.cssText = `left:${r.x - PAD}px;top:${r.y}px;width:${r.x1 - r.x + PAD * 2}px;height:${r.h}px`; g.append(e); }
+function make(s){  // 문장의 어절마다 한 칸. 칸은 다음 어절 앞까지 닿고, 끝이 화면의 점에 딱 맞아 사이에 실금이 보이지 않는다
+  const o = bt.getBoundingClientRect(), g = s.g = document.createElement("div"), B = [], px = x => Math.round((o.left + x) * devicePixelRatio) / devicePixelRatio - o.left, row = (a, b) => a && b && Math.abs(a.y - b.y) < a.h * .5, r = q => q ? "4px" : "0"; g.className = "s";
+  for (let i = s.a; i < s.z; i++) words[i].forEach((w, j) => { for (const c of range(w.a, w.z).getClientRects()) B.push({ t: V[who].T[i][j] / 1000, x: c.left - o.left, x1: c.right - o.left, y: c.top - o.top, h: c.height }); });
+  s.u = B.map((b, i) => { const n = B[i + 1], l = !row(B[i - 1], b), z = !row(b, n), e = document.createElement("i"), x = px(l ? b.x - PAD : b.x); e.style.cssText = `left:${x}px;top:${b.y}px;width:${px(z ? b.x1 + PAD : n.x) - x}px;height:${b.h}px;border-radius:${r(l)} ${r(z)} ${r(z)} ${r(l)};opacity:0`; g.append(e); return { t: b.t, e }; });
   layer.append(g);
 }
-function wipe(){ for (const v of D.V) for (const s of v.Q) if (s.g){ s.g.remove(); s.g = null; } }
-function draw(t){  // 마디는 목소리보다 lead초 앞서 다 짙어지고, 목소리가 그 마디를 마친 뒤에 사라진다
-  const k = cl() ? C.r : 1, L = lead / k; for (const s of V[who].Q){
-    const o = t ? sm((t + L - s.t0) * k / IN + 1) * (1 - sm((t - Math.max(s.t1, s.n0 - L - .1)) * k / OUT)) : 0;
-    if (o > 0){ if (!s.g) make(s); s.g.style.opacity = o.toFixed(3); } else if (s.g){ s.g.remove(); s.g = null; }
+function wipe(){ for (const v of D.V) for (const s of v.S) if (s.g){ s.g.remove(); s.g = s.u = null; } }
+function draw(t){  // 어절은 목소리보다 lead초 앞서 다 짙어지고, 문장은 목소리가 다 읽은 뒤에 사라진다
+  const k = cl() ? C.r : 1, L = lead / k; for (const s of V[who].S){
+    const o = t && (t + L - s.t0) * k > -IN ? 1 - sm((t - Math.max(s.t1, s.n0 - L - .1)) * k / OUT) : 0;
+    if (o <= 0){ if (s.g){ s.g.remove(); s.g = s.u = null; } continue; }
+    if (!s.g) make(s); s.g.style.opacity = o.toFixed(3); for (const u of s.u) u.e.style.opacity = sm((t + L - u.t) * k / IN + 1).toFixed(3);
   }
 }
 function clock(){  // 소리의 때는 띄엄띄엄 알려 주는 기기가 있어서, 그 사이는 흐른 시간으로 메운다
