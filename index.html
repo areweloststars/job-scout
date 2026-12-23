@@ -222,7 +222,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .ask{position:fixed;z-index:50;inset:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font-family:var(--ui)}
 html:has(#ask:not([hidden])),html:has(#ask:not([hidden])) body{overflow:hidden}  /* 열면 화면 전체(12/04 휴대폰 사용자 요청: “AI Claude에게 묻기가 그냥 화면 전체를 차지하게 하면 안 돼? 접기 누르면 다시 돌아갈 수 있고.” → 12/17 컴퓨터도: “AI 답변이 오른쪽 사이드로 나오게 하는 것도 별로야. 클로드 앱 너처럼 정면에서 나오게 해줘”. 그 전에는 컴퓨터에서 오른쪽 400px 옆 칸). 여는 동안 뒤의 본문은 움직이지 않게 막아, 접으면 읽던 자리 그대로 */
 .ask[hidden],.ask-fab[hidden],.ask-fab [hidden],.ask-menu[hidden],.toast[hidden]{display:none}
-.toast{position:fixed;z-index:60;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:9px 16px;border-radius:999px;border:1px solid var(--rule);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:.875rem;line-height:1.3;box-shadow:0 10px 24px -12px var(--shadow);pointer-events:none}  /* 복사했다는 알림 */
+.toast{position:fixed;z-index:60;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:9px 16px;border-radius:999px;border:1px solid var(--rule);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:.875rem;line-height:1.3;text-wrap:balance;box-shadow:0 10px 24px -12px var(--shadow);pointer-events:none}  /* 복사했다는 알림 */
 .ask-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--rule)}
 .ask-head h2{margin:0;font-family:var(--ui);font-size:1rem;font-weight:400;color:var(--gold)}
 .ask-x{all:unset;display:inline-flex;align-items:center;gap:3px;padding:7px 8px 7px 12px;border-radius:999px;font-size:.875rem;line-height:1;color:var(--ink-2);cursor:pointer}  /* ‘접기’: 창을 닫지 않고 아래로 접는다(사용자 요청) */
@@ -539,6 +539,10 @@ html:has(#lb:not([hidden])) .toast{bottom:calc(76px + env(safe-area-inset-bottom
 html[data-corner] .ask-back{bottom:calc(70px + env(safe-area-inset-bottom))}
 html[data-corner]:has(.lb-set:not([hidden])) .ask-back{visibility:hidden}
 html[data-corner]:has(#ask-back:not([hidden])) .toast{bottom:calc(126px + env(safe-area-inset-bottom))}
+/* 클로드 앱의 소리 단추가 꺼져 있으면 바로 위에서 그것을 가리킨다(12/24 사용자: “소리 재생이 안돼”). 그 단추는 보는 사람만 켤 수 있고, 앱을 열 때마다 꺼진 채로 시작한다 */
+html:has(#lb) #toast.cue{left:auto;right:calc(14px + env(safe-area-inset-right));bottom:calc(74px + env(safe-area-inset-bottom));transform:none;max-width:min(272px,calc(100vw - 28px));padding:11px 16px 12px;border-color:var(--ink);border-radius:16px;background:var(--ink);color:var(--paper);font-size:.9375rem;line-height:1.45;white-space:pre-line}
+#toast.cue::after{content:"";position:absolute;right:33px;top:100%;border:9px solid transparent;border-top-color:var(--ink);border-bottom-width:0}
+html:has(#toast.cue:not([hidden])) .ask-back{visibility:hidden}
 @media (max-height:520px){.ly-lines{padding-top:12vh}.ly-foot{grid-template-columns:1fr auto;column-gap:20px;width:min(900px,100%)}.ly-foot .ly-time{grid-column:1;grid-row:2}.ly-foot .ly-ctl{grid-column:2;grid-row:1/3;gap:2px}.ly-ctl button,.ly-ctl .ly-play{width:44px;height:44px}.ly-ctl .ly-play svg{width:32px;height:32px}}
 @media (min-width:900px){.ln{cursor:pointer}.ln:hover{color:rgba(255,255,255,.72)}}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -2568,7 +2572,7 @@ if (!route()) {
     return ok;
   }
   let toastT = 0;
-  function toast(msg){ toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, 1800); }
+  function toast(msg){ toastEl.textContent = msg; toastEl.classList.remove("cue"); toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, 1800); }
   async function copySel(info){  // ‘본문 (마가복음 15:2)’ 꼴로 복사해 구글이나 Claude에 바로 붙여 넣게(사용자 요청)
     if (!info) return;
     const ref = refOf(info), ok = await copyText(ref ? `${info.text} (${ref})` : info.text);
@@ -2885,7 +2889,7 @@ const pen = (() => {
   //   줄 하나의 길이 = r × 문장 길이 + g × 줄 안에서 문장이 바뀌는 수 + c(앞뒤의 고요), 다음 줄까지는 h. 줄을 마칠 때마다 넷을 고쳐 이 기기에 적어 둔다. 한 번 끝까지 들은 줄은 그 길이도 적어 두어(known), 다시 들을 때는 어림하지 않는다. 처음 값은 조금 빠르게 잡았다(밑줄이 목소리보다 늦는 것보다 조금 앞서는 것이 낫다).
   // 자리(currentTime)는 늘 소희의 때로 말하고 소리 칸(Audio)과 같은 이름으로 움직여서, 나머지 코드는 목소리가 바뀌어도 거의 그대로다. 앞뒤로 옮기기는 없어서 옮긴 자리가 든 문장의 처음부터 다시 읽는다
   const tts = (() => {
-    const E = new EventTarget(), emit = n => E.dispatchEvent(new Event(n)), VOICE = "glassy", HOLD = 350, W = new Trail();  // VOICE: ‘또렷함’. 여성으로 알려진 이름이다. 대지 않으면 남성으로 알려진 buttery로 읽을 수 있다. HOLD: 이만큼 때를 알려 주지 않으면 소리가 멈칫한 것으로 본다. W: 듣는 줄에서의 자리
+    const E = new EventTarget(), emit = n => E.dispatchEvent(new Event(n)), VOICE = "glassy", HOLD = 350, W = new Trail(), TOUCH = navigator.maxTouchPoints > 0, APP = TOUCH && /; wv\)/.test(navigator.userAgent);  // APP: 안드로이드 앱 안의 화면. VOICE: ‘또렷함’. 여성으로 알려진 이름이다. 대지 않으면 남성으로 알려진 buttery로 읽을 수 있다. HOLD: 이만큼 때를 알려 주지 않으면 소리가 멈칫한 것으로 본다. W: 듣는 줄에서의 자리
     let T = null, s = "idle", on = false, seq = 0, left = 0, sent = 0, base = 0, rest = 0, no = null, begun = false, born = 0, timer = 0, B = [], src = "", p = 1;  // s: 기기가 알려 준 모습. B: 맡긴 줄들 { a–z: 문장의 범위, S: 문장 길이의 합, say: 글, key: known의 이름 }. sent: 여기 앞 문장까지 맡겼다. left: 맡기고 다 듣지 못한 묶음. rest: 이때까지는 더 맡기지 않는다
     let i = 0, m = 0, ms = 0, mt = 0, took = 0, since = 0, slip = [0, 0], late = [];  // i: 듣는 줄. m: 그 줄에서 들은 만큼(빠르기 1로 잰 ms). took: 그 줄에 든 때. slip: 그 줄에서 멈칫한 횟수와 때. late: 요즘 여덟 줄이 끊겼는지
     let span = lim(+store.get("gospels.listen.span", 0) || 0, 7000, 24000), known = store.get("gospels.listen.len", null) || {};  // span: 한 줄의 길이(ms). known: 끝까지 들어 본 줄들의 길이(ms)
@@ -2935,17 +2939,23 @@ const pen = (() => {
       else if (e) return fail(e);
       if (left) return; if (sent < V.G.length) return now() < rest ? fail({ ...no, code: no.code, retryAfterMs: rest - now() }) : hand("speak"); told(0); diary.keep(); W.stop(); s = "idle"; on = false; seq++; emit("ended");
     }
-    function go(j){ seq++; left = 0; begun = false; i = m = ms = took = rest = ld = 0; W.set(0); B = []; sent = j; s = "starting"; born = now(); const my = seq; clearTimeout(timer); timer = setTimeout(() => { if (my === seq && on && !begun) say("화면 모서리에 소리 단추가 보이면 눌러 주세요.", 9000); }, self.used ? 4000 : 1600); hand("speak"); }  // 휴대폰 앱에서는 앱을 열고 처음 한 번, 모서리에 뜨는 소리 단추를 눌러야 소리가 난다
+    function go(j){ seq++; left = 0; begun = false; i = m = ms = took = rest = ld = 0; W.set(0); B = []; sent = j; s = "starting"; born = now(); const my = seq; clearTimeout(timer); timer = setTimeout(() => { if (my === seq) nudge(); }, self.told && !self.lit ? 250 : self.used ? 4000 : 1600); hand("speak"); }
+    // 휴대폰의 클로드 앱에서는 앱을 열 때마다 소리가 꺼져 있다. 모서리에 뜨는 앱의 소리 단추를 한 번 눌러야 나고, 그것은 보는 사람만 켤 수 있다. 기다리는 동안 그 단추를 가리킨다
+    function nudge(){ if (!on || begun || s !== "starting" || self.lit) return cue(false); if (self.told ? self.drawn : APP) cue(true); else say("화면 모서리에 소리 단추가 보이면 눌러 주세요.", 9000); }
     function drop(){ W.stop(); if (s === "idle") return; seq++; s = "idle"; clearTimeout(timer); T.stop().catch(() => {}); }
     const spoke = () => B.length ? self.near(self.now() / 1000) : 0;  // 지금 읽는 문장
     const WAY = "‘가’에서 소희 목소리로 바꿔 보세요.", mins = e => e.retryAfterMs > 45000 ? `${Math.ceil(e.retryAfterMs / 60000)}분쯤 뒤에` : "조금 뒤에";
-    const WHY = { rate_limited: e => `클로드가 지금은 더 읽을 수 없어요. ${mins(e)} 다시 누르거나 ${WAY}`, not_granted: () => `클로드의 소리 읽기가 꺼져 있어요. 이 아티팩트의 권한 메뉴에서 켜거나 ${WAY}`, unavailable: () => `지금은 클로드 목소리가 나오지 않아요. ${WAY}`, busy: () => "마이크를 쓰는 동안에는 읽을 수 없어요.", no_gesture: () => "조금 뒤에 한 번 더 눌러 주세요.", stopped: () => "" };
+    const WHY = { rate_limited: e => `클로드가 지금은 더 읽을 수 없어요. ${mins(e)} 다시 누르거나 ${WAY}`, not_granted: () => `클로드의 소리 읽기가 꺼져 있어요. 이 아티팩트의 권한 메뉴에서 켜거나 ${WAY}`, unavailable: () => `지금은 클로드 목소리가 나오지 않아요. ${WAY}`, busy: () => "마이크를 쓰는 동안에는 읽을 수 없어요.", no_gesture: () => "조금 뒤에 한 번 더 눌러 주세요.", stopped: e => e.reason === "interrupted" ? "마이크나 다른 창이 소리를 가져갔어요. 누르면 이어서 읽어요." : "" };
     function fail(e){  // 끊겼다: 멈춘 것으로 두고 까닭을 알린다. 다시 누르면 그 문장부터 읽는다
-      W.stop(); seq++; s = "idle"; clearTimeout(timer); if (!on) return; on = want = false; diary.push(["!", e.code || "", e.reason || ""]); diary.keep(); const none = e.code === "stopped" && !begun && now() - born > 15000, m = none ? "듣기를 다시 누른 뒤, 화면 모서리에 소리 단추가 보이면 눌러 주세요." : (WHY[e.code] || (() => "소리가 끊겼어요. 다시 눌러 주세요."))(e);
-      self.away = e.reason === "hidden"; emit("pause"); if (m) say(m, 7000);
+      W.stop(); seq++; s = "idle"; clearTimeout(timer); if (!on) return; const why = e.reason || "", wait = now() - born, bit = v => v ? 1 : 0; on = want = false;
+      diary.push(["!", e.code || "", why, bit(begun), Math.round(wait), bit(self.told), bit(self.drawn), bit(self.lit), bit(document.hidden)]); diary.keep();  // 까닭, 읽기 시작했는지, 누르고 얼마 만인지(ms), 소리 단추의 모습, 화면이 가려졌는지
+      self.away = why === "hidden"; emit("pause");
+      // 화면을 떠나지 않았는데 ‘가려짐’으로 멈추면 기기가 소리를 내주지 않은 것이다(12/24 사용자의 휴대폰: 통화 중에 여덟 번 모두 그랬는데 아무 말도 하지 않아 까닭을 알 수 없었다). 떠난 것이면 돌아왔을 때 알린다
+      if (self.away){ const t0 = Date.now(); setTimeout(() => { if (on || !self.away || document.hidden || Date.now() - t0 > 1500) return; self.away = false; say(TOUCH ? "휴대폰이 소리를 막았어요. 통화 중이면 끝낸 뒤에 다시 눌러 주세요." : "소리가 막혔어요. 다시 눌러 주세요.", 10000); }, 500); return; }
+      const m = e.code === "stopped" && !begun && wait > 15000 ? "듣기를 다시 누른 뒤, 화면 모서리에 소리 단추가 보이면 눌러 주세요." : (WHY[e.code] || (() => "소리가 끊겼어요. 다시 눌러 주세요."))(e); if (m) say(m, 7000);
     }
     const self = {
-      known: false, ok: false, away: false, used: false, told: false, drawn: false, readyState: 4,  // known: 쓸 수 있는지 알았다. away: 다른 화면으로 가서 멈췄다. used: 이번에 한 번이라도 들었다. drawn: 기기가 제 소리 단추를 화면에 그려 두었다(told: 그렇다고 알려 준 적이 있다)
+      known: false, ok: false, away: false, used: false, told: false, drawn: false, lit: false, readyState: 4,  // known: 쓸 수 있는지 알았다. away: 다른 화면으로 가서 멈췄다. used: 이번에 한 번이라도 들었다. drawn: 기기가 제 소리 단추를 화면에 그려 두었다(told: 그렇다고 알려 준 적이 있다, lit: 그 단추가 켜져 있다)
       addEventListener: (...a) => E.addEventListener(...a),
       get paused(){ return !on; }, get waiting(){ return on && s === "starting"; }, get src(){ return src; }, set src(v){ drop(); src = v; B = []; i = 0; W.set(0); },
       get currentTime(){ return self.now() / 1000; },
@@ -2962,7 +2972,7 @@ const pen = (() => {
       get: wait => Promise.race([asked, new Promise(q => setTimeout(q, wait, null))])
     };
     const asked = (window.claude && typeof window.claude.use === "function" ? Promise.resolve().then(() => window.claude.use("tts")).catch(() => null) : Promise.resolve(null)).then(t => {
-      T = t; self.known = true; self.ok = !!t; if (t){ t.onLine(e => hear({ id: e.id, line: e.line, ms: 0 })); t.onPosition(hear); if (t.onSound) t.onSound(e => { if (e.drawn) self.told = true; self.drawn = !!e.drawn; corner(); }); t.onState(({ state }) => { if (state === "idle" || (state === "speaking" && !on)) return; const n = now(); W.stop(); if (state === "speaking" && s !== "speaking") since = mt = n; else if (s === "speaking" && state !== "speaking") took += (n - since) * p; s = state; emit("playing"); }); }
+      T = t; self.known = true; self.ok = !!t; if (t){ t.onLine(e => hear({ id: e.id, line: e.line, ms: 0 })); t.onPosition(hear); if (t.onSound) t.onSound(e => { if (e.drawn) self.told = true; self.drawn = !!e.drawn; self.lit = !!e.on; corner(); if (self.lit || self.drawn) nudge(); }); t.onState(({ state }) => { if (state === "idle" || (state === "speaking" && !on)) return; const n = now(); W.stop(); if (state === "speaking" && s !== "speaking") since = mt = n; else if (s === "speaking" && state !== "speaking") took += (n - since) * p; s = state; emit("playing"); }); }
       setTimeout(() => { setFace(); card(); }); return t;
     });
     return self;
@@ -3127,9 +3137,9 @@ const pen = (() => {
     if (!V){ if (req){ unlock(); load(req.b, req.n, req.at, true, req.k); } return; }  // 받지 못했으면 다시
     if (au.paused){ if (au.currentTime * 1000 > V.d.d - 600) to(0); start().catch(broken); } else { want = false; au.pause(); }
   }
-  function show(s, t){ st = s; for (const p of [play, lbPlay]){ p.dataset.s = s; p.setAttribute("aria-label", t || (s === "play" ? "멈추기" : s === "load" ? "불러오는 중" : "듣기")); } chips(); if (onPage(book.id)) card(); }
+  function show(s, t){ st = s; if (s !== "load") cue(false); for (const p of [play, lbPlay]){ p.dataset.s = s; p.setAttribute("aria-label", t || (s === "play" ? "멈추기" : s === "load" ? "불러오는 중" : "듣기")); } chips(); if (onPage(book.id)) card(); }
   function state(){
-    const s = !V || au.src !== V.url ? "load" : au.paused ? "stop" : au.waiting ? "load" : "play"; show(s); if (sayT && !hold && s === "play"){ clearTimeout(sayT); sayT = 0; $("toast").hidden = true; }
+    const s = !V || au.src !== V.url ? "load" : au.paused ? "stop" : au.waiting ? "load" : "play"; show(s); if (sayT && !hold && s === "play") hush();
     try { navigator.mediaSession.playbackState = s === "play" ? "playing" : "paused"; } catch (_) {}
   }
   function bar(t, d){  // 막대와 때: 1초에 네 번쯤만 고친다
@@ -3176,7 +3186,9 @@ const pen = (() => {
   let { way, lead } = store.get("gospels.listen.line", null) || {}; if (!WAYS.includes(way) && !(HL && way === "ink")) way = WAYS[0]; if (!LEADS.includes(lead)) lead = LEADS[0];
   const dye = HL ? [1, 2, 3].map(i => { const h = new Highlight(); CSS.highlights.set("ls-" + i, h); return h; }) : [];
   let st = "stop", wd = -1, ownEnd = 0, own = false, sayT = 0, hold = false, gl = 0, gy = 0, gf = false, live = [];
-  function say(m, ms = 4000, stay){ const e = $("toast"); e.textContent = m; e.hidden = false; clearTimeout(sayT); sayT = setTimeout(() => { e.hidden = true; }, ms); hold = !!stay; }  // stay: 읽기 시작해도 지우지 않는다
+  function say(m, ms = 4000, stay, at){ const e = $("toast"); e.textContent = m; e.classList.toggle("cue", !!at); e.hidden = false; clearTimeout(sayT); sayT = setTimeout(hush, ms); hold = !!stay; }  // stay: 읽기 시작해도 지우지 않는다. at: 기기의 소리 단추를 가리키는 말풍선으로
+  function hush(){ const e = $("toast"); clearTimeout(sayT); sayT = 0; e.hidden = true; e.classList.remove("cue"); }
+  function cue(v){ if (v) say("이 스피커를 한 번 눌러 주세요.\n그래야 소리가 나요.", 40000, false, true); else if ($("toast").classList.contains("cue")) hush(); }
   function read(b, n, k, fresh){  // k: 누른 요점(0이면 장 제목 아래의 카드). fresh: ‘처음부터’
     const same = V && V.pg && V.b === b && V.n === n, x = store.get("gospels.listen." + b, null), t = x && x.n === n ? x.t || 0 : 0;
     if (same && !fresh && (!k || k === V.k)) return toggle();  // 읽고 있는 요점의 단추: 멈춤과 이어 듣기
