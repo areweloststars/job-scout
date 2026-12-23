@@ -4,7 +4,7 @@
 import collections, importlib.util, json, os, re, sys, unicodedata
 from multiprocessing import Pool
 R, OUT, BK = sys.argv[1], sys.argv[2], sys.argv[3:]
-NT = 'mat mrk luk jhn act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm heb rev'.split(); BK = BK or NT
+NT = 'mat mrk luk jhn act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm heb jas 1pe 2pe 1jn 2jn 3jn jud rev'.split(); BK = BK or NT
 norm = lambda s: re.sub(r'[\W_]', '', s)
 def ref(b):
     t = open(f'{R}/data/ref/{b}.js', encoding='utf-8').read(); return json.JSONDecoder().raw_decode(t[t.index('{'):])[0]
