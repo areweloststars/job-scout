@@ -1,6 +1,6 @@
 # 목소리 견본 모으기: 조각 소리(wav)들을 고르게 다듬어 잇고 어절 시각을 재서 site/(소리 mp3와 index.html)를 만든다.
 # 작업 폴더(venv와 models가 있는 tts/)에서: python 저장소/tools/voice/pick/build.py 목록.json 나올폴더
-#   목록.json: [{"k":"na","n":"나","t":"50대 남성","old":1(앞서 들어 본 목소리로 접어 둠),"s":"한 줄 설명","tempo":0.83,"gap":0.65,"wav":["조각0.wav",…],"chunks":["조각0의 글",…],"i":["나","VoxCPM2","54","128"]}, …]. 이미 이은 소리는 wav·chunks 대신 "f"(나올폴더에 둔 mp3)와 "T"(줄마다 어절 시각)
+#   목록.json: [{"k":"na","n":"나","t":"50대 남성","old":1(앞서 들어 본 목소리로 접어 둠),"s":"한 줄 설명","tempo":0.83,"gap":0.65,"wav":["조각0.wav",…],"chunks":["조각0의 글",…],"i":["나","VoxCPM2","54","128"]}, …]. 이미 이은 소리는 wav·chunks 대신 "f"(나올폴더에 둔 mp3)와 "T"(줄마다 어절 시각). 클로드 목소리("cl":1)는 소리 없이 "T"만(다1의 것)
 import sys,os,re,json,subprocess,warnings,numpy as np; warnings.filterwarnings('ignore'); HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=['.',HERE+'/..']
 from mix import level,trim,env; from fit import fit,hush; import align; SR=24000
 J=json.load(open(sys.argv[1],encoding='utf-8')); O=sys.argv[2]; os.makedirs(O,exist_ok=True); D=json.load(open(HERE+'/../compare/mrk1.json',encoding='utf-8')); L=[[a,b] for a,b,_ in D['L']]; W=[w for _,b in L for w in b.split()]
@@ -34,5 +34,5 @@ for v in J:
     T=[]; q=0
     for _,b in L: n=len(b.split()); T.append([round(times[q+j][1]) for j in range(n)]+[round(times[q+n-1][2])]); q+=n
     v['T']=T; v['f']=f; V.append(v); print(v['n'],v['t'],'길이',round(len(x)/SR,1),'초, 말하는 빠르기',round(206/((times[-1][2]-times[0][1])/1000),2),'음절/초, 크기',I,'LUFS',flush=True)
-K=('k','n','t','s','f','T','i','old'); H=['목소리','모델','들리는 나이','높이(Hz)']
+K=('k','n','t','s','f','T','i','old','cl'); H=['목소리','모델','들리는 나이','높이(Hz)']
 h=open(HERE+'/src.html',encoding='utf-8').read().replace('/*DATA*/0',json.dumps(dict(L=L,V=[{k:v[k] for k in K if k in v} for v in V],H=H),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')); open(O+'/index.html','w',encoding='utf-8').write(h)
