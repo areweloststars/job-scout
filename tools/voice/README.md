@@ -28,13 +28,16 @@ MP3는 크기가 커서(네 권 235 MB쯤) 저장소에 두지 않고 아티팩�
 
 ## 목소리 고르기 (pick/, 12/23)
 
-소희가 너무 젊게 들린다는 말씀에 따라 다른 목소리 여섯을 만들어 견주는 화면(https://claude.ai/artifact/CfNUh7JcfPd4CMdYfow4eU)입니다. 앱의 소리는 아직 소희 그대로입니다.
+소희가 너무 젊게 들린다는 말씀에 따라 다른 목소리 여섯을 만들어 견주는 화면(https://claude.ai/artifact/CfNUh7JcfPd4CMdYfow4eU)입니다. 같은 화면에 고르신 ‘다’와 비슷한 다섯(다1–다5)과 칠하는 방법 여섯, 칠이 앞서는 빠르기 다섯 단계를 더했습니다. 앱의 소리는 아직 소희 그대로입니다.
 
 | 파일 | 하는 일 |
 | --- | --- |
-| pick/voices.json, pick/ref/ | 목소리마다 모델·설명·씨앗·읽는 방식, 그리고 VoxCPM2로 새로 만든 네 목소리의 본보기(이 소리가 있어야 같은 목소리로 다시 읽힌다) |
+| pick/voices.json, pick/ref/ | 목소리마다 모델·설명·씨앗·읽는 방식, 그리고 VoxCPM2로 새로 만든 목소리들의 본보기(이 소리가 있어야 같은 목소리로 다시 읽힌다) |
 | pick/vox.py | VoxCPM2로 목소리를 새로 만들거나, 정한 목소리로 글을 읽기(같은 씨앗이면 똑같은 소리가 나온다). 소리 1초에 5초쯤 걸린다 |
 | pick/build.py, pick/src.html, pick/four.json | 조각 소리를 잇고(쉼의 숨소리 9 dB 줄이기, 빠르기 맞추기, 앱과 같은 다듬기, 크기 −17.5 LUFS) 어절 시각을 재서 화면을 만들기 |
 
 - 빠르기는 `atempo`로 늦춘다. `rubberband`는 자연스러움 점수가 3.3에서 1.8로 떨어졌다.
 - Supertonic 3(마·바)는 PyPI의 supertonic 1.3.1로 문장마다 `synthesize(글, voice_style=…, lang='ko', speed=.9, total_steps=16)`.
+- 다1·다2는 다의 본보기를, 다4·다5는 새로 만든 소리를 조금 낮춘 것이 본보기다(`asetrate`로 낮추고 `atempo`로 늦춤, 값은 voices.json의 how). 본보기를 낮추면 이어 읽는 목소리도 낮아지고 나이 들게 들린다. 다3은 라의 본보기에 이어 읽되 목소리는 다의 본보기를 쓴다(voices.json의 prompt, timbre).
+- 끝 낱말이 잘리는 목소리는 뒤에 문장을 하나 붙여 읽히고 `pick/tail.py`로 잘라 낸다.
+- 칠하는 방법(WAYS)과 빠르기(PACE)는 src.html에 있다. 앞섬(lead)은 듣는 도중에 부드럽게 바뀌고 뒤로 가지 않는다.

@@ -32,6 +32,62 @@
   "age": 54,
   "hz": 188
  },
+ "d1": {
+  "name": "다1 조금 낮음",
+  "engine": "VoxCPM2",
+  "how": "다의 본보기를 0.955배로 낮추고 늦춘 것(asetrate)",
+  "ref": "그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.” 제자들은 사람들을 남겨 두고, 배에 타고 계신 예수님을 그대로 모시고 떠났습니다. 다른 배들도 함께 갔습니다.",
+  "mode": "이어",
+  "tempo": 1,
+  "age": 58,
+  "hz": 179
+ },
+ "d2": {
+  "name": "다2 더 낮음",
+  "engine": "VoxCPM2",
+  "how": "다의 본보기를 0.915배로 낮추고 늦춘 것(asetrate)",
+  "ref": "그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.” 제자들은 사람들을 남겨 두고, 배에 타고 계신 예수님을 그대로 모시고 떠났습니다. 다른 배들도 함께 갔습니다.",
+  "mode": "이어",
+  "tempo": 1,
+  "age": 60,
+  "hz": 171
+ },
+ "d3": {
+  "name": "다3 가장 낮음",
+  "engine": "VoxCPM2",
+  "how": "라의 본보기에 이어 읽되(prompt) 목소리는 다의 본보기(timbre)",
+  "prompt": "ra",
+  "timbre": "da",
+  "ref": "그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.”",
+  "mode": "이어",
+  "tempo": 0.94,
+  "age": 50,
+  "hz": 149
+ },
+ "d4": {
+  "name": "다4 다정함(추천)",
+  "engine": "VoxCPM2",
+  "desc": "An elderly Korean woman in her sixties, soft warm voice, tender and kind, slowly reading the Bible aloud",
+  "seed": 3,
+  "how": "만든 소리를 0.94배로 낮추고(asetrate) 0.88배로 늦춘 것(atempo)",
+  "ref": "그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.”",
+  "mode": "이어",
+  "tempo": 0.96,
+  "age": 53,
+  "hz": 192
+ },
+ "d5": {
+  "name": "다5 차분함",
+  "engine": "VoxCPM2",
+  "desc": "An elderly Korean woman in her sixties, soft warm voice, tender and kind, slowly reading the Bible aloud",
+  "seed": 7,
+  "how": "만든 소리를 0.95배로 낮추고(asetrate) 0.86배로 늦춘 것(atempo)",
+  "ref": "그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.”",
+  "mode": "이어",
+  "tempo": 0.94,
+  "age": 48,
+  "hz": 163
+ },
  "ra": {
   "name": "라 낮은 여성(추천)",
   "engine": "VoxCPM2",
