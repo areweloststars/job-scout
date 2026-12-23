@@ -521,7 +521,7 @@ html:has(#ask:not([hidden])){background:var(--paper)}
 .lb-set{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);box-sizing:border-box;width:min(300px,calc(100vw - 20px));padding:12px 14px 14px;border:1px solid var(--rule);border-color:color-mix(in srgb,var(--lake) 34%,transparent);border-radius:16px;background:var(--paper);box-shadow:0 10px 24px -12px var(--shadow)}
 .lb-set p{margin:0 0 6px;font-size:.8125rem;line-height:1.4;color:var(--ink-2)}
 .lb-seg{display:flex;gap:6px}
-#lb-leads{display:grid;grid-template-columns:repeat(3,1fr)}
+#lb-leads{display:grid;grid-template-columns:repeat(5,1fr)}#lb-leads button{padding-inline:0}
 .lb-seg + p,.lb-tip + p{margin-top:12px}
 .lb-set .lb-tip{margin:6px 0 0}
 .lb .lb-seg button{flex:1;width:auto;height:42px;border:1px solid var(--rule);border-radius:10px;color:var(--ink);font-size:.9375rem;white-space:nowrap}
@@ -647,7 +647,7 @@ html[data-corner]:has(#ask-back:not([hidden])) .toast{bottom:calc(126px + env(sa
     <p id="lb-h1">읽는 곳 표시</p>
     <div class="lb-seg" id="lb-ways" role="group" aria-labelledby="lb-h1"><button type="button" data-k="crayon"><i>색연필</i></button><button type="button" data-k="pencil"><i>연필</i></button><button type="button" data-k="nib"><i>펜</i></button><button type="button" data-k="ink"><i>글자색</i></button></div>
     <p id="lb-h2">목소리보다 먼저</p>
-    <div class="lb-seg" id="lb-leads" role="group" aria-labelledby="lb-h2"><button type="button" data-k="550">0.55초</button><button type="button" data-k="570">0.57초</button><button type="button" data-k="600">0.6초</button><button type="button" data-k="650">0.65초</button><button type="button" data-k="700">0.7초</button><button type="button" data-k="750">0.75초</button></div>
+    <div class="lb-seg" id="lb-leads" role="group" aria-labelledby="lb-h2"><button type="button" data-k="550">0.55초</button><button type="button" data-k="570">0.57초</button><button type="button" data-k="600">0.6초</button><button type="button" data-k="650">0.65초</button><button type="button" data-k="700">0.7초</button><button type="button" data-k="710">0.71초</button><button type="button" data-k="720">0.72초</button><button type="button" data-k="730">0.73초</button><button type="button" data-k="740">0.74초</button><button type="button" data-k="750">0.75초</button></div>
   </div>
   <button type="button" id="lb-b10" aria-label="10초 뒤로"></button>
   <button type="button" class="ly-play" id="lb-play" aria-label="듣기" data-s="load"></button>
@@ -3108,7 +3108,7 @@ const pen = (() => {
   // ── 본문 안에서 듣기(V.pg) ──
   // 줄마다 화면의 그 글자 자리들(V.C[줄] = [[글 조각, 번째]…])과 어절의 구간(V.W[줄] = [[시작, 끝]…])을 찾아 두고, 때에 맞춰 어절마다 표시한다.
   // 글을 감싸거나 옮기지 않아서 절을 눌러 고르기, 복사, AI 질문이 그대로 된다. 소리(voice.js)의 줄은 화면에 놓인 요점 차례대로다(tools/voice/mix.py의 PAGE)
-  const LET = /[가-힣0-9A-Za-z]/, HL = !!(window.CSS && CSS.highlights && window.Highlight), WAYS = ["pencil", "crayon", "nib"], LEADS = [600, 550, 570, 650, 700, 750];  // 표시(밑줄 셋과 글자색 ink)와, 표시가 목소리보다 앞서는 때(ms, 듣는 빠르기와 상관없이). 첫째가 처음 값(12/23 21:03 사용자가 고른 것: 클로드 ‘또렷함’, 연필, 0.6초)
+  const LET = /[가-힣0-9A-Za-z]/, HL = !!(window.CSS && CSS.highlights && window.Highlight), WAYS = ["pencil", "crayon", "nib"], LEADS = [600, 550, 570, 650, 700, 710, 720, 730, 740, 750];  // 표시(밑줄 셋과 글자색 ink)와, 표시가 목소리보다 앞서는 때(ms, 듣는 빠르기와 상관없이). 첫째가 처음 값(12/23 21:03 사용자가 고른 것: 클로드 ‘또렷함’, 연필, 0.6초)
   let { way, lead } = store.get("gospels.listen.line", null) || {}; if (!WAYS.includes(way) && !(HL && way === "ink")) way = WAYS[0]; if (!LEADS.includes(lead)) lead = LEADS[0];
   const dye = HL ? [1, 2, 3].map(i => { const h = new Highlight(); CSS.highlights.set("ls-" + i, h); return h; }) : [];
   let st = "stop", wd = -1, ownEnd = 0, own = false, sayT = 0, hold = false, gl = 0, gy = 0, gf = false, live = [];

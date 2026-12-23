@@ -63,7 +63,9 @@ def walk(o):
 def thumb(iid, w=240):
     return Image.open(io.BytesIO(get(f'https://iiif.micr.io/{iid}/full/{w},/0/default.jpg', raw=True))).convert('RGB')
 
-def sheet(tiles, out, W=240, cols=6):
+def sheet(tiles, out, W=0, cols=0):
+    W, cols = W or int(os.environ.get('SHEET_W', 240)), cols or int(os.environ.get('SHEET_COLS', 6))  # 12/23: 한 번에 많이 볼 때는 SHEET_W=150 SHEET_COLS=10처럼 작게
+    if W < 240: tiles = [(n, ImageOps.contain(im, (W, int(W * 1.15)))) for n, im in tiles]
     H = max((im.height for _, im in tiles), default=100) + 18; rows = (len(tiles) + cols - 1) // cols
     sh = Image.new('RGB', (cols * (W + 6), max(1, rows) * H), 'white'); d = ImageDraw.Draw(sh)
     for i, (name, im) in enumerate(tiles):
