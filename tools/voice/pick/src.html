@@ -45,6 +45,7 @@ table{border-collapse:collapse;width:100%;font-family:"Gowun Dodum",system-ui,sa
 th,td{padding:7px 8px 7px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;white-space:nowrap}
 th{font-weight:400;color:var(--ink-2)}
 details p{margin:10px 0 0;color:var(--ink-2)}
+#cv{margin-top:10px}
 .bar{display:flex;justify-content:center;gap:10px}
 .bar button{min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--rule);background:none;font-family:"Gowun Dodum",system-ui,sans-serif;font-size:1rem;white-space:nowrap}
 #play{min-width:9.5em;background:var(--lake);border-color:var(--lake);color:var(--paper);font-weight:700}
@@ -59,7 +60,9 @@ details p{margin:10px 0 0;color:var(--ink-2)}
 <li>소리 파일이 아니라 클로드가 그 자리에서 읽어요. 그래서 인터넷이 있어야 하고, 화면을 끄거나 다른 앱으로 가면 멈춰요.</li>
 <li>한 시간에 읽을 수 있는 양이 정해져 있어서, 긴 장을 이어 들으면 중간에 멈출 수 있어요.</li>
 <li>휴대폰에서는 안 나올 수 있어요. 그때는 컴퓨터의 크롬이나 클로드 데스크톱 앱에서 이 화면을 열어 주세요.</li>
-<li>칠은 어림잡아 따라가서 목소리와 조금 어긋날 수 있어요.</li></ul></details>
+<li>칠은 어림잡아 따라가서 목소리와 조금 어긋날 수 있어요.</li></ul>
+<p>음성 대화 때와 다른 목소리로 들리면 여기에서 바꿔 보세요. 한국어는 무엇을 골라도 같은 목소리로 들릴 수 있어요.</p>
+<div id="cv" class="opt" role="group" aria-label="클로드 목소리"><button type="button" data-k="">내 설정</button><button type="button" data-k="airy">Airy</button><button type="button" data-k="buttery">Buttery</button><button type="button" data-k="glassy">Glassy</button><button type="button" data-k="rounded">Rounded</button></div></details>
 <details><summary>목소리마다 다른 점 보기</summary><div class="tw"><table id="tb"></table></div>
 <p>VoxCPM2 목소리는 글로 설명해서 새로 만든 것이라 어떤 사람을 따라 하지 않았어요. 말하는 빠르기와 소리 크기는 비슷하게 맞췄어요. ‘들리는 나이’와 높이는 컴퓨터로 잰 값이라 귀로 듣는 느낌과 다를 수 있어요.</p></details>
 <details><summary>앞서 들어 본 목소리</summary><div id="old" class="opt" role="group" aria-label="앞서 들어 본 목소리"></div></details>
@@ -73,7 +76,7 @@ details p{margin:10px 0 0;color:var(--ink-2)}
 {
 const D = /*DATA*/0;
 const $ = i => document.getElementById(i), P = D.L.map(l => l[1]).join(" "), bt = $("bt"), layer = $("hl"), au = new Audio();
-$("p").textContent = P; const node = $("p").firstChild; let who = D.V[0].k, pace = .7, lead = 0, raf = 0, ct = 0, pt = 0, note = "", loaded = null, seq = 0;
+$("p").textContent = P; const node = $("p").firstChild; let who = D.V[0].k, pace = .7, lead = 0, raf = 0, ct = 0, pt = 0, note = "", loaded = null, seq = 0, cv = "";
 const V = Object.fromEntries(D.V.map(v => [v.k, v])); let q = 0;
 const words = D.L.map(([v, t]) => t.split(" ").map(x => { const a = P.indexOf(x, q); q = a + x.length; return { a, z: q }; })), sens = [];
 { let cur = null; D.L.forEach(([v, t], i) => { if (!cur) sens.push(cur = { a: i }); cur.z = i + 1; if (/[.?!][”’"')]*$/.test(t)) cur = null; }); }
@@ -98,7 +101,7 @@ async function say(i){  // i째 문장부터 끝까지를 한 번에 맡긴다
   const my = ++seq; Object.assign(C, { base: i, i, ms: 0, end: false, on: false, st: "starting" }); loaded = who; lead = 0; note = "클로드가 읽을 준비를 하고 있어요."; face();
   const t = await Promise.race([ready, new Promise(r => setTimeout(r, 12000))]); if (my !== seq) return; if (!t){ C.st = "idle"; note = NO; loaded = null; face(); run(); return; }
   setTimeout(() => { if (my === seq && C.st === "starting"){ note = "화면 모서리에 소리 단추가 보이면 눌러 주세요."; face(); } }, 2500);
-  let e = null; try { await t.speak(sens.slice(i).map(s => ({ text: P.slice(words[s.a][0].a, words[s.z - 1].at(-1).z), language: "ko" }))); } catch (x){ e = x || {}; }
+  let e = null; try { await t.speak(sens.slice(i).map(s => ({ text: P.slice(words[s.a][0].a, words[s.z - 1].at(-1).z), language: "ko" })), cv ? { voice: cv } : {}); } catch (x){ e = x || {}; }
   if (my !== seq) return; C.st = "idle"; C.end = !e; note = !e ? "" : WHY[e.reason] ?? WHY[e.code] ?? "소리가 끊겼어요. 다시 눌러 주세요."; if (e && !C.on) loaded = null; if (!e) wipe(); face(); run();
 }
 const range = (a, z) => { const r = document.createRange(); r.setStart(node, a); r.setEnd(node, z); return r; }, PAD = 2.5, IN = .3, OUT = .55;
@@ -128,7 +131,7 @@ const dock = $("dock"); let hand = -9e3, seen = -1;  // 읽는 마디가 단추�
 for (const k of ["wheel", "touchmove"]) addEventListener(k, () => { hand = performance.now(); }, { passive: true });
 function follow(t){
   const Q = V[who].Q; let i = 0; while (i < Q.length - 1 && t >= Q[i + 1].t0 - .3) i++; if (i === seen) return; seen = i; if (performance.now() - hand < 4000) return;
-  const r = range(words[i][0].a, words[i].at(-1).z).getBoundingClientRect(), H = innerHeight - dock.offsetHeight; if (r.bottom < H - 10 && r.top > 6) return;
+  const r = range(words[i][0].a, words[i].at(-1).z).getBoundingClientRect(), H = innerHeight - dock.offsetHeight, c = $("cv").getBoundingClientRect(); if ((r.bottom < H - 10 && r.top > 6) || (c.height && c.top < H && c.bottom > 0)) return;  // 클로드 목소리를 바꿔 보는 가운데에는 그 단추들이 달아나지 않게 한다
   scrollTo({ top: scrollY + r.top - H * .22, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth" });
 }
 function tick(){ raf = 0; const t = over() || loaded !== who ? 0 : clock(); draw(t); if (!sound()) return; follow(t); raf = requestAnimationFrame(tick); }
@@ -151,7 +154,7 @@ async function play(from){  // from: 그 자리(초)부터. 없으면 멈춘 자
 function hold(){ if (!cl()) au.pause(); else if (C.st === "starting"){ seq++; C.st = "idle"; note = ""; if (C.t) C.t.stop().catch(() => {}); face(); } else if (C.t) C.t.pause().catch(() => {}); }
 function face(){
   $("play").textContent = busy() ? "멈춤" : loaded === who && over() ? "다시 듣기" : loaded === who && pos() > 0 ? "이어 듣기" : "듣기";
-  for (const b of document.querySelectorAll(".opt button")) b.setAttribute("aria-pressed", b.parentElement.id === "pace" ? +b.dataset.k === pace : b.dataset.k === who);
+  for (const b of document.querySelectorAll(".opt button")) b.setAttribute("aria-pressed", b.parentElement.id === "pace" ? +b.dataset.k === pace : b.dataset.k === (b.parentElement.id === "cv" ? cv : who));
   $("say").textContent = note || V[who].s;
 }
 for (const v of D.V){
@@ -167,6 +170,7 @@ for (const g of ["who", "old"]) $(g).addEventListener("click", e => {
   let from = 0; if (loaded === who && !over() && pos() > 0){ const S = V[who].S, t = pos(); let n = 0; while (n < S.length - 1 && t >= S[n + 1].t0 - .1) n++; from = Math.max(0, V[k].S[n].t0 - .25); }  // 읽던 문장의 처음부터
   seq++; if (cl()){ C.st = "idle"; if (C.t) C.t.stop().catch(() => {}); } else au.pause(); who = k; note = ""; pt = 0; wipe(); play(from);
 });
+$("cv").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cv = b.dataset.k; if (!cl()) return document.querySelector("#who [data-k=cl]").click(); face(); play(over() || loaded !== who ? 0 : pos()); });
 $("pace").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; pace = +b.dataset.k; face(); if (!sound() && !over()){ lead = pace; draw(clock()); } });
 $("play").addEventListener("click", () => { if (busy()) hold(); else play(over() ? 0 : null); });
 $("again").addEventListener("click", () => { wipe(); pt = 0; play(0); });
