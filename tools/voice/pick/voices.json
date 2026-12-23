@@ -1,0 +1,71 @@
+{
+ "ga": {
+  "name": "가 60대 남성",
+  "engine": "VoxCPM2",
+  "desc": "An elderly Korean man in his sixties, deep low warm voice, calm and slow, reading the Bible aloud like an audiobook narrator",
+  "seed": 5,
+  "ref": "그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.” 제자들은 사람들을 남겨 두고, 배에 타고 계신 예수님을 그대로 모시고 떠났습니다. 다른 배들도 함께 갔습니다.",
+  "mode": "지시",
+  "tempo": 0.9,
+  "age": 64,
+  "hz": 130
+ },
+ "na": {
+  "name": "나 50대 남성(추천)",
+  "engine": "VoxCPM2",
+  "desc": "A middle-aged Korean man in his fifties, low, thick, warm baritone, calm professional audiobook narrator, unhurried",
+  "seed": 1,
+  "ref": "그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.” 제자들은 사람들을 남겨 두고, 배에 타고 계신 예수님을 그대로 모시고 떠났습니다. 다른 배들도 함께 갔습니다.",
+  "mode": "이어",
+  "tempo": 0.83,
+  "age": 54,
+  "hz": 128
+ },
+ "da": {
+  "name": "다 50대 여성",
+  "engine": "VoxCPM2",
+  "desc": "A Korean woman in her fifties or sixties, low mellow mature voice, calm, slow, warm audiobook narration of the Bible",
+  "seed": 5,
+  "ref": "그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.” 제자들은 사람들을 남겨 두고, 배에 타고 계신 예수님을 그대로 모시고 떠났습니다. 다른 배들도 함께 갔습니다.",
+  "mode": "이어",
+  "tempo": 0.95,
+  "age": 54,
+  "hz": 188
+ },
+ "ra": {
+  "name": "라 낮은 여성(추천)",
+  "engine": "VoxCPM2",
+  "desc": "A Korean woman in her fifties or sixties, low mellow mature voice, calm, slow, warm audiobook narration of the Bible",
+  "seed": 2,
+  "ref": "그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.”",
+  "mode": "이어",
+  "tempo": 1,
+  "age": 51,
+  "hz": 139
+ },
+ "ma": {
+  "name": "마 30대 남성",
+  "engine": "Supertonic 3",
+  "preset": "M2",
+  "speed": 0.9,
+  "tempo": 0.94,
+  "age": 33,
+  "hz": 97
+ },
+ "ba": {
+  "name": "바 30대 여성",
+  "engine": "Supertonic 3",
+  "preset": "F3",
+  "speed": 0.9,
+  "tempo": 1,
+  "age": 37,
+  "hz": 177
+ },
+ "so": {
+  "name": "지금 소희",
+  "engine": "Qwen3-TTS 1.7B CustomVoice",
+  "preset": "sohee",
+  "age": 25,
+  "hz": 212
+ }
+}

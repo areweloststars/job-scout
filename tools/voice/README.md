@@ -25,3 +25,16 @@
 
 번역을 고친 절이 있으면 그 묶음만 다시 만들면 됩니다: `pack.py 책 풀기`로 부호를 풀고, 그 묶음의 codes 파일을 지운 뒤 one.sh부터 돌립니다.
 MP3는 크기가 커서(네 권 235 MB쯤) 저장소에 두지 않고 아티팩트의 voice/책-장.mp3로만 올립니다. 부호(네 권 11 MB쯤)가 있으면 언제든 다시 풀 수 있습니다.
+
+## 목소리 고르기 (pick/, 12/23)
+
+소희가 너무 젊게 들린다는 말씀에 따라 다른 목소리 여섯을 만들어 견주는 화면(https://claude.ai/artifact/CfNUh7JcfPd4CMdYfow4eU)입니다. 앱의 소리는 아직 소희 그대로입니다.
+
+| 파일 | 하는 일 |
+| --- | --- |
+| pick/voices.json, pick/ref/ | 목소리마다 모델·설명·씨앗·읽는 방식, 그리고 VoxCPM2로 새로 만든 네 목소리의 본보기(이 소리가 있어야 같은 목소리로 다시 읽힌다) |
+| pick/vox.py | VoxCPM2로 목소리를 새로 만들거나, 정한 목소리로 글을 읽기(같은 씨앗이면 똑같은 소리가 나온다). 소리 1초에 5초쯤 걸린다 |
+| pick/build.py, pick/src.html, pick/four.json | 조각 소리를 잇고(쉼의 숨소리 9 dB 줄이기, 빠르기 맞추기, 앱과 같은 다듬기, 크기 −17.5 LUFS) 어절 시각을 재서 화면을 만들기 |
+
+- 빠르기는 `atempo`로 늦춘다. `rubberband`는 자연스러움 점수가 3.3에서 1.8로 떨어졌다.
+- Supertonic 3(마·바)는 PyPI의 supertonic 1.3.1로 문장마다 `synthesize(글, voice_style=…, lang='ko', speed=.9, total_steps=16)`.
