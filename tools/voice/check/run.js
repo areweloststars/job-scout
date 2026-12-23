@@ -1,10 +1,10 @@
-// 실제로 틀어 놓고 잰다: 칠이 목소리보다 얼마나 앞서는지, 뒤로 가지 않는지, 한 화면(프레임) 사이, 화면은 언제 얼마나 움직이는지
+// 실제로 틀어 놓고 잰다: 밑줄(line)·칠하기(fill)·글자색(ink)이 목소리보다 얼마나 앞서는지, 뒤로 가지 않는지, 한 화면(프레임) 사이, 화면은 언제 얼마나 움직이는지
 const { chromium } = require('playwright'), { serve, probe } = require('./srv.js');
 (async () => {
-  const [V = 'phone', ch = '1', k = '4', sec = '30', way = 'word', night = '', rate = '1', lead = '700'] = process.argv.slice(2), wide = V === 'wide';
+  const [V = 'phone', ch = '1', k = '4', sec = '30', way = 'line', night = '', rate = '1', lead = '650'] = process.argv.slice(2), wide = V === 'wide';
   const srv = serve(), b = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] }), errs = [];
   const cx = await b.newContext(wide ? { viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2 } : { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), pg = await cx.newPage(); pg.on('pageerror', e => errs.push(String(e).slice(0, 300)));
-  await pg.addInitScript(([n, w, r, l]) => { const A = window.Audio; window.Audio = function(...a){ const x = new A(...a); window.__au = x; return x; }; try { localStorage.setItem('gospels.listen.paint', JSON.stringify(w)); localStorage.setItem('gospels.listen.lead', l); localStorage.setItem('gospels.listen.rate', r); if (n) localStorage.setItem('gospels.read', JSON.stringify('night')); } catch (_) {} }, [night, way, rate, lead]);
+  await pg.addInitScript(([n, w, r, l]) => { const A = window.Audio; window.Audio = function(...a){ const x = new A(...a); window.__au = x; return x; }; try { localStorage.setItem('gospels.listen.show', JSON.stringify({ way: w, lead: +l })); localStorage.setItem('gospels.listen.rate', r); if (n) localStorage.setItem('gospels.read', JSON.stringify('night')); } catch (_) {} }, [night, way, rate, lead]);
   await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html#mrk${ch}`); await pg.waitForSelector('.pt-ls'); await pg.waitForTimeout(500); await pg.evaluate(probe); if (night) await pg.evaluate(() => { document.documentElement.dataset.read = 'night'; });
   const el = pg.locator(`#p${ch}-${k} .pt-ls`).first(); await el.scrollIntoViewIfNeeded(); await (wide ? el.click() : el.tap()); await pg.waitForFunction(() => document.querySelector('#lb-play').dataset.s === 'play', null, { timeout: 20000 });
   const r = await pg.evaluate(async ([ms, ch, way, rate]) => {
@@ -18,8 +18,8 @@ const { chromium } = require('playwright'), { serve, probe } = require('./srv.js
     return { 화면: o.length, 사이: [Q(dt, .5), Q(dt, .95), Q(dt, 1)], 뒤로: back.length, 보이는문장: two, 칠한것: [o[0][3], o[o.length >> 1][3], o.at(-1)[3]], 옮김: mv.map(x => `${(x.at / 1000).toFixed(1)}초에 ${Math.round(x.d)}px를 ${x.ms}ms(한 번에 ${x.max.toFixed(1)}px)`) };
   }, [+sec * 1000, ch, way, +rate]);
   // 앞섬: 어절의 때와 그 어절이 반 넘게 짙어진 때의 차이(소리의 때로)
-  const gap = await pg.evaluate(async ([ch, way, L]) => { const t = await fetch('data/mrk/voice.js').then(r => r.text()); let d; (new Function('gospelVoice', t))((b, x) => { d = x; }); const w = d[ch].L.flatMap(x => way === 'phrase' ? x[2].slice(0, 1) : x[2].slice(0, -1)), out = [];
+  const gap = await pg.evaluate(async ([ch, way, L]) => { const t = await fetch('data/mrk/voice.js').then(r => r.text()); let d; (new Function('gospelVoice', t))((b, x) => { d = x; }); const w = d[ch].L.flatMap(x => x[2].slice(0, -1)), out = [];
     const cnt = () => way === 'ink' ? [2, 3].reduce((a, i) => a + CSS.highlights.get('ls-' + i).size, 0) : [...document.querySelectorAll('.ls-ink > div')].flatMap(g => [...g.children]).filter(c => +c.style.opacity >= .5).length, t0 = performance.now(); let n = cnt();
-    await new Promise(res => { const f = q => { const c = cnt(), a = __au.currentTime * 1000; if (c > n){ const nx = w.reduce((m, x) => Math.abs(x - a - L * __au.playbackRate) < Math.abs(m - a - L * __au.playbackRate) ? x : m, 1e9); out.push(Math.round(nx - a)); } n = c; if (q - t0 < (way === 'phrase' ? 12000 : 6000)) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); }); return out; }, [ch, way, +lead]);
-  console.log(V, ch + '장', k + '째 요점', way, lead, rate + '배', night, JSON.stringify(r), '\n  칠이 앞선 때(소리의 ms)', gap.join(' ')); await pg.screenshot({ path: `${process.env.OUT || require('os').tmpdir()}/r-${V}${ch}-${k}${way}${night}.png` }); console.log('오류', errs); await b.close(); srv.close();
+    await new Promise(res => { const f = q => { const c = cnt(), a = __au.currentTime * 1000; if (c > n){ const nx = w.reduce((m, x) => Math.abs(x - a - L * __au.playbackRate) < Math.abs(m - a - L * __au.playbackRate) ? x : m, 1e9); out.push(Math.round(nx - a)); } n = c; if (q - t0 < 6000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); }); return out; }, [ch, way, +lead]);
+  console.log(V, ch + '장', k + '째 요점', way, lead, rate + '배', night, JSON.stringify(r), '\n  앞선 때(소리의 ms)', gap.join(' ')); await pg.screenshot({ path: `${process.env.OUT || require('os').tmpdir()}/r-${V}${ch}-${k}${way}${night}.png` }); console.log('오류', errs); await b.close(); srv.close();
 })().catch(e => { console.error('실패', String(e).slice(0, 900)); process.exit(1); });
