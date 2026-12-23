@@ -2,11 +2,11 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>목소리 고르기</title>
-<meta name="claude:search" content="마가복음 1장 16–20절을 여러 AI 목소리로 들어 보고 성경 듣기에 쓸 목소리를 고르는 화면. 30대부터 60대로 들리는 남녀 목소리 여섯과 지금의 소희 목소리를 단추로 바꿔 가며 견주고, 읽는 자리를 보여 주는 하이라이트 모양 셋도 함께 골라 본다.">
+<meta name="claude:search" content="마가복음 1장 16–20절을 여러 AI 목소리로 들어 보고 성경 듣기에 쓸 목소리를 고르는 화면. 50대 여성으로 들리는 목소리와 비슷한 목소리 다섯을 단추로 바꿔 가며 견주고, 읽는 자리에 번지는 노란 칠이 목소리보다 얼마나 앞서면 편한지도 다섯 단계로 바꿔 본다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
 <style>
 :root{color-scheme:light dark;--paper:light-dark(#FBF8F1,#1F1D18);--ink:light-dark(#2A2620,#ECE5D5);--ink-2:light-dark(#675E51,#B2A893);--rule:light-dark(#DBD2C1,#3A352C);--gold:light-dark(#855A0E,#DDB467);--gold-t:light-dark(#F4EAD2,#352B18);--lake:light-dark(#1D5A62,#86C3C1);
-  --fl:light-dark(rgba(240,184,48,.42),rgba(221,180,103,.34));--fl0:light-dark(rgba(240,184,48,0),rgba(221,180,103,0));--gl:light-dark(rgba(240,184,48,.28),rgba(221,180,103,.22));--un:light-dark(rgba(224,160,30,1),rgba(221,180,103,.95));--un0:light-dark(rgba(224,160,30,0),rgba(221,180,103,0))}
+  --fl:light-dark(rgba(240,184,48,.42),rgba(221,180,103,.34));--fl0:light-dark(rgba(240,184,48,0),rgba(221,180,103,0))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -17,18 +17,17 @@ h2{margin:22px 0 8px;font:700 .9375rem/1.4 "Gowun Dodum",system-ui,sans-serif;co
 .how{margin:0;color:var(--ink-2);font-size:.9375rem;line-height:1.65}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-#who{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-#who button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:62px;padding:7px 4px;border:1px solid var(--rule);border-radius:14px;background:none;font-family:"Gowun Dodum",system-ui,sans-serif;line-height:1.3}
-#who b{font-size:1.125rem;color:var(--gold)}
-#who span{font-size:.8125rem;color:var(--ink-2)}
-#who em{margin-left:.3em;font-style:normal;font-weight:400;font-size:.8125rem;vertical-align:.08em}
-#who button[aria-pressed=true]{background:var(--gold-t);border-color:var(--gold)}
-#who button[aria-pressed=true] span{color:var(--ink)}
-#look{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#look button{min-height:46px;padding:6px 4px;border:1px solid var(--rule);border-radius:12px;background:none;font-family:"Gowun Dodum",system-ui,sans-serif;font-size:.9375rem;line-height:1.3}
-#look button[aria-pressed=true]{background:var(--gold-t);border-color:var(--gold);color:var(--gold);font-weight:700}
-#say{min-height:3.3em;margin:14px 2px 6px;color:var(--ink-2);font-size:.9375rem;line-height:1.65}
-#bt{position:relative;z-index:0;margin-top:10px;font-size:clamp(1.0625rem,.98rem + .35vw,1.1875rem)}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.who button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:6px 4px;border:1px solid var(--rule);border-radius:14px;background:none;font-family:"Gowun Dodum",system-ui,sans-serif;line-height:1.3}
+.who b{font-size:1.125rem;color:var(--gold)}
+.who span{font-size:.8125rem;color:var(--ink-2)}
+#pace{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#pace button{min-height:46px;padding:6px 2px;border:1px solid var(--rule);border-radius:12px;background:none;font-family:"Gowun Dodum",system-ui,sans-serif;font-size:.9375rem;line-height:1.3;white-space:nowrap}
+button[aria-pressed=true]{background:var(--gold-t)!important;border-color:var(--gold)!important}
+.who button[aria-pressed=true] span{color:var(--ink)}
+#pace button[aria-pressed=true]{color:var(--gold);font-weight:700}
+.say{min-height:1.65em;margin:8px 2px 0;color:var(--ink-2);font-size:.9375rem;line-height:1.65}
+#bt{position:relative;z-index:0;margin-top:20px;font-size:clamp(1.0625rem,.98rem + .35vw,1.1875rem)}
 #bt p{margin:0}
 #hl{position:absolute;inset:0;z-index:-1;pointer-events:none}
 #hl .s{position:absolute;inset:0}
@@ -44,33 +43,41 @@ details p{margin:10px 0 0;color:var(--ink-2)}
 .bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--rule)}
 .bar button{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--rule);background:none;font-family:"Gowun Dodum",system-ui,sans-serif;font-size:1rem}
 #play{min-width:9.5em;background:var(--lake);border-color:var(--lake);color:var(--paper);font-weight:700}
-@media(max-width:350px){#who span{font-size:.75rem}#look button{font-size:.8125rem}}
-@media(prefers-reduced-motion:no-preference){#who button,#look button{transition:background-color .15s,border-color .15s}}
+@media(min-width:600px){.who{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:380px){#pace{gap:4px}#pace button{font-size:.8125rem;letter-spacing:-.02em}}
+@media(prefers-reduced-motion:no-preference){.who button,#pace button{transition:background-color .15s,border-color .15s}}
 </style></head><body>
 <main>
 <h1>어느 목소리가 듣기 편한가요?</h1>
-<p class="how">같은 본문을 여러 AI 목소리로 읽었어요. 누르면 바로 들리고, 듣는 도중에 바꾸면 그 문장부터 이어서 들려요.</p>
+<p class="how">듣는 도중에 목소리나 칠의 빠르기를 바꿔도 이어서 들려요. 모두 AI 목소리예요.</p>
 <h2 id="h-who">목소리</h2>
-<div id="who" role="group" aria-labelledby="h-who"></div>
-<h2 id="h-look">하이라이트</h2>
-<div id="look" role="group" aria-labelledby="h-look">
-<button type="button" data-k="flow">① 번지는 칠</button>
-<button type="button" data-k="under">② 밑줄</button>
-<button type="button" data-k="glow">③ 문장 전체</button>
+<div id="who" class="who" role="group" aria-labelledby="h-who"></div>
+<p id="say" class="say" aria-live="polite"></p>
+<h2 id="h-pace">칠이 번지는 빠르기</h2>
+<div id="pace" role="group" aria-labelledby="h-pace">
+<button type="button" data-k="s1">느리게</button>
+<button type="button" data-k="now">지금</button>
+<button type="button" data-k="f1">빠르게 1</button>
+<button type="button" data-k="f2">빠르게 2</button>
+<button type="button" data-k="f3">빠르게 3</button>
 </div>
-<p id="say" aria-live="polite"></p>
+<p id="far" class="say" aria-live="polite"></p>
 <div id="bt"><div id="hl" aria-hidden="true"></div><p id="p"></p></div>
 <details><summary>목소리마다 다른 점 보기</summary><div class="tw"><table id="tb"></table></div>
-<p>모두 AI 목소리예요. 가–라는 “차분한 50대 남성”처럼 글로 설명해서 새로 만든 목소리라 어떤 사람을 따라 하지 않았어요. 마·바는 수퍼톤이 만들어 둔 기본 목소리예요.</p>
-<p>빠르기와 소리 크기는 모두 비슷하게 맞췄어요. ‘들리는 나이’와 높이는 컴퓨터로 잰 값이라 귀로 듣는 느낌과 다를 수 있어요.</p></details>
+<p>VoxCPM2 목소리는 글로 설명해서 새로 만든 것이라 어떤 사람을 따라 하지 않았어요. 말하는 빠르기와 소리 크기는 비슷하게 맞췄어요. ‘들리는 나이’와 높이는 컴퓨터로 잰 값이라 귀로 듣는 느낌과 다를 수 있어요.</p></details>
+<details><summary>앞서 들어 본 목소리</summary><div id="old" class="who" role="group" aria-label="앞서 들어 본 목소리"></div></details>
 </main>
 <div class="bar"><button type="button" id="play">듣기</button><button type="button" id="again">처음부터</button></div>
 <script>
 {
 const D = /*DATA*/0;
 const $ = i => document.getElementById(i), P = D.L.map(l => l[1]).join(" "), bt = $("bt"), layer = $("hl"), au = new Audio();
-$("p").textContent = P; const node = $("p").firstChild; let who = D.V[0].k, mode = "flow", raf = 0, ct = 0, pt = 0, note = "";
-const LEAD = .22, SOFT = 2.4, LOOK = { flow: { c: "--fl", top: 0, bot: 1 }, under: { c: "--un", top: .86, bot: 1.01 }, glow: { c: "--gl", top: 0, bot: 1 } };
+$("p").textContent = P; const node = $("p").firstChild; let who = D.V[0].k, raf = 0, ct = 0, pt = 0, note = "";
+const SOFT = 2.4, PACE = {  // t: 칠이 목소리보다 앞서는 때(초). 글자 수는 띄어쓰기까지 센 것(재 보니 0.22초 1.6자, 0.5초 3.6자, 0.8초 5.6자, 1.1초 7.5자)
+  s1: { t: 0, s: "목소리와 같은 때에 번져요." }, now: { t: .22, s: "목소리보다 한두 글자(0.2초) 먼저 번져요." },
+  f1: { t: .5, s: "목소리보다 서너 글자(0.5초) 먼저 번져요." }, f2: { t: .8, s: "추천해요. 대여섯 글자(0.8초) 먼저 번져요." }, f3: { t: 1.1, s: "일고여덟 글자(1.1초) 먼저 번져요." }
+};
+let pace = "f2", lead = PACE[pace].t;
 const V = Object.fromEntries(D.V.map(v => [v.k, v])); let q = 0;
 const words = D.L.map(([v, t]) => t.split(" ").map(x => { const a = P.indexOf(x, q); q = a + x.length; return { a, z: q }; })), sens = [];
 { let cur = null; D.L.forEach(([v, t], i) => { if (!cur) sens.push(cur = { a: i }); cur.z = i + 1; if (/[.?!][”’"')]*$/.test(t)) cur = null; }); }
@@ -85,9 +92,9 @@ function layout(s, W){  // 문장이 놓인 화면의 줄들과, 때를 자리�
     let x1 = 0; [...range(w.a, w.z).getClientRects()].forEach((c, n) => {
       const x = c.left - o.left, y = c.top - o.top; x1 = c.right - o.left;
       if (!R || Math.abs(y - R.y) > c.height * .5) rows.push(R = { x0: x, x1, y, h: c.height, s0: R ? R.s0 + R.x1 - R.x0 : 0 }); else R.x1 = x1;
-      if (!n) keys.push([w.t - LEAD, R.s0 + x - R.x0]);
+      if (!n) keys.push([w.t, R.s0 + x - R.x0]);
     });
-    if (j === W[i].length - 1) keys.push([w.e - LEAD * .2, R.s0 + x1 - R.x0]);
+    if (j === W[i].length - 1) keys.push([w.e, R.s0 + x1 - R.x0]);
   });
   const F = s.F = SOFT * parseFloat(getComputedStyle(bt).fontSize), S = R.s0 + R.x1 - R.x0, K = [[keys[0][0] - .28, -F / 2]];
   for (const x of [...keys, [keys.at(-1)[0] + .3, S + F / 2]]) if (x[0] > K.at(-1)[0] + .01 && x[1] >= K.at(-1)[1]) K.push(x);
@@ -102,25 +109,28 @@ function at(s, t){
 }
 const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 function make(s, W){
-  if (!s.rows) layout(s, W); const L = LOOK[mode], g = document.createElement("div"); g.className = "s";
+  if (!s.rows) layout(s, W); const g = document.createElement("div"); g.className = "s";
   s.b = s.rows.map(r => {
     const e = document.createElement("i"), b = document.createElement("b"), w = r.x1 - r.x0 + 6; e.className = "r";
-    e.style.cssText = `left:${r.x0 - 3}px;top:${r.y + r.h * L.top}px;width:${w}px;height:${r.h * (L.bot - L.top)}px`;
-    b.style.cssText = mode === "glow" ? `width:100%;background:var(${L.c})` : `width:${w + s.F}px;background:linear-gradient(90deg,var(${L.c}) ${w}px,var(${L.c}0) ${w + s.F}px)`; e.append(b); g.append(e); return b;
+    e.style.cssText = `left:${r.x0 - 3}px;top:${r.y}px;width:${w}px;height:${r.h}px`;
+    b.style.cssText = `width:${w + s.F}px;background:linear-gradient(90deg,var(--fl) ${w}px,var(--fl0) ${w + s.F}px)`; e.append(b); g.append(e); return b;
   });
   s.g = g; layer.append(g);
 }
 function wipe(){ layer.replaceChildren(); for (const v of D.V) for (const s of v.S) s.g = null; }
-function draw(t){
-  const v = V[who]; for (const s of v.S){
-    const glow = mode === "glow", inn = glow ? sm((t - s.t0 + .5) / .45) : +(t > s.t0 - LEAD - .35), out = 1 - sm((t - (s.n0 - (glow ? .5 : LEAD + .1))) / (glow ? .6 : .9)), o = Math.min(inn, out);
+function draw(t){  // 칠은 목소리보다 lead초 앞의 자리에. 다 읽은 문장은 목소리가 끝난 뒤에 사라진다
+  const v = V[who], p = t + lead; for (const s of v.S){
+    const o = p > s.t0 - .35 ? 1 - sm((t - Math.max(s.t1, s.n0 - lead - .1)) / .9) : 0;
     if (o <= 0 || !t){ if (s.g){ s.g.remove(); s.g = null; } continue; }
-    if (!s.g) make(s, v.W); s.g.style.opacity = o.toFixed(3); if (glow) continue;
-    const f = at(s, t); s.rows.forEach((r, i) => { const w = r.x1 - r.x0 + 6, x = Math.max(-s.F / 2, Math.min(w + s.F / 2, f - r.s0 + 3)); s.b[i].style.transform = `translate3d(${(x - s.F / 2 - w).toFixed(2)}px,0,0)`; });
+    if (!s.g) make(s, v.W); s.g.style.opacity = o.toFixed(3);
+    const f = at(s, p); s.rows.forEach((r, i) => { const w = r.x1 - r.x0 + 6, x = Math.max(-s.F / 2, Math.min(w + s.F / 2, f - r.s0 + 3)); s.b[i].style.transform = `translate3d(${(x - s.F / 2 - w).toFixed(2)}px,0,0)`; });
   }
 }
 function clock(){  // 소리의 때는 띄엄띄엄 알려 주는 기기가 있어서, 그 사이는 흐른 시간으로 메운다
-  const n = performance.now(), a = au.currentTime; if (au.paused || !pt) ct = a; else { ct += (n - pt) / 1000; const e = a - ct; ct = Math.abs(e) > .2 ? a : ct + e * .08; } pt = n; return ct;
+  const n = performance.now(), a = au.currentTime, dt = pt ? Math.min(.1, (n - pt) / 1000) : 0, d = PACE[pace].t - lead;
+  if (au.paused || !pt) ct = a; else { ct += (n - pt) / 1000; const e = a - ct; ct = Math.abs(e) > .2 ? a : ct + e * .08; } pt = n;
+  if (!au.paused) lead += d > 0 ? d * (1 - Math.exp(-dt / .4)) : Math.max(d, -dt * .9);  // 앞당길 때는 부드럽게 앞서 나가고, 늦출 때는 뒤로 가지 않고 기다린다
+  return ct;
 }
 function tick(){ raf = 0; draw(au.ended ? 0 : clock()); if (!au.paused) raf = requestAnimationFrame(tick); }
 const run = () => { pt = 0; if (!raf) raf = requestAnimationFrame(tick); };
@@ -131,36 +141,36 @@ async function play(from){  // from: 그 자리(초)부터. 없으면 멈춘 자
   try {
     const u = await get(v); if (my !== seq) return; v.r = 1; note = "";
     if (loaded !== who){ au.src = u; loaded = who; from ??= 0; }
-    if (from != null){ if (au.readyState < 1) await new Promise(r => au.addEventListener("loadedmetadata", r, { once: true })); if (my !== seq) return; au.currentTime = from; }
+    if (from != null){ if (au.readyState < 1) await new Promise(r => au.addEventListener("loadedmetadata", r, { once: true })); if (my !== seq) return; au.currentTime = from; lead = 0; }  // 처음 자리에서는 목소리와 함께 떠나 부드럽게 앞서 나간다
     await au.play();
   } catch (e){ if (my !== seq) return; if (e && e.name === "AbortError") return; note = e && e.name === "NotAllowedError" ? "한 번 더 눌러 주세요." : "소리를 불러오지 못했어요. 연결을 확인하고 다시 눌러 주세요."; }
   face();
 }
 function face(){
   $("play").textContent = !au.paused ? "멈춤" : au.ended ? "다시 듣기" : loaded && au.currentTime > 0 ? "이어 듣기" : "듣기";
-  for (const b of document.querySelectorAll("#who button")) b.setAttribute("aria-pressed", b.dataset.k === who);
-  for (const b of document.querySelectorAll("#look button")) b.setAttribute("aria-pressed", b.dataset.k === mode);
-  $("say").textContent = note || V[who].s;
+  for (const b of document.querySelectorAll(".who button")) b.setAttribute("aria-pressed", b.dataset.k === who);
+  for (const b of document.querySelectorAll("#pace button")) b.setAttribute("aria-pressed", b.dataset.k === pace);
+  $("say").textContent = note || V[who].s; $("far").textContent = PACE[pace].s;
 }
 for (const v of D.V){
   const b = document.createElement("button"), n = document.createElement("b"), s = document.createElement("span"); b.type = "button"; b.dataset.k = v.k;
-  n.textContent = v.n; s.textContent = v.t; if (v.r1){ const m = document.createElement("em"); m.textContent = "추천"; n.append(m); } b.append(n, s); $("who").append(b);
+  n.textContent = v.n; s.textContent = v.t; b.append(n, s); $(v.old ? "old" : "who").append(b);
 }
 { const tr = (tag, r) => { const e = document.createElement("tr"); for (const x of r){ const c = document.createElement(tag); c.textContent = x; e.append(c); } $("tb").append(e); };
-  tr("th", D.H); for (const v of D.V) tr("td", v.i); }
-$("who").addEventListener("click", e => {
+  tr("th", D.H); for (const v of D.V) if (!v.old) tr("td", v.i); }
+for (const g of ["who", "old"]) $(g).addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k;
   if (k === who && loaded === who){ if (au.paused) play(au.ended ? 0 : null); else au.pause(); return; }
   let from = 0; if (loaded && !au.ended && au.currentTime > 0){ const S = V[loaded].S, t = au.currentTime; let n = 0; while (n < S.length - 1 && t >= S[n + 1].t0 - .1) n++; from = Math.max(0, V[k].S[n].t0 - .25); }  // 읽던 문장의 처음부터
   au.pause(); who = k; wipe(); play(from);
 });
-$("look").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; mode = b.dataset.k; wipe(); face(); draw(clock()); });
+$("pace").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; pace = b.dataset.k; face(); if (au.paused){ lead = PACE[pace].t; draw(clock()); } });
 $("play").addEventListener("click", () => { if (au.paused) play(au.ended ? 0 : null); else au.pause(); });
 $("again").addEventListener("click", () => { wipe(); pt = 0; play(0); });
 for (const k of ["play", "pause", "ended", "seeked"]) au.addEventListener(k, () => { if (k === "ended") wipe(); face(); run(); });
 const relay = () => { for (const v of D.V) for (const s of v.S) s.rows = null; wipe(); draw(clock()); };
 let rw = innerWidth; addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; relay(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(relay);
-face(); (async () => { for (const v of D.V) await get(v).then(() => { v.r = 1; }, () => {}); })();
+face(); (async () => { for (const v of D.V) if (!v.old) await get(v).then(() => { v.r = 1; }, () => {}); })();
 }
 </script></body></html>
