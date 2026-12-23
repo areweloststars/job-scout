@@ -35,4 +35,4 @@ for v in J:
     for _,b in L: n=len(b.split()); T.append([round(times[q+j][1]) for j in range(n)]+[round(times[q+n-1][2])]); q+=n
     v['T']=T; v['f']=f; V.append(v); print(v['n'],v['t'],'길이',round(len(x)/SR,1),'초, 말하는 빠르기',round(206/((times[-1][2]-times[0][1])/1000),2),'음절/초, 크기',I,'LUFS',flush=True)
 K=('k','n','t','s','f','T','i','old','cl'); H=['목소리','모델','들리는 나이','높이(Hz)']
-h=open(HERE+'/src.html',encoding='utf-8').read().replace('/*DATA*/0',json.dumps(dict(L=L,V=[{k:v[k] for k in K if k in v} for v in V],H=H),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')); open(O+'/index.html','w',encoding='utf-8').write(h)
+h=open(HERE+'/src.html',encoding='utf-8').read().replace('/*PEN*/',open(HERE+'/../../gospels/pen.js',encoding='utf-8').read().rstrip()).replace('/*DATA*/0',json.dumps(dict(L=L,V=[{k:v[k] for k in K if k in v} for v in V],H=H),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')); open(O+'/index.html','w',encoding='utf-8').write(h)
