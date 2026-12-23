@@ -42,6 +42,18 @@
   "age": 58,
   "hz": 179
  },
+ "q1": {
+  "name": "새 다1 매끄러움(추천)",
+  "engine": "Qwen3-TTS 1.7B Base",
+  "how": "다2의 본보기(ref/d2.flac, 다의 본보기를 0.915배로 낮춘 것)에 이어 읽기(clone.py)",
+  "timbre": "d2",
+  "ref": "그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.” 제자들은 사람들을 남겨 두고, 배에 타고 계신 예수님을 그대로 모시고 떠났습니다. 다른 배들도 함께 갔습니다.",
+  "mode": "이어",
+  "seed": 21,
+  "tempo": 0.92,
+  "age": 50,
+  "hz": 169
+ },
  "d2": {
   "name": "다2 더 낮음",
   "engine": "VoxCPM2",
@@ -89,7 +101,7 @@
   "hz": 163
  },
  "d6": {
-  "name": "다6 가장 닮음(추천)",
+  "name": "다6 가장 닮음",
   "engine": "VoxCPM2",
   "desc": "A Korean woman around sixty, gentle, low and mellow voice, soft and warm, unhurried, reading Scripture aloud to her family",
   "seed": 5,
