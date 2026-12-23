@@ -44,4 +44,4 @@ MP3는 크기가 커서(네 권 235 MB쯤) 저장소에 두지 않고 아티팩�
 
 ## 본문 안에서 듣기 시험(`check/`)
 
-`node tools/voice/check/lines.js 1 2 3`(마디마다 칠한 글이 읽는 글과 같은지), `run.js phone 1 4 30 word|ink [night] [1.4]`(실제로 틀어 앞섬·끊김·화면 옮김 재기), `panel.js`(칠 고르기), `quick.js`(옮기는 가운데 다른 곳을 누르기). Playwright가 있어야 하고, 저장소의 index.html과 `voice/책-장.mp3`를 쓴다. 목소리를 새로 만들면 `lines.js`를 16장 모두 돌린다.
+`node tools/voice/check/lines.js 1 2 3`(마디마다 칠한 글이 읽는 글과 같은지), `run.js phone 1 4 24 phrase|word|ink [night] [1.4] [600]`(실제로 틀어 앞섬·끊김·화면 옮김 재기. 뒤의 셋은 밤 화면, 듣는 빠르기, 앞섬 ms), `panel.js`(칠 고르기), `quick.js`(옮기는 가운데 다른 곳을 누르기). Playwright가 있어야 하고, 저장소의 index.html과 `voice/책-장.mp3`를 쓴다. 목소리를 새로 만들면 `lines.js`를 16장 모두 돌린다.
