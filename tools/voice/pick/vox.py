@@ -1,6 +1,6 @@
 # VoxCPM2로 목소리를 글로 설명해 새로 만들고(새로), 정한 목소리로 글을 읽는다(읽기). GPU 없이 CPU 네 개, 메모리 11 GB, 소리 1초에 4–5초쯤.
 #   python vox.py 새로 나올.wav 씨앗 "설명(영어)" "읽을 글"
-#   python vox.py 읽기 나올폴더 목소리키 글목록.json [씨앗]     목소리키: voices.json에서 engine이 VoxCPM2인 것(ga·na·da·d1–d5·ra). 글목록은 문장 두셋짜리 글의 목록
+#   python vox.py 읽기 나올폴더 목소리키 글목록.json [씨앗]     목소리키: voices.json에서 engine이 VoxCPM2인 것(ga·na·da·d1–d9·ra). 글목록은 문장 두셋짜리 글의 목록
 # 준비: 폴더 models/VoxCPM2(huggingface openbmb/VoxCPM2, Apache-2.0)와 voxcpm 2.0.3, torch 2.x(cpu)
 import sys,os,re,json,time,torch,soundfile as sf; HERE=os.path.dirname(os.path.abspath(__file__))
 if not hasattr(torch.jit,'script'): torch.jit.script=lambda f:f

@@ -88,6 +88,54 @@
   "age": 48,
   "hz": 163
  },
+ "d6": {
+  "name": "다6 가장 닮음(추천)",
+  "engine": "VoxCPM2",
+  "desc": "A Korean woman around sixty, gentle, low and mellow voice, soft and warm, unhurried, reading Scripture aloud to her family",
+  "seed": 5,
+  "how": "만든 소리를 0.92배로 낮춘 것(asetrate)",
+  "ref": "그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.”",
+  "mode": "이어",
+  "tempo": 1.04,
+  "age": 48,
+  "hz": 170
+ },
+ "d7": {
+  "name": "다7 자연스러움",
+  "engine": "VoxCPM2",
+  "desc": "A Korean woman around sixty, gentle, low and mellow voice, soft and warm, unhurried, reading Scripture aloud to her family",
+  "seed": 3,
+  "how": "만든 소리를 0.90배로 낮춘 것(asetrate)",
+  "ref": "그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.”",
+  "mode": "이어",
+  "tempo": 0.86,
+  "age": 51,
+  "hz": 186
+ },
+ "d8": {
+  "name": "다8 나이 비슷",
+  "engine": "VoxCPM2",
+  "desc": "An elderly Korean woman in her sixties, soft warm voice, tender and kind, slowly reading the Bible aloud",
+  "seed": 15,
+  "how": "만든 소리를 0.91배로 낮추고(asetrate) 0.88배로 늦춘 것(atempo)",
+  "ref": "그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.”",
+  "mode": "이어",
+  "tempo": 0.86,
+  "age": 61,
+  "hz": 191
+ },
+ "d9": {
+  "name": "다9 억양 풍부",
+  "engine": "VoxCPM2",
+  "desc": "An elderly Korean woman in her sixties, soft warm voice, tender and kind, slowly reading the Bible aloud",
+  "seed": 14,
+  "how": "만든 소리를 0.90배로 낮춘 것(asetrate)",
+  "ref": "그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.”",
+  "mode": "이어",
+  "tempo": 0.93,
+  "age": 59,
+  "hz": 196
+ },
  "ra": {
   "name": "라 낮은 여성(추천)",
   "engine": "VoxCPM2",
