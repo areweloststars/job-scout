@@ -51,6 +51,9 @@ def passage(r, tx, lastv, per_verse=False):  # per_verse: 잠언·시편은 절�
     if miss: parts.append(f'<p class="tn">※ {", ".join(miss)}절은 가장 오래된 사본들에 없어서 싣지 않았습니다.</p>')
     return ''.join(parts), miss
 
+def spoken(t):  # 읽는 데 걸리는 때의 어림(초). 네 복음서를 읽은 소희의 빠르기: (글자 + 어절 × .45) × 0.194초
+    t = re.sub(r'<[^>]+>', ' ', re.sub(r'<span class="(tn|ch)">.*?</span>|<sup>.*?</sup>', ' ', t)); return round((len(re.findall('[가-힣]', t)) + .45 * len(t.split())) * .194)
+
 def build_book(b, warn):
     files = sorted(glob.glob(f'{REPO}/content/{b["id"]}/ch*.py'))
     mods = {int(re.search(r'ch(\d+)\.py$', f)[1]): load(f) for f in files}
@@ -58,7 +61,7 @@ def build_book(b, warn):
     lastv = {}
     for k in tx: c, v = map(int, k.split(':')); lastv[c] = max(lastv.get(c, 0), v)
     unit = b.get('unit', '장'); bundle = []
-    os.makedirs(f'{REPO}/data/{b["id"]}', exist_ok=True); credits = []; titles = {}; covered = set()
+    os.makedirs(f'{REPO}/data/{b["id"]}', exist_ok=True); credits = []; titles = {}; covered = set(); secs = {}
     for n, m in sorted(mods.items()):
         e = m.EP; pts = []
         for p in m.PTS:
@@ -85,17 +88,17 @@ def build_book(b, warn):
         call = f'gospelChapter({json.dumps(b["id"])}, {n}, ' + json.dumps(ep, ensure_ascii=False, indent=0) + ');\n'
         if b.get('bundle'): bundle.append(call)
         else: open(f'{REPO}/data/{b["id"]}/{n:02d}.js', 'w', encoding='utf-8').write(f'// {b["name"]} {n}{unit}. tools/gospels/build.py가 content/{b["id"]}/ch{n:02d}.py에서 만듭니다.\n' + call)
-        titles[n] = e['title']
+        titles[n] = e['title']; secs[n] = spoken(e['title'] + ' ' + ' '.join(p['bt'] for p in pts))
     if b.get('bundle'):  # 장이 많은 책은 한 파일에(아티팩트 파일 수 한도 511 때문). 예전 장 파일은 지운다
         open(f'{REPO}/data/{b["id"]}/all.js', 'w', encoding='utf-8').write(f'// {b["name"]} 모든 {unit}. tools/gospels/build.py가 content/{b["id"]}/에서 만듭니다.\n' + ''.join(bundle))
         for old in glob.glob(f'{REPO}/data/{b["id"]}/[0-9][0-9].js'): os.remove(old)
     gap = [k for k in tx if k not in covered and not k.endswith(':0')]  # :0은 시편 표제
     if gap: warn.append(f'{b["id"]}: 요점이 덮지 않는 절 {gap}')
-    return titles, credits, len([k for k in tx if not k.endswith(':0')])  # 시편 표제(:0)는 절로 세지 않는다
+    return titles, credits, secs, len([k for k in tx if not k.endswith(':0')])  # 시편 표제(:0)는 절로 세지 않는다
 
 warn, books, credits, total = [], [], [], {}
 for b in BOOKS:
-    titles, cr, nv = build_book(b, warn); credits += cr; total[b['id']] = (len(titles), nv)
+    titles, cr, secs, nv = build_book(b, warn); credits += cr; total[b['id']] = (len(titles), nv)
     meta = {k: b[k] for k in ('id', 'name', 'author', 'kicker', 'chapters', 'abbr')}
     meta.update({k: b[k] for k in ('klang', 'src_lang', 'src_text', 'wide', 'half', 'lede', 'unit', 'lines', 'bundle', 'only_ready') if k in b})  # 잠언·시편: 히브리어 표제, WLC, 단추 모양, 편, 절마다 줄, 한 파일, 준비된 편만
     if b['plate']:
@@ -107,6 +110,8 @@ for b in BOOKS:
     if os.path.exists(vp):
         raw = open(vp, encoding='utf-8').read().strip(); meta['voice'] = {n: round(v['d'] / 1000) for n, v in json.loads(raw).items()}
         open(f'{REPO}/data/{b["id"]}/voice.js', 'w', encoding='utf-8').write(f'// {b["name"]} 듣기: 장마다 읽는 줄과 어절 시각(ms). tools/gospels/build.py가 content/{b["id"]}/voice.json에서 만듭니다.\ngospelVoice("{b["id"]}", {raw});\n')
+        meta['sound'] = 1  # 소희의 소리 파일이 있는 책. 나머지 책은 클로드 목소리로만 듣고, 시각은 화면의 본문에서 그 자리에서 셈한다(template.html의 reckon)
+    else: meta['voice'] = secs  # 단추의 ‘약 몇 분’에 쓰는 어림(초)
     meta['why'] = [list(x) for x in b['why']]; meta['titles'] = titles; books.append(meta)
 js = '// 책 목록과 장 제목, 그림 출처. tools/gospels/build.py가 만듭니다.\nconst META = ' + json.dumps({'books': books, 'credits': ''.join(credits)}, ensure_ascii=False, indent=0) + ';\n'
 open(f'{REPO}/data/meta.js', 'w', encoding='utf-8').write(js)

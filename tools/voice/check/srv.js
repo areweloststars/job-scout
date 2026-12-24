@@ -1,8 +1,12 @@
 const http = require('http'), fs = require('fs'), path = require('path');
-const BOOK = exports.BOOK = process.env.BOOK || 'mrk'; exports.LAST = { mrk: 16, jhn: 21, rom: 16 }[BOOK]; exports.NAME = { mrk: '마가복음', jhn: '요한복음', rom: '로마서' }[BOOK];  // BOOK: 어느 책으로 잴지(본문 안에서 듣는 책)
 const R = path.resolve(process.env.ROOT || path.join(__dirname, '../../..')), T = { '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };  // 저장소의 index.html을 그대로 띄운다(소리는 voice/에 있어야 한다). ROOT: 견줄 다른 판의 폴더
+// BOOK: 어느 책으로 잴지. 책의 이름과 장의 수는 data/meta.js에서 읽는다
+const BOOK = exports.BOOK = process.env.BOOK || 'mrk', META = (t => JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)))(fs.readFileSync(path.join(R, 'data/meta.js'), 'utf8')); { const m = META.books.find(x => x.id === BOOK); exports.META = META; exports.NAME = m.name; exports.LAST = m.chapters; exports.UNIT = m.unit || '장'; exports.SOLO = !m.sound; }
+// 시험에서는 셈한 시각표(reckon)와 글자 자리(map)를 밖에서 볼 수 있게 한다
+const open = t => t.replace('  function reckon(b, n){', '  window.__reckon = (b, n) => reckon(b, n); window.__map = (b, n, d) => { map(b, n, d); const r = V; V = null; return r; };\n$&');
 exports.serve = () => http.createServer((q, r) => { const f = path.join(R, decodeURIComponent(q.url.split('?')[0]));
   if (!f.startsWith(R) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); }
+  if (/index\.html$/.test(f)){ r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return r.end(open(fs.readFileSync(f, 'utf8'))); }
   const n = fs.statSync(f).size; r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream', 'Content-Length': n }); fs.createReadStream(f).pipe(r); }).listen(0);
 // 화면에서 표시를 읽는 함수들(페이지 안에서 돈다). 밑줄은 그려진 점을 그대로 읽는다
 exports.probe = () => {

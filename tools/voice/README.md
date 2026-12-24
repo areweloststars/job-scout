@@ -49,4 +49,4 @@ MP3는 크기가 커서(네 권 235 MB쯤) 저장소에 두지 않고 아티팩�
 
 `node tools/voice/check/lines.js 1 2 3`(마디마다 그려진 밑줄이 읽는 글과 같은지, 줄에 구멍이나 끊긴 곳이 없는지), `run.js phone 1 4 24 crayon|pencil|nib [night] [1.4] [600]`(실제로 틀어 빠르기·끊김·앞섬·화면 옮김 재기. 뒤의 셋은 밤 화면, 듣는 빠르기, 앞섬 ms), `panel.js`(표시 고르기), `quick.js`(옮기는 가운데 다른 곳을 누르기), `live.js flow|odd|looks`(클로드 목소리로 듣기. 흉내 낸 `tts`로 밑줄의 앞섬, 멈춤·옮기기·목소리 바꾸기·거절, 판의 모습). Playwright가 있어야 하고, 저장소의 index.html과 `voice/책-장.mp3`를 쓴다. 책은 환경 변수로 고른다: `BOOK=jhn node tools/voice/check/lines.js 1 2 3`(mrk 처음 값, jhn, rom). 목소리를 새로 만들거나 책을 더하면 `lines.js`를 모든 장에 돌린다.
 
-다른 책을 본문 안에서 듣게 하려면: `units.py`의 `NCH`·`BN`과 `mix.py`의 `PAGE`, template.html의 `PAGE_LISTEN`에 책을 넣고, 소리와 시각표를 만들어 `content/책/voice.json`에 둔 뒤 빌드한다. 클로드 목소리는 그 자리에서 읽으므로 소리 파일은 소희로 들을 때에만 쓰인다. 앱 한 버전의 파일은 모두 256 MiB까지라서 소리를 더하기 전에 남은 자리를 본다.
+모든 책을 본문 안에서 듣는다. 소희의 소리가 없는 책은 template.html의 `reckon`이 화면의 본문에서 시각을 셈하므로 따로 할 일이 없다(`plan.js [책…]`로 모든 장의 글·자리·때를 살핀다). 다른 책에 소희의 소리를 더하려면 `units.py`의 `NCH`·`BN`과 `mix.py`의 `PAGE`에 책을 넣고, 소리와 시각표를 만들어 `content/책/voice.json`에 둔 뒤 빌드한다. 앱 한 버전의 파일은 모두 256 MiB까지라서 소리를 더하기 전에 남은 자리를 본다(`mix.py`의 `RATE`로 줄일 수 있다). 시험은 `BOOK=rom`처럼 책을 정해 돌린다.

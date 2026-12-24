@@ -135,6 +135,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 @media (hover:hover){.me-fold > summary:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}}
 .me-fold > summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px;opacity:1}
 .bible summary{list-style:none;cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:12px 0;font-family:var(--ui);line-height:1.45}
+[data-mute] :is(#listen,.pt-ls,.pt-l0){display:none}
 .bt-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--gold-t);color:var(--gold);border:1px solid var(--rule);border-color:color-mix(in srgb,var(--gold) 35%,transparent);font-size:1rem;transition:border-color .15s ease}  /* 책장과 어울리는 금박 빛(짙은 초록이 눈에 거슬린다는 사용자 요청) */
 .bible summary:hover .bt-btn{border-color:var(--gold)}
 .bt-btn svg{width:18px;height:18px;flex:none}
@@ -609,7 +610,7 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
     <p>‘본문 펼치기’의 쉬운 번역은 복음서는 헬라어 원문 SBL Greek New Testament(SBLGNT, Society of Biblical Literature), 잠언은 히브리어 원문 Westminster Leningrad Codex(WLC)를 이 페이지에서 쉬운 우리말로 옮긴 것으로, 공식 번역이 아닙니다.</p>
     <p>‘AI에게 묻기’는 성경 본문만 근거로 답하도록 했습니다. 답할 때 함께 보는 본문은 다음과 같습니다. 구약 히브리어·아람어 원문 Westminster Leningrad Codex(WLC, 퍼블릭 도메인, <a href="https://github.com/openscriptures/morphhb" target="_blank" rel="noopener">Open Scriptures</a>), 신약 헬라어 원문 SBLGNT(Copyright 2010 Society of Biblical Literature and Logos Bible Software, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, 사본 차이 표시는 지움), 헬라어 공인본문(Textus Receptus)과 킹제임스 성경(King James Version, 1769)(둘 다 퍼블릭 도메인, <a href="https://ebible.org/" target="_blank" rel="noopener">eBible.org</a>), 개역한글판(대한성서공회, 1961). 절 번호가 서로 다른 곳은 개역한글판에 맞추었습니다. 인터넷 검색을 쓸 수 있는 화면에서는 AI가 다른 공신력 있는 성경 본문도 찾아보며, 찾아본 곳은 답 아래에 링크로 보여 줍니다. 성경에 적혀 있지 않은 내용은 성경학자들의 의견이라고 밝히게 했습니다. AI의 답은 틀릴 수 있습니다.</p>
     <p>2026년 12월 22일까지 받은 답 가운데 일부는 Tyndale Open Study Notes(Copyright 2022 Tyndale House Publishers, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, <a href="https://tyndaleopenresources.com/" target="_blank" rel="noopener">tyndaleopenresources.com</a>)를 근거로 합니다. 그 답을 ‘지난 대화’에서 다시 볼 때만 출처로 보여 주며, 새 답에는 쓰지 않습니다. 노트는 영어 원문 그대로이고, 답에 나오는 노트 내용은 Claude가 우리말로 옮기거나 줄인 것입니다.</p>
-    <p>‘듣기’: 사람이 녹음한 소리가 아니라 인공지능이 만든 목소리입니다. 사복음서와 로마서의 쉬운 번역을 <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice" target="_blank" rel="noopener">Qwen3-TTS</a>(Alibaba Cloud, Apache License 2.0)의 ‘소희(Sohee)’ 목소리로 읽었습니다. 괄호 속 풀이는 소리로 듣기 좋게 조금 바꾸어 읽은 곳이 있습니다. 마가복음과 요한복음, 로마서는 클로드 목소리로도 들을 수 있습니다. 이 목소리는 소리 파일로 담아 둔 것이 아니라, Anthropic의 Claude가 이 화면에서 그때그때 읽어 주는 것입니다.</p>
+    <p>‘듣기’: 사람이 녹음한 소리가 아니라 인공지능이 만든 목소리입니다. 모든 책의 쉬운 번역을 클로드 목소리로 들을 수 있습니다. 이 목소리는 소리 파일로 담아 둔 것이 아니라, Anthropic의 Claude가 이 화면에서 그때그때 읽어 주는 것입니다. 사복음서는 <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice" target="_blank" rel="noopener">Qwen3-TTS</a>(Alibaba Cloud, Apache License 2.0)의 ‘소희(Sohee)’ 목소리로도 들을 수 있습니다. 괄호 속 풀이는 소리로 듣기 좋게 빼거나 조금 바꾸어 읽은 곳이 있습니다.</p>
     <p>그림: 모두 저작권이 만료된 퍼블릭 도메인(CC0 포함) 작품이며, 화면에 맞게 크기를 줄였습니다. 대부분은 제임스 티소의 〈예수의 생애〉 연작(1886–94, <a href="https://www.brooklynmuseum.org/" target="_blank" rel="noopener">브루클린 미술관</a> 소장)이고, 이름난 화가들의 작품은 <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">위키미디어 공용</a>에서 가져왔습니다.</p>
     <details class="credits"><summary>그 밖의 그림 출처</summary><ul id="credits"></ul></details>
   </footer>
@@ -922,7 +923,7 @@ function pointHTML(n, p, i, prev){
     ${p.q ? `<blockquote class="vq"><p>“${p.q[1]}”</p><cite>${p.q[0]} · 개역한글</cite></blockquote>` : ""}
     <p class="d">${p.d}</p>
     ${isMrk() ? `<details class="me-fold"><summary>나에게</summary><div class="me"><p>${p.me}</p></div></details>` : `<div class="me"><p class="lab">나에게</p><p>${p.me}</p></div>`}
-    <details class="bible"><summary><span class="bt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5c3-1 6.5-1 10 1.5v13c-3.5-2.5-7-2.5-10-1.5z"/><path d="M22 5.5c-3-1-6.5-1-10 1.5v13c3.5-2.5 7-2.5 10-1.5z"/></svg><span class="lb-o">본문 펼치기</span><span class="lb-c">본문 접기</span></span>${canListen(n) ? `<button type="button" class="pt-ls" data-ls="${i + 1}" aria-label="‘${p.t.replace(/<[^>]+>/g, "")}’부터 듣기">${LS_IC}듣기</button>` : ""}<span class="sm-row">${canListen(n) && PAGE_LISTEN.has(book.id) ? `<button type="button" class="pt-l0" data-ls="${i + 1}" data-new="1" aria-label="‘${p.t.replace(/<[^>]+>/g, "")}’ 처음부터 듣기" hidden>처음부터</button>` : ""}${prev ? `<button type="button" class="prev-v" data-to="p${n}-${prev.j + 1}" data-c="${prev.c}" data-v="${prev.v}" data-from="p${n}-${i + 1}" data-fv="${prev.v + 1}" aria-label="바로 앞 ${prev.v}절로 올라가기">↑ ${prev.v}절</button>` : ""}<span class="sm">${p.links[0].t} · 쉬운 번역</span></span></summary>
+    <details class="bible"><summary><span class="bt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5c3-1 6.5-1 10 1.5v13c-3.5-2.5-7-2.5-10-1.5z"/><path d="M22 5.5c-3-1-6.5-1-10 1.5v13c3.5-2.5 7-2.5 10-1.5z"/></svg><span class="lb-o">본문 펼치기</span><span class="lb-c">본문 접기</span></span>${canListen(n) ? `<button type="button" class="pt-ls" data-ls="${i + 1}" aria-label="‘${p.t.replace(/<[^>]+>/g, "")}’부터 듣기">${LS_IC}듣기</button>` : ""}<span class="sm-row">${canListen(n) ? `<button type="button" class="pt-l0" data-ls="${i + 1}" data-new="1" aria-label="‘${p.t.replace(/<[^>]+>/g, "")}’ 처음부터 듣기" hidden>처음부터</button>` : ""}${prev ? `<button type="button" class="prev-v" data-to="p${n}-${prev.j + 1}" data-c="${prev.c}" data-v="${prev.v}" data-from="p${n}-${i + 1}" data-fv="${prev.v + 1}" aria-label="바로 앞 ${prev.v}절로 올라가기">↑ ${prev.v}절</button>` : ""}<span class="sm">${p.links[0].t} · 쉬운 번역</span></span></summary>
       <div class="bt${book.lines ? " vv" : ""}">${qm(p.bt)}
         <div class="bt-foot"><p>${src(book)}을 이 페이지에서 쉬운 우리말로 옮긴 번역입니다. 공식 번역이 아닙니다.</p><p class="bt-links">${links}</p></div>
       </div>
@@ -934,7 +935,6 @@ function pointHTML(n, p, i, prev){
 // 듣기(12/22): 소리가 있는 장에만. 장 제목 아래의 카드와 요점마다의 작은 단추. 카드의 글은 맨 끝 스크립트의 card()가 ‘이어 듣기’로 바꾸기도 한다
 const LS_IC = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.9.9 0 0 0 1.37.77l11-6.8a.9.9 0 0 0 0-1.54l-11-6.8A.9.9 0 0 0 8 5.2z"/></svg>`;
 const PAUSE_IC = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>`;
-const PAGE_LISTEN = new Set(["mrk", "jhn", "rom"]);  // 노랫말 화면 대신 본문 안에서 듣는 책(12/22 밤 사용자 요청: 노랫말 화면은 “가독성이 별로”, “마가복음만 일단 적용해줘”. 12/24: “요한복음, 로마서도 이것 적용해줘”)
 function canListen(n){ return !!(book.voice && book.voice[n]) && location.protocol !== "file:" && !/\.github\.io$/.test(location.hostname); }  // 소리 파일은 아티팩트에만 있다(내려받은 파일이나 GitHub에는 없다)
 function listenCard(n){
   if (!canListen(n)) return "";
@@ -2837,7 +2837,7 @@ const pen = (() => {
 (() => {
   const ly = $("ly"), box = $("ly-body"), ol = $("ly-lines"), play = $("ly-play"), seek = $("ly-seek"), tEl = $("ly-t"), rEl = $("ly-r"), rateB = $("ly-rate"), nowBox = $("ly-now"), cv = $("ly-bg");
   const RATES = [1, 1.2, 1.4, 1.6, .8], file = new Audio(), data = {}, sounds = new Map(), pad = n => String(n).padStart(2, "0");
-  const lb = $("lb"), lbPlay = $("lb-play"), lbNow = $("lb-now"), lbRate = $("lb-rate"), onPage = b => PAGE_LISTEN.has(b);  // 본문 안에서 듣기(V.pg)
+  const lb = $("lb"), lbPlay = $("lb-play"), lbNow = $("lb-now"), lbRate = $("lb-rate"), onPage = () => true, solo = b => !byId[b].sound;  // 본문 안에서 듣기(V.pg). solo: 소희의 소리 파일이 없어 클로드 목소리로만 듣는 책
   $("lb-b10").innerHTML = $("ly-b10").innerHTML; $("lb-f10").innerHTML = $("ly-f10").innerHTML; lbPlay.innerHTML = play.innerHTML;
   let V = null, on = -1, lit = 0, raf = 0, follow = true, lastMove = 0, want = false, drag = false, job = 0, told = false, anims = [], lock = null, saved = 0, quiet = "", ahead = 0, req = null, shown = -9, from = null;
   let rate = +store.get("gospels.listen.rate", 1) || 1; if (!RATES.includes(rate)) rate = 1;
@@ -2997,8 +2997,8 @@ const pen = (() => {
     function nudge(){ if (!on || begun || s !== "starting" || self.lit) return cue(false); if (self.told ? self.drawn : APP) cue(true); else say("화면 모서리에 소리 단추가 보이면 눌러 주세요.", 9000); }
     function drop(){ W.stop(); if (s === "idle") return; seq++; s = "idle"; clearTimeout(timer); T.stop().catch(() => {}); }
     const spoke = () => B.length ? self.near(self.now() / 1000) : 0;  // 지금 읽는 문장
-    const WAY = "‘가’에서 소희 목소리로 바꿔 보세요.", mins = e => e.retryAfterMs > 45000 ? `${Math.ceil(e.retryAfterMs / 60000)}분쯤 뒤에` : "조금 뒤에";
-    const WHY = { rate_limited: e => `클로드가 지금은 더 읽을 수 없어요. ${mins(e)} 다시 누르거나 ${WAY}`, not_granted: () => `클로드의 소리 읽기가 꺼져 있어요. 이 아티팩트의 권한 메뉴에서 켜거나 ${WAY}`, unavailable: () => `지금은 클로드 목소리가 나오지 않아요. ${WAY}`, busy: () => "마이크를 쓰는 동안에는 읽을 수 없어요.", no_gesture: () => "조금 뒤에 한 번 더 눌러 주세요.", stopped: e => e.reason === "interrupted" ? "마이크나 다른 창이 소리를 가져갔어요. 누르면 이어서 읽어요." : "" };
+    const WAY = (a, z) => V && solo(V.b) ? z : a + " ‘가’에서 소희 목소리로 바꿔 보세요.", mins = e => e.retryAfterMs > 45000 ? `${Math.ceil(e.retryAfterMs / 60000)}분쯤 뒤에` : "조금 뒤에";
+    const WHY = { rate_limited: e => `클로드가 지금은 더 읽을 수 없어요. ${mins(e)} ${WAY("다시 누르거나", "다시 눌러 주세요.")}`, not_granted: () => `클로드의 소리 읽기가 꺼져 있어요. 이 아티팩트의 권한 메뉴에서 ${WAY("켜거나", "켜 주세요.")}`, unavailable: () => `지금은 클로드 목소리가 나오지 않아요. ${WAY("조금 뒤에 다시 누르거나", "조금 뒤에 다시 눌러 주세요.")}`, busy: () => "마이크를 쓰는 동안에는 읽을 수 없어요.", no_gesture: () => "조금 뒤에 한 번 더 눌러 주세요.", stopped: e => e.reason === "interrupted" ? "마이크나 다른 창이 소리를 가져갔어요. 누르면 이어서 읽어요." : "" };
     function fail(e){  // 끊겼다: 멈춘 것으로 두고 까닭을 알린다. 다시 누르면 그 문장부터 읽는다
       W.stop(); seq++; s = "idle"; clearTimeout(timer); if (!on) return; const why = e.reason || "", wait = now() - born, bit = v => v ? 1 : 0; on = want = false;
       diary.push(["!", e.code || "", why, bit(begun), Math.round(wait), bit(self.told), bit(self.drawn), bit(self.lit), bit(document.hidden)]); diary.keep();  // 까닭, 읽기 시작했는지, 누르고 얼마 만인지(ms), 소리 단추의 모습, 화면이 가려졌는지
@@ -3031,7 +3031,7 @@ const pen = (() => {
     });
     return self;
   })();
-  const mine = b => onPage(b) && !(tts.known && !tts.ok) ? who : "so", NAME = { cl: "클로드", so: "소희" };  // 그 책을 읽을 목소리
+  const mine = b => solo(b) ? "cl" : !(tts.known && !tts.ok) ? who : "so", NAME = { cl: "클로드", so: "소희" };  // 그 책을 읽을 목소리
   const voice = () => V && V.pg ? (au === tts ? "cl" : "so") : mine(book.id);  // 지금 읽는(멈춰 있으면 읽을) 목소리
   const corner = () => { const touch = navigator.maxTouchPoints > 0; document.documentElement.toggleAttribute("data-corner", (touch && !lb.hidden && voice() === "cl") || (tts.used && (tts.told ? tts.drawn : touch))); };  // 화면 오른쪽 아래에 기기의 소리 단추가 뜰 자리를 비운다. 한 번 켠 단추는 읽기를 끝내도 남아 있을 수 있어서 그대로 비워 둔다
 
@@ -3059,6 +3059,7 @@ const pen = (() => {
   }
   const note = t => store.set("gospels.listen." + V.b, V.pg && t > 0 ? { n: V.n, t: Math.floor(t * 10) / 10, k: V.k } : { n: V.n, t: Math.floor(t) });
   function card(){  // 장 제목 아래 단추의 글(듣던 자리가 있으면 ‘이어 듣기’). 본문 안에서 듣는 책은 읽는 동안 ‘멈추기’
+    document.documentElement.toggleAttribute("data-mute", solo(book.id) && tts.known && !tts.ok);  // 클로드 목소리가 나오지 않는 화면에서는 클로드로만 듣는 책의 듣기 단추를 감춘다
     const el = document.getElementById("listen"); if (!el) return;
     const live = onPage(book.id) && V && V.b === book.id && V.n === cur && st !== "load", run = live && st === "play", t = live ? pos() : spot(book.id, cur), s = book.voice[cur], more = t > 8, k = live ? voice() : mine(book.id), by = NAME[k] + " 목소리";
     if (onPage(book.id)){ const ic = el.querySelector(".ls-ic"), x = run ? "play" : ""; if ((ic.dataset.s || "") !== x){ ic.dataset.s = x; ic.innerHTML = run ? PAUSE_IC : LS_IC; } }
@@ -3075,10 +3076,12 @@ const pen = (() => {
     const r = readyList(bk); $("ly-prev").disabled = !r.some(x => x < n && has(b, x)); $("ly-next").disabled = !r.some(x => x > n && has(b, x));
     ol.replaceChildren(); box.scrollTop = 0; bar(0, bk.voice[n]); backdrop(b, n); }
     try {
-      const [all, cl] = await Promise.all([times(b), mine(b) === "cl" ? tts.get(9000) : null]), d = all[n]; if (my !== job) return;
+      const [all, cl] = await Promise.all([solo(b) ? null : times(b), mine(b) === "cl" ? tts.get(9000) : null]); if (my !== job) return;
+      if (!cl && solo(b)){ quit(true); say("지금 보는 화면에서는 클로드 목소리가 나오지 않아요. 이 책은 클로드 목소리로만 들을 수 있어요.", 7000); return; }
+      const d = all ? all[n] : reckon(b, n);
       if (au !== (cl ? tts : file)){ if (au === tts) tts.drop(); au = cl ? tts : file; rateT(); }
       if (pg && who === "cl" && !cl && !told){ told = true; say("지금 보는 화면에서는 클로드 목소리가 나오지 않아서 소희 목소리로 읽어요.", 6000, true); }
-      if (pg){ map(b, n, d); types(d); } else draw(b, n, d);
+      if (pg){ map(b, n, d); types(); } else draw(b, n, d);
       const p = k > (pg ? 0 : 1) && d.P.find(x => x[2] === k); if (p) at = Math.max(0, d.L[p[0]][2][0] / 1000 - .3);
       else if (pg && at) at = Math.max(0, d.L[Math.max(0, d.L.findLastIndex(x => x[2][0] <= at * 1000 + 100))][2][0] / 1000 - .04);  // 멈춘 자리가 든 마디의 처음부터
       if (cl) at = tts.snap(at);
@@ -3256,18 +3259,48 @@ const pen = (() => {
     const b = V.b, my = ++job; au.pause(); tts.drop(); V = null; on = -1; wipe(); show("load"); own = true; const p = select(n, "first"); own = false; await p;
     if (my === job && book.id === b && cur === n){ follow = true; lastMove = 0; ownEnd = performance.now() + 900; load(b, n, 0, go); }
   }
-  function map(b, n, d){
-    const M = new Map(), C = [], W = [], txt = (root, off, f) => { const w = document.createTreeWalker(root, 5, x => x.nodeType === 1 && x.matches(off) ? 2 : 1); for (let x; x = w.nextNode();) f(x); };
+  function cells(){  // 화면의 글자 자리들 [[글 조각, 번째]…]: h0 장 번호, h1 장 제목, M '장:절' → 그 절. 절 번호, 사본 주석, ‘⋯’와 ‘9장’ 표시, 단추는 뺀다. pts: 요점마다 { t 제목, k 차례, v 절들 }
+    const M = new Map(), pts = [], txt = (root, off, f) => { const w = document.createTreeWalker(root, 5, x => x.nodeType === 1 && x.matches(off) ? 2 : 1); for (let x; x = w.nextNode();) f(x); };
     const put = (c, x) => { for (let i = 0; i < x.length; i++) c.push([x, i]); }, h0 = [], h1 = [], h = panel.querySelector(".ep-head h2");
     if (h) txt(h, "none", x => { if (x.nodeType === 3) put(x.parentElement.closest(".epn") ? h0 : h1, x); });
-    for (const pt of panel.querySelectorAll(".pt")){  // '장:절' → 그 절의 글자 자리들. 절 번호, 사본 주석, ‘⋯’와 ‘9장’ 표시, 단추는 뺀다
-      let c = parseInt(pt.querySelector(".pt-r").dataset.r, 10), cell = null;
+    for (const pt of panel.querySelectorAll(".pt")){
+      const v = []; pts.push({ t: pt.querySelector("h3").textContent, k: pts.length + 1, v });
+      let c = parseInt(pt.querySelector(".pt-r").dataset.r, 10), cell = null; const verse = k => { M.set(k, cell = []); v.push(k); };
       txt(pt.querySelector(".bt"), ".tn, .bt-foot, button", x => {
         if (x.nodeType === 3){ if (cell && !x.parentElement.closest("sup, .ch")) put(cell, x); }
         else if (x.matches(".ch")){ const m = /(\d+)장/.exec(x.textContent); if (m) c = +m[1]; cell = null; }
-        else if (x.nodeName === "SUP") M.set(`${c}:${parseInt(x.textContent, 10)}`, cell = []);
+        else if (x.matches(".ps-t")) verse(`${c}:0`);  // 시편의 표제
+        else if (x.nodeName === "SUP") verse(`${c}:${parseInt(x.textContent, 10)}`);
       });
     }
+    return { M, h0, h1, pts };
+  }
+  // 소리 파일이 없는 책(12/24: 마가복음처럼 모든 책에서 듣기)은 소희의 시각표(voice.js)와 같은 모양을 화면의 본문에서 바로 셈한다. 그래서 글을 고쳐도 듣기가 어긋나지 않는다.
+  // 어절의 길이는 네 복음서를 읽은 소희의 어절 시각에 맞춘 식이다(글자 수, 받침, 한 글자, 문장 끝, 쉼표, 이어 주는 말). 줄은 tools/voice/mix.py의 lines와 같은 규칙으로 나눈다
+  const TIE = /(고|며|서|니|면|자|여|때|뒤|데|려고|도록|면서|지만|니까)$/, JOSA = /(고|며|서|니|면|자|여|때|뒤|데|려고|도록|면서|지만|니까|해|러|아|어|와|과|은|는|이|가|을|를|에게|에서|으로|로|에)$/, STOP = /[.?!…][”’]*$/, COMMA = /,[”’]*$/;
+  function reckon(b, n){
+    const { M, h0, h1, pts } = cells(), L = [], P = [], han = w => w.match(/[가-힣]/g) || [], syl = w => Math.max(1, han(w).length), str = c => c.map(([x, i], j) => (j && x !== c[j - 1][0] && x.parentElement.closest("p") !== c[j - 1][0].parentElement.closest("p") ? " " : "") + x.data[i]).join("");
+    // 소리로 읽을 글: 낱말에 붙은 괄호 풀이는 빼고, 따로 선 괄호는 묶음표만 뺀다
+    const clean = t => t.replace(/([가-힣’”])\([^()]*\)/g, "$1").replace(/\(([^()]*)\)/g, (_, x) => STOP.test(x) ? x : x + ".").replace(/[()「」⋯]/g, " ").replace(/\s+/g, " ").trim();
+    const rest = w => COMMA.test(w) ? 492 : /(고|며|서|니|면|자|여|때|뒤|데|려고|도록|지만|니까|해|러)[^가-힣]*$/.test(w) ? 154 : 0;  // 어절 뒤의 쉼(ms)
+    const say = w => { const h = han(w), k = w.replace(/[^가-힣]/g, ""), at = c => c.charCodeAt(0) - 44032; return Math.max(120, 80 + 134 * h.length + 18 * h.filter(c => at(c) % 28).length - (h.length === 1 ? 25 : 0) - (STOP.test(w) ? 51 : 0) + (/(은|는|이|가|을|를|에게|에서|으로|로|에|와|과|도|께서|께)$/.test(k) ? 17 : 0) + (/^[“‘]/.test(w) ? 18 : 0)); };
+    function split(ws){  // 어절들 → 줄: 문장 끝에서 끊고, 긴 문장은 쉼표와 이어 주는 말에서 나눈다. 아주 짧은 줄은 앞줄과 합친다
+      const c = ws.map(syl), sum = (a, z) => { let x = 0; while (a < z) x += c[a++]; return x; }, out = [], m = [];
+      const cut = (a, z) => { const t = sum(a, z); let best = null; if (t > 24) for (let k = a + 1; k < z; k++){ const l = sum(a, k), r = t - l, w = ws[k - 1]; if (Math.min(l, r) < 6) continue; const s = Math.abs(l - r) / t + (COMMA.test(w) ? -.55 : TIE.test(w) ? 0 : JOSA.test(w) ? .45 : .9); if (!best || s < best[0]) best = [s, k]; } if (best){ cut(a, best[1]); cut(best[1], z); } else out.push([a, z]); };
+      for (let i = 0, a = 0; i < ws.length; i++) if (STOP.test(ws[i]) || i === ws.length - 1){ cut(a, i + 1); a = i + 1; }
+      for (const [a, z] of out){ const p = m[m.length - 1]; if (p && sum(a, z) <= 2 && sum(p[0], z) <= 20) p[1] = z; else m.push([a, z]); }
+      return m;
+    }
+    let t = 320; const line = (v, ws, gap) => { const T = []; ws.forEach((w, i) => { T.push(Math.round(t)); t += say(w); if (i < ws.length - 1) t += rest(w); }); L.push([v, ws.join(" "), [...T, Math.round(t)]]); const w = ws[ws.length - 1]; t += gap || (STOP.test(w) ? 810 : rest(w)); };
+    line("", [byId[b].name, `${n}${byId[b].unit || "장"}`], 1050); line("", clean(str(h1)).split(" "), 1370);
+    pts.forEach((p, i) => {
+      if (i) t += 560; P.push([L.length, p.t, p.k]);
+      for (const k of p.v){ const s = clean(str(M.get(k))); if (!s) continue; const ws = s.split(" "); split(ws).forEach(([a, z], j) => line(j ? "" : k, ws.slice(a, z))); }
+    });
+    return { d: Math.round(t), L, P };
+  }
+  function map(b, n, d){
+    const { M, h0, h1 } = cells(), C = [], W = [];
     let cell = [], S = "", ix = [], q = 0; const ch = j => cell[j][0].data[cell[j][1]], mark = j => /[^\s가-힣0-9A-Za-z]/.test(ch(j));
     const set = c => { cell = c || []; S = ""; ix = []; q = 0; cell.forEach((x, j) => { if (LET.test(ch(j))){ S += ch(j); ix.push(j); } }); };
     d.L.forEach(([v, t], i) => {
@@ -3336,8 +3369,8 @@ const pen = (() => {
   new MutationObserver(() => { relay(); setFace(); }).observe(root, { attributes: true, attributeFilter: ["data-read"] });  // 어둡게 읽기로 바꾸면 선의 빛깔도
   const sized = new WeakMap(), room = new ResizeObserver(E => { let k = false; for (const { target: h } of E){ const s = h.offsetWidth + "×" + h.offsetHeight; if (sized.get(h) !== s){ sized.set(h, s); k = true; } } if (k) relay(); });  // 살피기 시작할 때 한 번 오는 소식에는 다시 긋지 않는다
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", () => { if (live.some(s => s.p && slid(s))) relay(); });  // 글꼴이 와서 글자가 옮겨 갔을 때만
-  function types(d){  // 이 장의 글자를 다 받아 둔다. 읽는 중에 새 글꼴이 오면 화면이 멈칫하고 글자가 옮겨 간다
-    const e = panel.querySelector(".bt"), c = e && document.fonts && document.fonts.load && getComputedStyle(e); if (c) document.fonts.load(`${c.fontWeight} ${c.fontSize} ${c.fontFamily}`, d.L.map(x => x[1]).join("")).catch(() => {});
+  function types(){  // 이 장 본문의 글자를 다 받아 둔다. 읽는 중에 새 글꼴이 오면 화면이 멈칫하고 글자가 옮겨 간다. 사본 주석은 글꼴이 달라서 따로 받는다(12/24: 주석의 글꼴이 늦게 와서 그 뒤의 밑줄이 한 글자쯤 어긋난 곳이 마태·누가복음에 있었다)
+    if (!document.fonts || !document.fonts.load) return; const get = q => { const E = [...panel.querySelectorAll(q)]; if (!E.length) return; const c = getComputedStyle(E[0]); document.fonts.load(`${c.fontWeight} ${c.fontSize} ${c.fontFamily}`, [...new Set(E.map(e => e.textContent).join(""))].join("")).catch(() => {}); }; get(".bt"); get(".bt .tn");
   }
   const asking = () => ["ask-fab", "ask-menu"].some(i => { const e = $(i), r = e.hidden ? null : e.getBoundingClientRect(); return !!r && r.bottom > 0 && r.top < innerHeight; });  // 절을 골라 ‘AI 질문’ 단추가 화면에 떠 있다
   function unfold(){ const d = V && V.k ? document.querySelector(`#p${V.n}-${V.k} details.bible`) : null; if (d && !d.open) d.open = true; }  // 읽는 요점의 본문을 펼친다
@@ -3393,7 +3426,7 @@ const pen = (() => {
   // 표시 고르기: 막대의 ‘가’를 누르면 위로 펼쳐진다. 들으면서 바꿔 볼 수 있고, 고른 것은 이 기기에 남는다
   const lbWay = $("lb-way"), lbSet = $("lb-set"); if (!HL) $("lb-ways").querySelector('[data-k="ink"]').remove();
   const mark = (i, k) => { i.querySelector(".pen")?.remove(); if (WAYS.includes(k) && i.offsetWidth) pen(i, [{ t: 0, e: 1, x: 1, x1: i.offsetWidth - 1, y: 0, h: i.offsetHeight - 4 }], k, 5).to(1e4); };  // 단추의 글에도 그 결로 그어 보여 준다
-  const setFace = () => { corner(); const by = voice(); for (const e of $("lb-who").children) e.setAttribute("aria-pressed", e.dataset.k === by); $("lb-tip").textContent = tts.known && !tts.ok ? "지금 보는 화면에서는 클로드 목소리가 나오지 않아요." : by === "cl" ? "그 자리에서 읽어 줘요. 화면을 끄거나 다른 앱으로 가면 멈춰요." : "화면을 꺼도 이어서 들려요.";
+  const setFace = () => { corner(); const by = voice(); for (const e of $("lb-who").children){ e.setAttribute("aria-pressed", e.dataset.k === by); e.hidden = e.dataset.k === "so" && solo(book.id); } $("lb-tip").textContent = tts.known && !tts.ok ? "지금 보는 화면에서는 클로드 목소리가 나오지 않아요." : by === "cl" ? "그 자리에서 읽어 줘요. 화면을 끄거나 다른 앱으로 가면 멈춰요." : "화면을 꺼도 이어서 들려요.";
     lb.dataset.way = way; for (const e of lbSet.querySelectorAll("#lb-ways button, #lb-leads button")){ e.setAttribute("aria-pressed", e.dataset.k === way || +e.dataset.k === lead); if (e.firstElementChild) mark(e.firstElementChild, e.dataset.k); } mark(lbWay.firstElementChild, way); };
   const setOpen = x => { lbSet.hidden = !x; lbWay.setAttribute("aria-expanded", x); if (x){ setFace(); $("toast").hidden = true; } }; setFace();
   lbWay.addEventListener("click", () => setOpen(lbSet.hidden));
@@ -3432,7 +3465,7 @@ const pen = (() => {
       for (const k in h) try { m.setActionHandler(k, h[k]); } catch (_) {}
     } catch (_) {}
   }
-  const early = () => { if (onPage(book.id) && has(book.id, cur)) (window.requestIdleCallback || (f => setTimeout(f, 400)))(() => { if (WAYS.includes(way)) pen.warm(way); }), tts.get(20000).then(t => { if (t && mine(book.id) === "cl") times(book.id).catch(() => {}); }); };  // 누르자마자 읽기 시작하게 때를 미리 받아 둔다
+  const early = () => { if (onPage(book.id) && has(book.id, cur)) (window.requestIdleCallback || (f => setTimeout(f, 400)))(() => { if (WAYS.includes(way)) pen.warm(way); }), tts.get(20000).then(t => { if (t && !solo(book.id) && mine(book.id) === "cl") times(book.id).catch(() => {}); }); };  // 누르자마자 읽기 시작하게 때를 미리 받아 둔다
   document.addEventListener("gospels:drawn", () => { card(); chips(); early(); }); card(); chips(); early();
 })();
 </script>
