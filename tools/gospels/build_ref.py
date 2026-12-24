@@ -22,8 +22,8 @@ OSIS = dict(zip('gen exo lev num deu jos jdg rut 1sa 2sa 1ki 2ki 1ch 2ch ezr neh
 SBL = dict(zip('mat mrk luk jhn act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm heb jas 1pe 2pe 1jn 2jn 3jn jud rev'.split(),
                ('Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev').split()))
 EBIBLE = {'sng': 'SOL', 'ezk': 'EZE', 'jol': 'JOE', 'jnh': 'JON', 'nam': 'NAH', 'mrk': 'MAR', 'jhn': 'JOH', 'php': 'PHI', 'jas': 'JAM', '1jn': '1JO', '2jn': '2JO', '3jn': '3JO'}
-OWN = 'gen exo lev deu psa pro mat mrk luk jhn act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm heb jas 1pe 2pe 1jn 2jn 3jn jud rev'.split()
-GROUPS = {'num': 'num', 'jos': 'jos jdg rut', 'sam': '1sa 2sa', 'kgs': '1ki 2ki', 'chr': '1ch 2ch', 'ezr': 'ezr neh est', 'wis': 'job ecc sng',
+OWN = 'gen exo lev deu jos psa pro mat mrk luk jhn act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm heb jas 1pe 2pe 1jn 2jn 3jn jud rev'.split()
+GROUPS = {'num': 'num', 'jos': 'jdg rut', 'sam': '1sa 2sa', 'kgs': '1ki 2ki', 'chr': '1ch 2ch', 'ezr': 'ezr neh est', 'wis': 'job ecc sng',
           'isa': 'isa', 'jer': 'jer lam', 'ezk': 'ezk dan', 'min': 'hos jol amo oba jnh mic nam hab zep hag zec mal'}
 key = lambda k: tuple(map(int, k.split(':')))
 HEAD = {
