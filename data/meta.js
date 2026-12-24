@@ -206,6 +206,7 @@ const META = {
 "24": 458
 },
 "sound": 1,
+"stage": 1,
 "why": [
 [
 "첫 줄",

@@ -390,6 +390,22 @@ def fly(): return cut(352075, .15, 3.0, 150, fi=.1, fo=.8)
 @hit
 def surge(): x = flt(raw(44880), 40, 3500)[:8 * SR]; return room(x * swell(len(x), 3.0, 3.6), 1.6, .3)  # 물이 밀려듦
 
+@hit
+def scroll():  # 두루마리를 펴고 마는 소리: 가죽이 구르는 낮은 결과 잔 바스락거림
+    n = int(2.4 * SR); r = np.random.default_rng(21); e = swell(n, .25, .7) * (.55 + .45 * lfo(n, 4, 0, 1)); y = flt(r.standard_normal(n), 250, 1400) * e * .5 + flt(r.standard_normal(n), 1800, 6500) * e * .16; k = np.zeros(n)
+    for i in np.cumsum(r.exponential(.028, 90)): j = int(i * SR); m = int(.006 * SR); k[j:j + m] += (r.standard_normal(m) * np.exp(-np.arange(m) / m * 5) * r.uniform(.2, 1))[:max(0, n - j)] if j + m < n else 0
+    return room(y + flt(k, 900, 7000) * e, .4, .15)
+@hit
+def sweep():  # 비질
+    n = int(3.4 * SR); r = np.random.default_rng(5); t = np.arange(n) / SR; q = np.zeros(n)
+    for a, d in ((.1, .55), (.95, .5), (1.7, .6), (2.5, .5)): i = int(a * SR); m = int(d * SR); q[i:i + m] += np.sin(np.pi * np.linspace(0, 1, m) ** .7) ** 1.6
+    return room((flt(r.standard_normal(n), 1200, 6500) + flt(r.standard_normal(n), 350, 1200) * .5) * q * (.75 + .25 * lfo(n, 40, 0, 1)), .35, .12)
+@hit
+def drip():  # 물방울 셋
+    P = []
+    for a, f, g in ((.05, 980, 0), (.95, 860, -3), (2.0, 1040, -5)): n = int(.16 * SR); t = np.arange(n) / SR; P.append((np.sin(2 * np.pi * np.cumsum(f * (1 + 1.1 * t / .16)) / SR) * np.exp(-t * 34) * np.minimum(1, t / .002), a, g))
+    return room(mix(2.6, *P), 1.3, .45, .02)
+
 def save(k, x, to, how, br):
     x = level(np.nan_to_num(x), to, how); p = np.abs(x).max(); x = x * max(.45, min(1, .8 / p)); q = np.abs(x).max(); x = x if q < .82 else np.where(np.abs(x) < .6, x, np.sign(x) * (.6 + .28 * np.tanh((np.abs(x) - .6) / .28)))  # 꼭대기가 넘치면 조금 줄이고, 그래도 넘치는 것만 둥글린다
     if k in BED or k.rstrip('_') in BED: n = int(.25 * SR); x = np.r_[x[-n:], x, x[:n]]  # 압축기의 앞뒤 빈틈이 고리에 들지 않게 양쪽에 덧댄다
