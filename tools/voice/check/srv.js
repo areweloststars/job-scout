@@ -1,5 +1,5 @@
 const http = require('http'), fs = require('fs'), path = require('path');
-const R = path.resolve(__dirname, '../../..'), T = { '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };  // 저장소의 index.html을 그대로 띄운다(소리는 voice/에 있어야 한다)
+const R = path.resolve(process.env.ROOT || path.join(__dirname, '../../..')), T = { '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };  // 저장소의 index.html을 그대로 띄운다(소리는 voice/에 있어야 한다). ROOT: 견줄 다른 판의 폴더
 exports.serve = () => http.createServer((q, r) => { const f = path.join(R, decodeURIComponent(q.url.split('?')[0]));
   if (!f.startsWith(R) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); }
   const n = fs.statSync(f).size; r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream', 'Content-Length': n }); fs.createReadStream(f).pipe(r); }).listen(0);
@@ -8,9 +8,9 @@ exports.probe = () => {
   const L = /[가-힣A-Za-z0-9]/; window.__let = s => s.replace(/[^가-힣A-Za-z0-9]/g, '');
   // 칸 안의 글자들: [글자, 가운데 x, 가운데 y, 왼쪽, 오른쪽]
   window.__chars = host => { if (host.__c && host.__w === host.clientWidth) return host.__c; const o = host.getBoundingClientRect(), w = document.createTreeWalker(host, 4), a = []; for (let x; x = w.nextNode();){ if (x.parentElement.closest('sup, .ch, .tn, .bt-foot, button, .ls-ink')) continue; for (let i = 0; i < x.length; i++){ if (!L.test(x.data[i])) continue; const r = document.createRange(); r.setStart(x, i); r.setEnd(x, i + 1); const q = r.getBoundingClientRect(); a.push([x.data[i], q.left - o.left + q.width / 2, q.top - o.top + q.height / 2, q.left - o.left, q.right - o.left]); } } host.__w = host.clientWidth; return host.__c = a; };
-  // 밑줄마다 글줄에 그어진 곳: x부터 a–z(px)까지 반 넘게 짙다. 선(canvas)은 처음부터 끝까지 그려져 있고, 그것을 가린 칸(box)이 옮겨 온 만큼만 보인다
+  // 밑줄마다 글줄에 그어진 곳: x부터 a–z(px)까지 반 넘게 짙다. 선(canvas)은 처음부터 끝까지 그려져 있고, 그것을 가린 칸(box)이 옮겨 온 만큼만 보인다. 칸은 흐린 끝(F)만큼 더 길고, 끝의 자리는 흐린 끝의 가운데로 잰다
   const seen = new WeakMap(), span = c => { if (seen.has(c)) return seen.get(c); const w = c.width, h = c.height, D = c.getContext('2d').getImageData(0, 0, w, h).data, d = w / parseFloat(c.style.width); let a = -1, z = 0; for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (D[(y * w + x) * 4 + 3] >= 105){ if (a < 0) a = x; z = x + 1; break; } const r = { w: w / d, h: h / d, a: Math.max(0, a) / d, z: z / d }; seen.set(c, r); return r; };
-  window.__rows = g => [...g.children].map(b => { const { w, h, a, z } = span(b.firstChild), q = getComputedStyle(b), t = new DOMMatrix(q.transform).e; return { b, x: parseFloat(b.style.left), y: parseFloat(b.style.top) + h / 2, w, a, z: q.visibility === 'hidden' ? 0 : Math.max(0, Math.min(z, w + t)) }; });
+  window.__rows = g => [...g.children].map(b => { const { w, h, a, z } = span(b.firstChild), q = getComputedStyle(b), t = new DOMMatrix(q.transform).e, F = parseFloat(b.style.width) - w; return { b, x: parseFloat(b.style.left), y: parseFloat(b.style.top) + h / 2, w, a, z: q.visibility === 'hidden' ? 0 : Math.max(0, Math.min(z, w + F / 2 + t)) }; });
   // 밑줄에 구멍이나 끊긴 곳이 있는지: 끝까지 그어진 글줄마다, 양 끝을 뺀 곳에서 가장 옅은 세로줄이 보통의 몇 배로 짙은지(1에 가까울수록 고르다)
   window.__thin = g => Math.min(1, ...[...g.children].map(b => { const c = b.firstChild, w = c.width, h = c.height, D = c.getContext('2d').getImageData(0, 0, w, h).data, d = w / parseFloat(c.style.width), m = []; for (let x = Math.ceil(9 * d); x < w - 9 * d; x++){ let v = 0; for (let y = 0; y < h; y++) v = Math.max(v, D[(y * w + x) * 4 + 3]); m.push(v); } if (m.length < 4 || m.at(-1) < 60) return 1; const q = [...m].sort((a, b) => a - b); return q[0] / q[q.length >> 1]; }));
   // 지금 보이는 문장들의 표시된 글(on)과 짙기(o)
