@@ -98,6 +98,7 @@ def paged(b,n,I):  # I: {(장, 절): (묶음, 소리, 시각)} 묶음의 첫 절
             assert last<=z and (not nx or nx[0]>z),(p['r'],last,nx[:1]); o+=q
         O[f'{o[0][0]}:{o[0][1]}']=(p['t'],k); it+=[I[y] for y in o]
     return it,O
+RATE={'rom':32}  # kbps(그 밖은 48). 앱 한 버전의 한도가 256 MiB라서 로마서부터는 32로 줄인다
 def mp3(y,p,rate=48):
     q=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','s16le','-ar','24000','-ac','1','-i','-','-af','acompressor=threshold=0.08:ratio=3:attack=6:release=160:knee=4:makeup=3.4,alimiter=limit=0.84:attack=4:release=60:level=false:latency=1','-ar','24000','-c:a','libmp3lame','-b:a',f'{rate}k','-write_xing','1','-id3v2_version','0','-map_metadata','-1',p],input=(np.clip(y,-1,1)*32767).astype('<i2').tobytes(),capture_output=True); assert q.returncode==0,q.stderr
 def main(b):
@@ -106,6 +107,6 @@ def main(b):
         get=lambda x,u: (u,np.load(f'wav/{x}.{best[x]}.npy').astype('float32')/32767,json.load(open(f'al/{x}.json'))['w']); ch=lambda x: int(x.split('-')[1])
         if b in PAGE: it,st=paged(b,n,{(ch(x),int(u[0][0].split(':')[1]) if ':' in u[0][0] else 0): get(x,u) for x,t,u in A if ch(x) in (n,n+1)})
         else: it,st=[get(x,u) for x,t,u in A if ch(x)==n],points(b,n)
-        y,o=chapter(it,st); mp3(y,f'voice/{b}-{n:02d}.mp3'); O[n]=o
+        y,o=chapter(it,st); mp3(y,f'voice/{b}-{n:02d}.mp3',RATE.get(b,48)); O[n]=o
     json.dump(O,open(f'tl/{b}.json','w'),ensure_ascii=False,separators=(',',':')); d=sum(o['d'] for o in O.values())/60000; print(b,'장',len(O),'소리',round(d),'분','MP3',round(sum(os.path.getsize(f'voice/{b}-{n:02d}.mp3') for n in O)/1e6,1),'MB','시각표',os.path.getsize(f'tl/{b}.json')//1000,'KB','줄',sum(len(o['L']) for o in O.values()),flush=True)
 if __name__=='__main__': main(sys.argv[1])
