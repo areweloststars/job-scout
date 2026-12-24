@@ -1,7 +1,7 @@
 # 설명 검사와 넣기: python3 caps.py <묶음> [write]
 #   caps: 장-요점|작가, 〈제목〉(연도, 기법)|보이는 것(~습니다, 마침표 없이)|장:절|개역한글 인용(그대로)|alt
 import json,re,sys,os,glob,importlib.util as iu
-R='/home/user/job-scout/'; S='/tmp/claude-0/-home-user-job-scout/994516b7-6db5-5528-99fd-98d7f06f74c4/scratchpad/'; g=sys.argv[1]; b=re.match('[a-z]+',g)[0]; sys.dont_write_bytecode=True
+R='/home/user/job-scout/'; S=os.environ['S']+'/'; g=sys.argv[1]; b=re.match('[a-z]+',g)[0]; sys.dont_write_bytecode=True
 han=json.load(open(f'{S}ref/dl/han-{b}.json',encoding='utf-8')); norm=lambda s:re.sub(r'\s+',' ',s); V=lambda c,v:norm((han[c].get('verses',han[c])).get(v,''))
 log={}
 for f in glob.glob(f'{S}pk/{g}*/take_log.json'): log|=json.load(open(f,encoding='utf-8'))

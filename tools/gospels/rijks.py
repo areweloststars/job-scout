@@ -6,6 +6,7 @@
 #   이용 조건을 확인하고(퍼블릭 도메인 표시나 CC0가 없거나 CC BY 계열이면 멈춘다) IIIF로 받아 l,t,r,b(0–1 비율)로 잘라
 #   긴 변 800px로 줄이고 대비(autocontrast cutoff %, 0이면 그대로)·채도(1이면 그대로)를 고쳐 저장한다. 출처는 작업폴더/take_log.json
 import io, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
 UA = 'bible-reading-images/1.0'
@@ -90,14 +91,17 @@ def find(work, out, n, queries):
         except Exception as e: print('검색 실패', q, e); continue
         ids = [x['id'] for x in r.get('orderedItems', [])][:n]
         print(f'== {lab} {term}: {r.get("partOf", {}).get("totalItems", "?")}건')
-        for i, lid in enumerate(ids, 1):
+        def one(lid):  # 12/25: 넷씩 함께 받아 기다리는 때를 줄인다
             try: x = info(lid, cache)
-            except Exception as e: print(f'   {lab}{i} 오류 {e}'); continue
+            except Exception as e: return None, str(e)
+            try: return x, thumb(x['iiif']) if x['iiif'] else None
+            except Exception: return x, None
+        with ThreadPoolExecutor(4) as ex: got = list(ex.map(one, ids))
+        for i, (x, im) in enumerate(got, 1):
+            if not x: print(f'   {lab}{i} 오류 {im}'); continue
             mark = '*' if x['no'] in used else ''
             print(f'   {lab}{i}{mark} {x["no"]} | {x["title"][:70]} | {x["who"][:60]} | {x["when"]}')
-            if x['iiif']:
-                try: tiles.append((f'{lab}{i}{mark} {x["no"]}', thumb(x['iiif'])))
-                except Exception: pass
+            if im: tiles.append((f'{lab}{i}{mark} {x["no"]}', im))
         json.dump(cache, open(cp, 'w', encoding='utf-8'), ensure_ascii=False)
     sheet(tiles, out); print('시트', out, len(tiles))
 
