@@ -1,5 +1,5 @@
 # content/{책}/chNN.py → data/{책}/NN.js(장별 데이터)와 data/meta.js(책 목록, 그림 출처)
-import glob, html, importlib.util, json, os, re, sys
+import runpy, glob, html, importlib.util, json, os, re, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
@@ -96,7 +96,7 @@ def build_book(b, warn):
     if gap: warn.append(f'{b["id"]}: 요점이 덮지 않는 절 {gap}')
     return titles, credits, secs, len([k for k in tx if not k.endswith(':0')])  # 시편 표제(:0)는 절로 세지 않는다
 
-warn, books, credits, total = [], [], [], {}
+warn, books, credits, total, SOUNDS = [], [], [], {}, set()
 for b in BOOKS:
     titles, cr, secs, nv = build_book(b, warn); credits += cr; total[b['id']] = (len(titles), nv)
     meta = {k: b[k] for k in ('id', 'name', 'author', 'kicker', 'chapters', 'abbr')}
@@ -112,8 +112,18 @@ for b in BOOKS:
         open(f'{REPO}/data/{b["id"]}/voice.js', 'w', encoding='utf-8').write(f'// {b["name"]} 듣기: 장마다 읽는 줄과 어절 시각(ms). tools/gospels/build.py가 content/{b["id"]}/voice.json에서 만듭니다.\ngospelVoice("{b["id"]}", {raw});\n')
         meta['sound'] = 1  # 소희의 소리 파일이 있는 책. 나머지 책은 클로드 목소리로만 듣고, 시각은 화면의 본문에서 그 자리에서 셈한다(template.html의 reckon)
     else: meta['voice'] = secs  # 단추의 ‘약 몇 분’에 쓰는 어림(초)
+    sp = f'{REPO}/content/{b["id"]}/scene.py'  # 장면 연출(12/24): 절마다 배경 소리·빛·감각 한 줄. 소리는 아티팩트의 sound/이름.mp3
+    if os.path.exists(sp):
+        m = runpy.run_path(sp); SND = json.load(open(f'{REPO}/tools/sound/sounds.json', encoding='utf-8')); used = set()
+        def bed(x): k, _, g = x.partition(':'); assert SND[k]['loop'], f'{sp}: 이어지는 소리가 아님 {k}'; used.add(k); return [k, float(g or 1)]
+        def cue(c): assert c[2][0] == '=' or not SND[c[2]]['loop'], f'{sp}: 한 번 나는 소리가 아님 {c}'; used.add(c[2]); return list(c)
+        X = {ch: {'s': [[v, l, [bed(x) for x in q.split()], t] for v, l, q, t in m['S'][ch]], 'c': [cue(c) for c in m['C'].get(ch, [])]} for ch in m['S']}
+        X['loop'] = {k: SND[k]['loop'] for k in sorted(used) if k in SND and SND[k]['loop']}
+        open(f'{REPO}/data/{b["id"]}/scene.js', 'w', encoding='utf-8').write(f'// {b["name"]} 듣기의 장면 연출: s [절, 빛, 이어지는 소리와 크기, 감각 한 줄], c [절, 낱말, 한 번 나는 소리, dB]. tools/gospels/build.py가 content/{b["id"]}/scene.py에서 만듭니다.\ngospelScene("{b["id"]}", {json.dumps(X, ensure_ascii=False, separators=(",", ":"))});\n'); meta['stage'] = 1; SOUNDS |= used
     meta['why'] = [list(x) for x in b['why']]; meta['titles'] = titles; books.append(meta)
 js = '// 책 목록과 장 제목, 그림 출처. tools/gospels/build.py가 만듭니다.\nconst META = ' + json.dumps({'books': books, 'credits': ''.join(credits)}, ensure_ascii=False, indent=0) + ';\n'
 open(f'{REPO}/data/meta.js', 'w', encoding='utf-8').write(js)
+for k in sorted(SOUNDS):
+    if k[0] != '=' and not os.path.exists(f'{REPO}/sound/{k}.mp3'): warn.append(f'소리 없음 sound/{k}.mp3')
 print('built', {k: f'{c}장 {v}절' for k, (c, v) in total.items()}, '| meta.js', len(js))
 for w in warn: print('WARN', w)

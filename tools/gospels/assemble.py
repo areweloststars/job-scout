@@ -4,6 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.pat
 t = open(f'{HERE}/template.html', encoding='utf-8').read()
 t = t.replace('const root = document.documentElement;\n', 'const root = document.documentElement;\nroot.lang = "ko";\n', 1)
 assert t.count('/*PEN*/') == 1; t = t.replace('/*PEN*/', open(f'{HERE}/pen.js', encoding='utf-8').read().rstrip())  # 손으로 긋는 밑줄(목소리 고르기 화면과 함께 쓴다)
+assert t.count('/*STAGE*/') == 1; t = t.replace('/*STAGE*/', open(f'{HERE}/stage.js', encoding='utf-8').read().rstrip())  # 듣기의 장면 연출(소리·빛·감각 한 줄)
 assert '@@' not in t
 open(f'{REPO}/index.html', 'w', encoding='utf-8').write(t)
 pub = t
