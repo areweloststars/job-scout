@@ -1,13 +1,13 @@
-// 마가복음의 모든 마디: 가운데 어절의 때로 옮겨(멈춘 채) 표시된 글이 그 문장의 처음부터 있어야 할 자리까지인지. 밑줄은 이어서 흐르므로 끝자리를 글자 수로 견준다. 문장마다 다 읽는 때에는 문장 전체에 그어져 있어야 한다
-const { chromium } = require('playwright'), { serve, probe } = require('./srv.js');
+// 본문 안에서 듣는 책(BOOK=mrk|jhn|rom, 처음 값 mrk)의 모든 마디: 가운데 어절의 때로 옮겨(멈춘 채) 표시된 글이 그 문장의 처음부터 있어야 할 자리까지인지. 밑줄은 이어서 흐르므로 끝자리를 글자 수로 견준다. 문장마다 다 읽는 때에는 문장 전체에 그어져 있어야 한다
+const { chromium } = require('playwright'), { serve, probe, BOOK } = require('./srv.js');
 (async () => {
   const srv = serve(), b = await chromium.launch({ args: ['--disable-gpu'] }), errs = [], bad = [], off = []; let all = 0, sen = 0; const W = +(process.env.W || 390);
   const one = async n => {
     const pg = await (await b.newContext({ viewport: { width: W, height: 844 }, deviceScaleFactor: +(process.env.D || 1) })).newPage(); pg.on('pageerror', e => errs.push(n + ' ' + String(e).slice(0, 300)));
     await pg.addInitScript(() => { const A = window.Audio; window.Audio = function(...a){ const x = new A(...a); window.__au = x; return x; }; });
-    await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html#mrk${n}`); await pg.waitForSelector('#listen'); await pg.waitForTimeout(400); await pg.evaluate(probe); await pg.click('#listen'); await pg.waitForFunction(() => document.querySelector('#lb-play').dataset.s === 'play', null, { timeout: 25000 }); await pg.click('#lb-play'); await pg.waitForTimeout(200);
+    await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html#${BOOK}${n}`); await pg.waitForSelector('#listen'); await pg.waitForTimeout(400); await pg.evaluate(probe); await pg.click('#listen'); await pg.waitForFunction(() => document.querySelector('#lb-play').dataset.s === 'play', null, { timeout: 25000 }); await pg.click('#lb-play'); await pg.waitForTimeout(200);
     const r = await pg.evaluate(async n => {
-      const t = await fetch('data/mrk/voice.js').then(r => r.text()); let d; (new Function('gospelVoice', t))((b, x) => { d = x; }); d = d[n]; const at = new Set(d.P.map(x => x[0])), K = [], G = []; let g = null;
+      const t = await fetch('data/' + /^#(\d?[a-z]+)/.exec(location.hash)[1] + '/voice.js').then(r => r.text()); let d; (new Function('gospelVoice', t))((b, x) => { d = x; }); d = d[n]; const at = new Set(d.P.map(x => x[0])), K = [], G = []; let g = null;
       d.L.forEach(([, s], i) => { if (!g || i < 3 || at.has(i)) G.push(g = []); g.push(i); K.push(G.length - 1); if (/[.?!][”’"')]*$/.test(s)) g = null; });
       const out = [], off = [], thin = { pencil: [], crayon: [], nib: [] }, way = k => document.querySelector(`#lb-ways [data-k=${k}]`).click(), lead = k => document.querySelector(`#lb-leads [data-k="${k}"]`).click(), seek = T => new Promise(res => { __au.addEventListener('seeked', () => setTimeout(res, 0), { once: true }); __au.currentTime = T / 1000; });
       const text = S => __let(S.flatMap(x => d.L[x][1].split(' ').filter((w, j) => !(x === 0 && j === 0))).join('')), t0 = S => d.L[S[0]][2][S[0] ? 0 : 1], t1 = S => d.L[S.at(-1)][2].at(-1);

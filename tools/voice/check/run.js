@@ -1,15 +1,15 @@
 // 실제로 틀어 놓고 잰다: 밑줄(crayon·pencil·nib)이 끊기지 않고 흐르는지(한 화면마다 나아간 길이), 뒤로 가지 않는지, 목소리보다 얼마나 앞서는지, 화면은 언제 얼마나 움직이는지
 //   node run.js phone|wide 장 요점 초 결 [night] [듣는 빠르기] [앞섬 ms]
-const { chromium } = require('playwright'), { serve, probe } = require('./srv.js');
+const { chromium } = require('playwright'), { serve, probe, BOOK } = require('./srv.js');
 (async () => {
   const [V = 'phone', ch = '1', k = '4', sec = '24', way = 'pencil', night = '', rate = '1', lead = '600'] = process.argv.slice(2), wide = V === 'wide';
   const srv = serve(), b = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] }), errs = [];
   const cx = await b.newContext(wide ? { viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1 } : { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 }), pg = await cx.newPage(); pg.on('pageerror', e => errs.push(String(e).slice(0, 300)));
   await pg.addInitScript(([w, r, l]) => { const A = window.Audio; window.Audio = function(...a){ const x = new A(...a); window.__au = x; return x; }; try { localStorage.setItem('gospels.listen.line', JSON.stringify({ way: w, lead: +l })); localStorage.setItem('gospels.listen.rate', r); } catch (_) {} }, [way, rate, lead]);
-  await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html#mrk${ch}`); await pg.waitForSelector('.pt-ls'); await pg.waitForTimeout(500); await pg.evaluate(probe); if (night) await pg.evaluate(() => { document.documentElement.dataset.read = 'night'; });
+  await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html#${BOOK}${ch}`); await pg.waitForSelector('.pt-ls'); await pg.waitForTimeout(500); await pg.evaluate(probe); if (night) await pg.evaluate(() => { document.documentElement.dataset.read = 'night'; });
   const el = pg.locator(`#p${ch}-${k} .pt-ls`).first(); await el.scrollIntoViewIfNeeded(); await (wide ? el.click() : el.tap()); await pg.waitForFunction(() => document.querySelector('#lb-play').dataset.s === 'play', null, { timeout: 20000 });
   const r = await pg.evaluate(async ([ms, ch, k, rate]) => {
-    const t = await fetch('data/mrk/voice.js').then(r => r.text()); let d; (new Function('gospelVoice', t))((b, x) => { d = x; }); d = d[ch]; const host = document.querySelector(`#p${ch}-${k} .bt`), C = __chars(host), text = C.map(x => x[0]).join(''), W = []; let q = 0;
+    const t = await fetch('data/' + /^#(\d?[a-z]+)/.exec(location.hash)[1] + '/voice.js').then(r => r.text()); let d; (new Function('gospelVoice', t))((b, x) => { d = x; }); d = d[ch]; const host = document.querySelector(`#p${ch}-${k} .bt`), C = __chars(host), text = C.map(x => x[0]).join(''), W = []; let q = 0;
     const from = d.P.find(x => x[2] === +k)[0], to = (d.P.find(x => x[2] === +k + 1) || [d.L.length])[0]; for (let i = from; i < to; i++) d.L[i][1].split(' ').forEach((w, j) => { const s = __let(w), a = text.indexOf(s, q); if (!s || a < 0 || a - q > 14) return; q = a + s.length; W.push({ t: d.L[i][2][j], x: C[a][3], y: C[a][2] }); });
     const o = [], t0 = performance.now(), done = new WeakSet(), was = new WeakMap(), slow = [];
     await new Promise(res => { const f = p => { const n0 = performance.now(), R = []; for (const g of host.querySelectorAll('.pen')) for (const r of __rows(g)) if (!done.has(r.b)){ R.push([r.b, r.x + r.z, r.y, r.z]); if (r.z >= r.w - 1.6) done.add(r.b); }

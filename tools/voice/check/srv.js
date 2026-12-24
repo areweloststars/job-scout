@@ -1,4 +1,5 @@
 const http = require('http'), fs = require('fs'), path = require('path');
+const BOOK = exports.BOOK = process.env.BOOK || 'mrk'; exports.LAST = { mrk: 16, jhn: 21, rom: 16 }[BOOK]; exports.NAME = { mrk: '마가복음', jhn: '요한복음', rom: '로마서' }[BOOK];  // BOOK: 어느 책으로 잴지(본문 안에서 듣는 책)
 const R = path.resolve(process.env.ROOT || path.join(__dirname, '../../..')), T = { '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };  // 저장소의 index.html을 그대로 띄운다(소리는 voice/에 있어야 한다). ROOT: 견줄 다른 판의 폴더
 exports.serve = () => http.createServer((q, r) => { const f = path.join(R, decodeURIComponent(q.url.split('?')[0]));
   if (!f.startsWith(R) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); }
