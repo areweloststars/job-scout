@@ -13,10 +13,10 @@ if len(sys.argv) > 2:
         r = subprocess.run(['git', '-C', ROOT, 'show', f'{sys.argv[2]}:{p}'], capture_output=True)
         if r.returncode or sha(r.stdout) != h: odd.append(p)
     print(f'기준 커밋 {sys.argv[2]}과 다른 라이브 파일', odd)
-local = [os.path.relpath(p, ROOT) for g in ('data/**/*.js', 'voice/*.mp3') for p in glob.glob(os.path.join(ROOT, g), recursive=True)]
+local = [os.path.relpath(p, ROOT) for g in ('data/**/*.js', 'voice/*.mp3', 'sound/*.mp3') for p in glob.glob(os.path.join(ROOT, g), recursive=True)]
 change = [p for p in local if p in live and sha(open(os.path.join(ROOT, p), 'rb').read()) != live[p]]
 new = [p for p in local if p not in live]
 gone = [p for p in live if p != 'index.html' and not os.path.exists(os.path.join(ROOT, p))]
 bundled = {os.path.dirname(p) for p in local if p.endswith('/all.js')}
-new = [p for p in new if os.path.dirname(p) not in bundled or p.endswith(('/all.js', '/voice.js'))]  # 장 파일은 all.js로 묶어 올린다
+new = [p for p in new if os.path.dirname(p) not in bundled or p.endswith(('/all.js', '/voice.js', '/scene.js'))]  # 장 파일은 all.js로 묶어 올린다
 print('라이브', len(live), '| 바뀐 파일', sorted(change)); print('새 파일', sorted(new)); print('작업 폴더에 없는 파일', gone[:20])
