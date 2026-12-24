@@ -111,6 +111,11 @@ for b in BOOKS:
         raw = open(vp, encoding='utf-8').read().strip(); meta['voice'] = {n: round(v['d'] / 1000) for n, v in json.loads(raw).items()}
         open(f'{REPO}/data/{b["id"]}/voice.js', 'w', encoding='utf-8').write(f'// {b["name"]} 듣기: 장마다 읽는 줄과 어절 시각(ms). tools/gospels/build.py가 content/{b["id"]}/voice.json에서 만듭니다.\ngospelVoice("{b["id"]}", {raw});\n')
         meta['sound'] = 1  # 소희의 소리 파일이 있는 책. 나머지 책은 클로드 목소리로만 듣고, 시각은 화면의 본문에서 그 자리에서 셈한다(template.html의 reckon)
+        cp = f'{REPO}/content/{b["id"]}/cast.json'  # 영화처럼: 등장인물마다 다른 목소리(tools/voice/cast/mix.py가 만든다). 줄과 어절은 voice.json과 같고 때만 다르다. 소리는 voice/책c-장.mp3
+        if os.path.exists(cp):
+            raw = open(cp, encoding='utf-8').read().strip(); D = json.loads(raw); V = json.load(open(vp, encoding='utf-8')); meta['cast'] = {n: round(v['d'] / 1000) for n, v in D.items()}
+            for n in V: assert [len(x[2]) for x in V[n]['L']] == [len(t) for t in D[n]['T']], f'{cp}: {n}장의 어절 수가 voice.json과 다름'
+            open(f'{REPO}/data/{b["id"]}/cast.js', 'w', encoding='utf-8').write(f'// {b["name"]} 듣기 ‘영화처럼’: 장마다 줄의 어절 시각(ms). tools/gospels/build.py가 content/{b["id"]}/cast.json에서 만듭니다.\ngospelCast("{b["id"]}", {raw});\n')
     else: meta['voice'] = secs  # 단추의 ‘약 몇 분’에 쓰는 어림(초)
     sp = f'{REPO}/content/{b["id"]}/scene.py'  # 장면 연출(12/24): 절마다 배경 소리·빛·감각 한 줄. 소리는 아티팩트의 sound/이름.mp3
     if os.path.exists(sp):
@@ -118,6 +123,10 @@ for b in BOOKS:
         def bed(x): k, _, g = x.partition(':'); assert SND[k]['loop'], f'{sp}: 이어지는 소리가 아님 {k}'; used.add(k); return [k, float(g or 1)]
         def cue(c): assert c[2][0] == '=' or not SND[c[2]]['loop'], f'{sp}: 한 번 나는 소리가 아님 {c}'; used.add(c[2]); return list(c)
         X = {ch: {'s': [[v, l, [bed(x) for x in q.split()], t] for v, l, q, t in m['S'][ch]], 'c': [cue(c) for c in m['C'].get(ch, [])]} for ch in m['S']}
+        cp = f'{REPO}/content/{b["id"]}/cast.py'  # 배역표(12/24): 화면 차례의 따옴표마다 누가 어떤 마음으로 말하는지. w: ['이름|마음' 또는 0…], h: 작은따옴표 안의 속말 {절: '이름|마음'}
+        if os.path.exists(cp):
+            c = runpy.run_path(cp); tag = lambda s: 0 if s == '-' else (lambda a, l: f"{c['WHO'][a[0]][0]}|{l or c['MIND'][a[1]][0]}")(s.split('/')[0].split(), s.partition('/')[2])
+            for ch in X: X[ch]['w'] = [tag(q) for q in c['CAST'][ch]]; h = {v: tag(q) for v, q in c['THINK'].items() if v.split(':')[0] == str(ch)}; X[ch] |= {'h': h} if h else {}
         X['loop'] = {k: SND[k]['loop'] for k in sorted(used) if k in SND and SND[k]['loop']}
         open(f'{REPO}/data/{b["id"]}/scene.js', 'w', encoding='utf-8').write(f'// {b["name"]} 듣기의 장면 연출: s [절, 빛, 이어지는 소리와 크기, 감각 한 줄], c [절, 낱말, 한 번 나는 소리, dB]. tools/gospels/build.py가 content/{b["id"]}/scene.py에서 만듭니다.\ngospelScene("{b["id"]}", {json.dumps(X, ensure_ascii=False, separators=(",", ":"))});\n'); meta['stage'] = 1; SOUNDS |= used
     meta['why'] = [list(x) for x in b['why']]; meta['titles'] = titles; books.append(meta)

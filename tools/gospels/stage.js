@@ -3,8 +3,8 @@
 //   get(책) 연출표 받기 · set(책, 장, 시각표) 장을 놓기 · step(때) 지금 읽는 자리(ms) · run(참/거짓) 소리 내기와 멈추기 · end() 걷기 · wake() 누른 순간에 소리 길 열기
 const STAGE = (() => {
   const data = {}, AC = window.AudioContext || window.webkitAudioContext, VOL = { off: 0, low: .45, mid: 1, high: 2 }, sky = $("sky"), cap = $("lb-sc"), BED = .35, HIT = 1;  // BED·HIT: 연출표의 1과 0dB이 이 크기다. 여느 장면의 배경은 읽는 목소리보다 16–22dB, 폭풍은 10dB쯤 작고, 한 번 나는 소리는 2–18dB 작다(tools/sound/mixdown.py로 재서 맞췄다)
-  const own = store.get("gospels.listen.stage", null) || {}, set0 = { vol: own.vol in VOL ? own.vol : "mid", light: own.light !== false, sense: own.sense !== false };
-  let cx = null, amp, vol, bed, hit, on = false, T = null, cur = -1, at = -1e9, nap = 0, side = 0, look = "", said = "", capT = 0; const got = new Map(), live = new Map(), shots = new Set();
+  const own = store.get("gospels.listen.stage", null) || {}, set0 = { vol: own.vol in VOL ? own.vol : "mid", light: own.light !== false, sense: own.sense !== false, names: own.names !== false }, tag = $("lb-sp");
+  let cx = null, amp, vol, bed, hit, on = false, T = null, cur = -1, at = -1e9, nap = 0, side = 0, look = "", said = "", capT = 0, name = "", tagT = 0; const got = new Map(), live = new Map(), shots = new Set();
   window.gospelScene = (b, d) => { data[b] = d; };
   const has = b => !!(byId[b] && byId[b].stage), off = () => !AC || set0.vol === "off";
   function get(b){  // 연출표. 받지 못해도 듣기는 그대로 된다
@@ -23,7 +23,10 @@ const STAGE = (() => {
       if (s[0] !== "="){ C.push({ t, s, g: 10 ** ((g * .85 - 1.5) / 20) }); continue; }
       const a = S.findLast(x => x.t <= t); S.splice(S.indexOf(a) + 1, 0, { ...a, t, b: [], cut: s === "=hush" ? 1.6 : .7 });  // 바람이 그치거나(=calm) 고요해지는(=hush) 때
     }
-    return { S, C: C.sort((a, b) => a.t - b.t), loop: data[b].loop };
+    // Q: 말하는 사람 [{ t, z, w: ‘이름|마음’ }…]. 화면 차례의 따옴표마다 하나씩(content/책/cast.py). 같은 사람의 말이 곧 이어지면 그대로 둔다
+    const Q = [], W = X.w || [], H = X.h || {}; let q = 0, o = null;
+    L.forEach((x, i) => { if (i < 2) return; const h = H[K[i]]; x[1].split(" ").forEach((w, j) => { if (w.includes("“") || (h && !o && w.includes("‘"))) o = { t: x[2][j], w: h && !w.includes("“") ? h : W[q++] }; if (o && /”/.test(w) || (o && h && /’[^’]*$/.test(w))){ o.z = x[2][j + 1]; const p = Q[Q.length - 1]; if (p && o.w && p.w === o.w && o.t - p.z < 2600) p.z = o.z; else if (o.w) Q.push(o); o = null; } }); });
+    return { S, C: C.sort((a, b) => a.t - b.t), Q, loop: data[b].loop };
   }
   // ── 소리 ──
   const now = () => cx.currentTime, ramp = (p, v, sec, t = now()) => { p.cancelScheduledValues(t); p.setTargetAtTime(v, t, sec / 3); };
@@ -59,12 +62,17 @@ const STAGE = (() => {
   const DIM = ["lamp", "fire", "night", "storm", "dark", "blackout"];
   function shine(l){ l = set0.light && l && l !== "day" ? l : ""; if (l === look) return; look = l; document.documentElement.toggleAttribute("data-dim", DIM.includes(l)); const E = [sky, $("veil")].map(x => x.children); for (const x of E) x[side].style.opacity = 0; if (!l) return; side = 1 - side; for (const x of E){ x[side].dataset.l = l; x[side].style.opacity = 1; } }  // 요점을 넘길 때 덮는 종이(#veil)에도 같은 빛을 입힌다
   function tell(c){ c = set0.sense && c || ""; if (c === said) return; const was = said; said = c; clearTimeout(capT); cap.style.opacity = 0; capT = setTimeout(() => { cap.textContent = c; cap.hidden = !c; if (c) requestAnimationFrame(() => { cap.style.opacity = 1; }); }, was ? 420 : 0); }
+  function call(w){  // 말하는 사람: 말이 끝나고 잠깐 뒤에 거둔다
+    w = set0.names && w || ""; if (w === name) return; const was = name; name = w; clearTimeout(tagT); const put = () => { tag.replaceChildren(); if (!w){ tag.hidden = true; return; } const [n, m] = w.split("|"), b = document.createElement("b"); b.textContent = n; tag.append(b, m || ""); tag.hidden = false; requestAnimationFrame(() => { tag.style.opacity = 1; }); };
+    if (was){ tag.style.opacity = 0; tagT = setTimeout(put, w ? 180 : 320); } else put();
+  }
   const paint = () => { const q = T && T.S[cur]; shine(q && q.l); tell(q && q.c); };
   // ── 듣기에서 부르는 것 ──
-  function set(b, n, d){ T = plot(b, n, d); cur = -1; at = -1e9; if (!T){ mix(1); paint(); } }
+  function set(b, n, d){ T = plot(b, n, d); cur = -1; at = -1e9; call(""); if (!T){ mix(1); paint(); } }
   function step(t){
     if (!T) return; let i = T.S.length - 1; while (i > 0 && T.S[i].t > t) i--;
     if (i !== cur){ cur = i; paint(); mix(); ready(); }
+    const w = T.Q.find(x => x.t - 120 <= t && t < x.z + 250); call(w && w.w);
     if (on && t > at && t - at < 1600) for (const c of T.C) if (c.t > at && c.t <= t) shot(c);  // 옮겨 갔으면 그 사이의 소리는 내지 않는다
     if (t > at || at - t > 1200) at = t;
   }
@@ -72,7 +80,7 @@ const STAGE = (() => {
     v = !!v && !!T; if (v === on) return; on = v; clearTimeout(nap); if (!cx) return;
     if (v){ wake(); ramp(amp.gain, 1, .6); mix(1.6); ready(); } else { ramp(amp.gain, 0, .45); nap = setTimeout(() => { if (!on && cx.state === "running") cx.suspend().catch(() => {}); }, 1400); }
   }
-  function end(){ run(false); T = null; cur = -1; at = -1e9; for (const s of [...live.keys()]) drop(s, .5); paint(); }
-  function pick(k, v){ set0[k] = v; store.set("gospels.listen.stage", set0); if (k === "vol"){ if (off()){ for (const s of [...live.keys()]) drop(s, .5); } else { const w = cx; wake(); if (!w && cx && on) ramp(amp.gain, 1, .6); if (cx){ ramp(vol.gain, VOL[v], .5); if (!on) nap = setTimeout(() => { if (!on) cx.suspend().catch(() => {}); }, 1400); mix(.8); ready(); } } } else paint(); }
+  function end(){ run(false); T = null; cur = -1; at = -1e9; for (const s of [...live.keys()]) drop(s, .5); paint(); call(""); }
+  function pick(k, v){ set0[k] = v; store.set("gospels.listen.stage", set0); if (k === "vol"){ if (off()){ for (const s of [...live.keys()]) drop(s, .5); } else { const w = cx; wake(); if (!w && cx && on) ramp(amp.gain, 1, .6); if (cx){ ramp(vol.gain, VOL[v], .5); if (!on) nap = setTimeout(() => { if (!on) cx.suspend().catch(() => {}); }, 1400); mix(.8); ready(); } } } else { paint(); if (!v && k === "names") call(""); } }
   return { has, get, set, step, run, end, wake, pick, now: set0, peek: () => ({ T, cur, on, at, live: [...live.keys()], cx, vol }) };
 })();

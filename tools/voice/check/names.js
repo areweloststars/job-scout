@@ -1,0 +1,8 @@
+// 말하는 사람 표시(content/책/cast.py → scene.js의 w·h → stage.js의 Q) 시험: 장마다 따옴표 수와 배역 수가 맞는지, 따옴표 안의 글과 이름을 적는다
+//   node names.js            장마다 수 맞춤        node names.js 장   그 장의 대사와 이름
+const { chromium } = require('playwright'), { serve, BOOK, LAST } = require('./srv.js');
+(async () => { const srv = serve(), b = await chromium.launch(), pg = await b.newPage(); await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html#${BOOK}-1`); await pg.waitForFunction(() => window.STAGE || typeof STAGE !== 'undefined');
+  const only = +process.argv[2] || 0, R = await pg.evaluate(async ([id, last, only]) => { await STAGE.get(id); let D, X; const g = async f => fetch(`data/${id}/${f}.js`).then(r => r.text()); (new Function('gospelVoice', await g('voice')))((_, d) => { D = d; }); (new Function('gospelScene', await g('scene')))((_, d) => { X = d; });
+    const O = []; for (let n = only || 1; n <= (only || last); n++){ STAGE.set(id, n, D[n]); const Q = STAGE.peek().T.Q, L = D[n].L, all = L.slice(2).map(x => x[1]).join(' '), marks = (all.match(/“/g) || []).length, w = X[n].w, h = Object.keys(X[n].h || {}).length;
+      if (only) for (const q of Q){ let t = ''; L.forEach(x => x[1].split(' ').forEach((s, j) => { if (x[2][j] >= q.t && x[2][j] < q.z) t += s + ' '; })); O.push(`${q.w} — ${t.slice(0, 70)}`); } else O.push(`${n}장 따옴표 ${marks} 배역 ${w.length} 속말 ${h} 표시 ${Q.length} ${marks === w.length && Q.every((q, i) => q.z > q.t && (!i || q.t >= Q[i - 1].z)) ? '' : '★'}`); } return O; }, [BOOK, LAST, only]);
+  console.log(R.join('\n')); await b.close(); srv.close(); })().catch(e => { console.error('실패', String(e).slice(0, 600)); process.exit(1); });
