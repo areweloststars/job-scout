@@ -1,7 +1,7 @@
 # 배역의 목소리. 작업 폴더(venv와 models가 있는 tts/)에서 돌린다. 실제 사람의 목소리를 흉내 내지 않고, 글로 적은 설명으로 새 목소리를 만든다(Qwen3-TTS VoiceDesign).
 #   design(묶음, 씨앗, 폴더): [(이름, 글, 설명)] → 폴더/이름.wav      rate(파일들, 글들, 본보기): 높이·닮음·자연스러움·받아쓰기
 import sys,os,re,json,warnings,numpy as np,torch,soundfile as sf,librosa; warnings.filterwarnings('ignore')
-H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=['.',H,H+'/..',H+'/../pick']
+CH_=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=['.',CH_,CH_+'/..',CH_+'/../pick']
 from fast import *
 from clone import Clone,xvec
 MD='models/Qwen3-TTS-12Hz-1.7B-'
