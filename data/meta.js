@@ -336,7 +336,6 @@ const META = {
 "abbr": "행",
 "wide": true,
 "lede": "사도행전 1장부터 28장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -876,7 +875,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "창세기 1장부터 50장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -939,6 +937,7 @@ const META = {
 "49": 306,
 "50": 294
 },
+"stage": 1,
 "why": [
 [
 "첫 줄",
@@ -1019,7 +1018,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "레위기 1장부터 27장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -1116,7 +1114,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "출애굽기 1장부터 40장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -1232,7 +1229,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "히브리서 1장부터 13장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -1297,7 +1293,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "신명기 1장부터 34장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -1404,7 +1399,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "여호수아 1장부터 24장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -1491,7 +1485,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "요한계시록 1장부터 22장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -1575,7 +1568,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "로마서 1장부터 16장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -1648,7 +1640,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "고린도전서 1장부터 16장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -1720,7 +1711,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "고린도후서 1장부터 13장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -1786,7 +1776,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "갈라디아서 1장부터 6장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -1838,7 +1827,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "에베소서 1장부터 6장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -1890,7 +1878,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "빌립보서 1장부터 4장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -1938,7 +1925,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "골로새서 1장부터 4장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -1986,7 +1972,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "데살로니가전서 1장부터 5장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -2036,7 +2021,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "데살로니가후서 1장부터 3장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -2082,7 +2066,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "디모데전서 1장부터 6장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -2134,7 +2117,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "디모데후서 1장부터 4장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -2182,7 +2164,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "디도서 1장부터 3장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -2228,7 +2209,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "빌레몬서는 한 장으로 된 짧은 편지입니다. 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -2270,7 +2250,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "야고보서 1장부터 5장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -2320,7 +2299,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "베드로전서 1장부터 5장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -2370,7 +2348,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "베드로후서 1장부터 3장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -2416,7 +2393,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "요한일서 1장부터 5장까지 모두 담았습니다. 장마다 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -2466,7 +2442,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "요한이서는 한 장으로 된 짧은 편지입니다. 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -2508,7 +2483,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "요한삼서는 한 장으로 된 짧은 편지입니다. 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
@@ -2550,7 +2524,6 @@ const META = {
 "wide": true,
 "half": true,
 "lede": "유다서는 한 장으로 된 짧은 편지입니다. 본문의 요점을 따라가고, 본문을 펼쳐 직접 읽습니다. 진도는 이 기기에 저장됩니다.",
-"lines": true,
 "bundle": true,
 "only_ready": true,
 "plate": {
