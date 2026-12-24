@@ -2,7 +2,7 @@
 // 듣는 동안 읽는 절에 맞춰 배경 소리, 낱말에서 한 번 나는 소리, 화면의 빛, 감각 한 줄을 바꾼다. 무엇을 언제 낼지는 content/{책}/scene.py가 정하고, 소리는 sound/에 있다(tools/sound/make.py가 만든다)
 //   get(책) 연출표 받기 · set(책, 장, 시각표) 장을 놓기 · step(때) 지금 읽는 자리(ms) · run(참/거짓) 소리 내기와 멈추기 · end() 걷기 · wake() 누른 순간에 소리 길 열기
 const STAGE = (() => {
-  const data = {}, AC = window.AudioContext || window.webkitAudioContext, VOL = { off: 0, low: .45, mid: 1, high: 2 }, sky = $("sky"), cap = $("lb-sc"), BED = .35, HIT = 1;  // BED·HIT: 연출표의 1과 0dB이 이 크기다. 여느 장면의 배경은 읽는 목소리보다 16–22dB, 폭풍은 10dB쯤 작고, 한 번 나는 소리는 2–18dB 작다(tools/sound/mixdown.py로 재서 맞췄다)
+  const data = {}, AC = window.AudioContext || window.webkitAudioContext, VOL = { off: 0, low: .14, mid: .32, high: .7 }, sky = $("sky"), cap = $("lb-sc"), BED = .35, HIT = .7;  // BED·HIT: 연출표의 1과 0dB이 이 크기다. 처음에는 소희 목소리에 맞춰 보통을 1로 두었는데, 클로드 목소리가 묻힌다고 하셔서(12/24) 보통을 배경 10dB·한 번 나는 소리 13dB 줄이고, 말소리가 놓이는 높이(1–4kHz)를 더 비웠다
   const own = store.get("gospels.listen.stage", null) || {}, set0 = { vol: own.vol in VOL ? own.vol : "mid", light: own.light !== false, sense: own.sense !== false, names: own.names !== false }, tag = $("lb-sp");
   let cx = null, amp, vol, bed, hit, on = false, T = null, cur = -1, at = -1e9, nap = 0, side = 0, look = "", said = "", capT = 0, name = "", tagT = 0; const got = new Map(), live = new Map(), shots = new Set();
   window.gospelScene = (b, d) => { data[b] = d; };
@@ -33,7 +33,7 @@ const STAGE = (() => {
   function wake(){  // 누른 순간에 불러야 휴대폰이 소리를 내준다
     if (off()) return; if (!cx){ try { cx = new AC({ latencyHint: "playback" }); } catch (_) { return; }
       const lim = cx.createDynamicsCompressor(); lim.threshold.value = -12; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .2;
-      let low; [amp, vol, bed, hit, low] = [0, VOL[set0.vol], BED, HIT, .535].map(v => { const g = cx.createGain(); g.gain.value = v; return g; }); bed.connect(vol); hit.connect(vol); vol.connect(amp); amp.connect(lim); lim.connect(low); low.connect(cx.destination); }  // low: 브라우저의 누르개가 스스로 5.4dB 키우는 것을 되돌린다
+      let low; [amp, vol, bed, hit, low] = [0, VOL[set0.vol], BED, HIT, .535].map(v => { const g = cx.createGain(); g.gain.value = v; return g; }); bed.connect(vol); hit.connect(vol); const gap = cx.createBiquadFilter(); gap.type = "peaking"; gap.frequency.value = 2000; gap.Q.value = .6; gap.gain.value = -8; vol.connect(gap); gap.connect(amp); amp.connect(lim); lim.connect(low); low.connect(cx.destination); }  // low: 브라우저의 누르개가 스스로 5.4dB 키우는 것을 되돌린다
     if (cx.state !== "running") cx.resume().catch(() => {});
   }
   function load(s){  // 풀어 둔 소리. 배경은 여덟, 한 번 나는 소리는 스물넷까지만 갖고 있는다
@@ -45,7 +45,7 @@ const STAGE = (() => {
     let x = live.get(s); if (x && Math.abs(x.v - g) < .01) return; const first = !x;
     if (first){ live.set(s, x = { g: cx.createGain() }); x.g.gain.value = 0; x.g.connect(bed);
       load(s).then(b => { if (live.get(s) !== x) return; const n = x.n = cx.createBufferSource(), L = T ? T.loop[s] || b.duration - .5 : b.duration - .5; n.buffer = b; n.loop = true; n.loopStart = .25; n.loopEnd = .25 + L; n.connect(x.g); n.start(0, .25 + Math.random() * L); rise(); }, () => { if (live.get(s) === x) live.delete(s); }); }
-    const rise = () => { ramp(x.g.gain, x.v * (first ? 1.4 : 1), sec); if (first) x.g.gain.setTargetAtTime(x.v, now() + sec + .6, 1); }; x.v = g; if (!first) rise();
+    const rise = () => { ramp(x.g.gain, x.v * (first ? 1.15 : 1), sec); if (first) x.g.gain.setTargetAtTime(x.v, now() + sec + .6, 1); }; x.v = g; if (!first) rise();
   }
   function drop(s, sec){ const x = live.get(s); if (!x) return; live.delete(s); ramp(x.g.gain, 0, sec); setTimeout(() => { try { if (x.n) x.n.stop(); } catch (_) {} x.g.disconnect(); }, sec * 1700 + 200); }
   function mix(sec = 2.6){  // 지금 장면의 배경들로 바꾼다
