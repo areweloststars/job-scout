@@ -3,10 +3,14 @@
 import sys; H='/home/user/job-scout/'; sys.path[:0]=['.',H+'tools/voice/cast']
 from voices import *; import parts as P; from say import NAR,D
 b,who=sys.argv[1:3]; I=[p for n in range(1,P.NCH[b]+1) for p in P.parts(b,n) if p['who']==who]; F=os.listdir(D); N={p['id']:sorted(f[:-4] for f in F if f.endswith('.npy') and f.startswith(p['id']+'.')) for p in I}; I=[p for p in I if N[p['id']]]
-f=f'cast/{who}-f.json'; O=json.load(open(f)) if os.path.exists(f) else {}; T={n:p['txt'] for p in I for n in N[p['id']]}; new=[n for n in T if n not in O]
+f=f'cast/{who}-f.json'; O=json.load(open(f)) if os.path.exists(f) else {}; T={n:p['txt'] for p in I for n in N[p['id']]}
 ref=librosa.load(NAR[0] if who=='nar' else 'cast/jes1/b0.wav',sr=24000)[0]
-for i in range(0,len(new),120):
-    k=new[i:i+120]; O|=feats(wavs(D,k),{n:T[n] for n in k},ref); json.dump(O,open(f,'w'),ensure_ascii=False); print(i+len(k),'/',len(new),flush=True)
+ok=lambda o:o['err']<=.08 and o['run']<=3 and o['sim']>=.62
+for turn in range(max(map(len,N.values()))):  # 가장 새 씨앗부터 재고, 모자란 토막만 다음 것을 더 잰다
+    new=[N[p['id']][-1-turn] for p in I if len(N[p['id']])>turn and not any(n in O and ok(O[n]) for n in N[p['id']])]; new=[n for n in new if n not in O]
+    for i in range(0,len(new),120):
+        k=new[i:i+120]; O|=feats(wavs(D,k),{n:T[n] for n in k},ref); json.dump(O,open(f,'w'),ensure_ascii=False); print(turn+1,'번째',i+len(k),'/',len(new),flush=True)
+N={k:[n for n in v if n in O] for k,v in N.items()}
 S={}; bad=[]; med={}
 for p in I: med.setdefault(p['mind'],[]).extend(O[n]['hz'] for n in N[p['id']])
 med={m:float(np.median(v)) for m,v in med.items()}
