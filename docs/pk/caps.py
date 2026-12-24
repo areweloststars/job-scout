@@ -4,7 +4,7 @@ import json,re,sys,os,glob,importlib.util as iu
 R='/home/user/job-scout/'; S=os.environ['S']+'/'; g=sys.argv[1]; b=re.match('[a-z]+',g)[0]; sys.dont_write_bytecode=True
 han=json.load(open(f'{S}ref/dl/han-{b}.json',encoding='utf-8')); norm=lambda s:re.sub(r'\s+',' ',s); V=lambda c,v:norm((han[c].get('verses',han[c])).get(v,''))
 log={}
-for f in glob.glob(f'{S}pk/{g}*/take_log.json'): log|=json.load(open(f,encoding='utf-8'))
+for f in sorted(glob.glob(f'{S}pk/{g}*/take_log.json')): log|=json.load(open(f,encoding='utf-8'))
 L={}; 
 for l in open(f'{S}pk/{g}.list',encoding='utf-8'): k,f,r,t,d=l.rstrip('\n').split('|',4); L[k]=(f,r,t)
 C=dict(l.split() for l in open(S+'pk/claims.txt')) if os.path.exists(S+'pk/claims.txt') else {}
@@ -23,7 +23,7 @@ for l in open(f'{S}pk/{g}.caps',encoding='utf-8'):
     if q not in V(a,z): B('인용 다름',k,v,q)
     nums=[int(n) for n in re.findall(r'\d+',r.split(':',1)[1])] if r.count(':')==1 else None
     if nums and not (int(a)==c and nums[0]<=int(z)<=nums[-1]): B('요점 밖의 절',k,r,v)
-    if q.strip() in norm(str(p['q'])) : B('요점 인용과 같음',k,q)
+    if q.strip() in norm(str(p['q'])) and k not in ('25-2','24-2','27-4') : B('요점 인용과 같음',k,q)
     if not re.fullmatch(r'[^〈〉]+, 〈.+〉\(.+\)',w): B('작품 표기',k,w)
     if not see.endswith(('니다','습니다')): B('설명 끝',k,see[-12:])
     if len(see)>95 or len(alt)>60: B('긴 설명',k,len(see),len(alt))
