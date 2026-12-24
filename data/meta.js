@@ -48,6 +48,7 @@ const META = {
 "28": 189
 },
 "sound": 1,
+"stage": 1,
 "why": [
 [
 "첫 줄",
