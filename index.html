@@ -542,6 +542,47 @@ html[data-up~="ask"]{background:var(--paper)}
 .lb-set .lb-keys{display:none}@media (hover:hover) and (pointer:fine){.lb-set .lb-keys{display:block;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--rule);font-size:.75rem;line-height:1.75}}
 .lb-keys kbd{font:inherit;font-weight:600;color:var(--ink)}
 .lb-seg + p,.lb-tip + p{margin-top:12px}
+html:not([data-talk]) .lb-mic{display:none!important}
+@media (max-width:439px){html[data-talk] .lb > .lb-rate{display:none}}  /* 좁은 휴대폰에서는 마이크가 빠르기의 자리에 선다(빠르기는 ‘가’ 판에서 고른다) */
+/* 말로 묻기(12/24 사용자 요청: “클로드 듀엣 음성같이 서로 말하면서 질문할 수 있게”): 본문이 보이는 채로 화면 아래에 뜬다 */
+.tk{position:fixed;z-index:46;left:50%;bottom:calc(14px + var(--kb,0px) + env(safe-area-inset-bottom));transform:translateX(-50%);box-sizing:border-box;width:min(600px,calc(100vw - 16px));max-height:min(62dvh,560px);display:flex;flex-direction:column;border:1px solid var(--rule);border-color:color-mix(in srgb,var(--lake) 34%,transparent);border-radius:22px;background:var(--paper);color:var(--ink);font-family:var(--ui);box-shadow:0 18px 44px -18px var(--shadow)}
+.tk[hidden],.tk [hidden]{display:none!important}
+.tk:focus{outline:none}
+html[data-up~="tk"] .lb,html[data-up~="tk"] .ask-back{visibility:hidden}
+html[data-up~="tk"] #toast:not(.cue){bottom:auto;top:calc(16px + env(safe-area-inset-top))}
+.tk button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.tk button:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
+.tk-head{display:flex;align-items:center;gap:8px;padding:10px 8px 6px 18px}
+.tk-head h2{flex:1;min-width:0;margin:0;font:inherit;font-size:.875rem;line-height:1.5;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk .tk-x{display:grid;place-items:center;width:42px;height:42px;font-size:1.5rem;line-height:1;color:var(--ink-2)}
+.tk-log{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 18px 6px}
+.tk-log p{margin:0 0 12px;font-size:1.125rem;line-height:1.7;overflow-wrap:break-word}
+.tk-log .tk-q{margin-left:auto;width:fit-content;max-width:88%;padding:8px 14px;border-radius:16px 16px 4px 16px;background:var(--lake-t);color:var(--ink);font-size:1.0625rem;line-height:1.55}
+.tk-log .tk-q.live{color:var(--ink-2)}
+.tk-a{font-family:var(--ui)}
+.tk-a span.on{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 46%,transparent);text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-skip-ink:none}
+.tk-st{margin:0;padding:2px 18px 8px;text-align:center;font-size:.9375rem;line-height:1.5;color:var(--ink-2);min-height:1.5em}
+.tk-form{display:flex;gap:8px;align-items:flex-end;padding:0 14px 10px}
+.tk-form textarea{flex:1;min-width:0;box-sizing:border-box;min-height:48px;max-height:120px;padding:11px 14px;border:1px solid var(--rule);border-radius:16px;background:var(--bg,var(--paper));color:var(--ink);font:inherit;font-size:1.0625rem;line-height:1.45;resize:none}
+.tk-form textarea:focus-visible{outline:2px solid var(--lake);outline-offset:0}
+.tk .tk-send{min-height:48px;padding:0 18px;border-radius:14px;background:var(--gold);color:var(--paper);font-size:1rem;display:grid;place-items:center}
+.tk-foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:2px 14px 14px}
+.tk .tk-b{justify-self:start;min-height:44px;padding:10px 14px;border:1px solid var(--rule);border-radius:999px;color:var(--ink-2);font-size:.9375rem;line-height:1.4;white-space:nowrap}
+.tk .tk-b + .tk-mic + .tk-b,.tk #tk-deep{justify-self:end}
+.tk .tk-mic{grid-column:2;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--lake);color:var(--paper)}
+.tk .tk-mic svg{display:block;width:30px;height:30px}
+.tk .tk-mic[data-s="hear"]{background:#B23A0A;color:#fff}
+.tk .tk-mic[data-s="think"],.tk .tk-mic[data-s="say"]{background:var(--lake-t);color:var(--lake);box-shadow:inset 0 0 0 1.5px var(--lake)}
+.tk-foot.nomic{grid-template-columns:1fr 1fr}
+@media (hover:hover){.tk .tk-b:hover{color:var(--ink);border-color:color-mix(in srgb,var(--lake) 45%,transparent)}}
+@media (pointer:coarse){html[data-corner] .tk{bottom:calc(68px + var(--kb,0px) + env(safe-area-inset-bottom))}}
+@media (max-width:360px){.tk .tk-b{padding:10px 10px;font-size:.875rem}.tk-foot{gap:6px;padding-inline:10px}}
+html:not([data-mic]) .ask-mic{display:none!important}
+html[data-mic] .ask-row{grid-template-columns:minmax(0,1fr) auto auto}
+.ask-mic{all:unset;box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ask-mic svg{display:block;width:24px;height:24px}
+.ask-mic[aria-pressed="true"]{background:#B23A0A;color:#fff}
+.ask-mic:focus-visible{outline:2px solid var(--lake);outline-offset:-2px}
 .lb-set .lb-tip{margin:6px 0 0}
 .lb .lb-seg button{flex:1;width:auto;height:42px;border:1px solid var(--rule);border-radius:10px;color:var(--ink);font-size:.9375rem;white-space:nowrap}
 .lb .lb-seg button[aria-pressed="true"]{border-color:var(--lake);background:var(--lake-t)}
@@ -671,19 +712,27 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
     <p id="lb-h1">읽는 곳 표시</p>
     <div class="lb-seg" id="lb-ways" role="group" aria-labelledby="lb-h1"><button type="button" data-k="crayon"><i>색연필</i></button><button type="button" data-k="pencil"><i>연필</i></button><button type="button" data-k="nib"><i>펜</i></button><button type="button" data-k="ink"><i>글자색</i></button></div>
     <p id="lb-h2">목소리보다 먼저</p>
-    <div class="lb-seg" id="lb-leads" role="group" aria-labelledby="lb-h2"><button type="button" data-k="550">0.55초</button><button type="button" data-k="570">0.57초</button><button type="button" data-k="600">0.6초</button><button type="button" data-k="650">0.65초</button><button type="button" data-k="700">0.7초</button><button type="button" data-k="710">0.71초</button><button type="button" data-k="720">0.72초</button><button type="button" data-k="730">0.73초</button><button type="button" data-k="740">0.74초</button><button type="button" data-k="750">0.75초</button><button type="button" data-k="800">0.8초</button><button type="button" data-k="850">0.85초</button><button type="button" data-k="900">0.9초</button></div>
+    <div class="lb-seg" id="lb-leads" role="group" aria-labelledby="lb-h2"><button type="button" data-k="550">0.55초</button><button type="button" data-k="570">0.57초</button><button type="button" data-k="600">0.6초</button><button type="button" data-k="650">0.65초</button><button type="button" data-k="700">0.7초</button><button type="button" data-k="710">0.71초</button><button type="button" data-k="720">0.72초</button><button type="button" data-k="730">0.73초</button><button type="button" data-k="740">0.74초</button><button type="button" data-k="750">0.75초</button><button type="button" data-k="760">0.76초</button><button type="button" data-k="770">0.77초</button><button type="button" data-k="780">0.78초</button><button type="button" data-k="790">0.79초</button><button type="button" data-k="800">0.8초</button><button type="button" data-k="810">0.81초</button><button type="button" data-k="820">0.82초</button><button type="button" data-k="830">0.83초</button><button type="button" data-k="840">0.84초</button><button type="button" data-k="850">0.85초</button><button type="button" data-k="900">0.9초</button></div>
     <p id="lb-h3">읽는 빠르기</p>
     <div class="lb-seg" id="lb-rates" role="group" aria-labelledby="lb-h3"><button type="button" data-k="0.6">0.6×</button><button type="button" data-k="0.7">0.7×</button><button type="button" data-k="0.8">0.8×</button><button type="button" data-k="1">1×</button><button type="button" data-k="1.2">1.2×</button><button type="button" data-k="1.4">1.4×</button><button type="button" data-k="1.6">1.6×</button></div>
     <p class="lb-tip" id="lb-tip2" hidden>클로드 목소리는 0.7배에서 1.5배까지 돼요.</p>
-    <p class="lb-keys">자판으로: <kbd>스페이스</kbd> 재생·멈춤, <kbd>←</kbd> <kbd>→</kbd> 10초 뒤·앞, <kbd>,</kbd> <kbd>.</kbd> 느리게·빠르게, <kbd>G</kbd> 이 판, <kbd>Esc</kbd> 끝내기</p>
+    <p class="lb-keys">자판으로: <kbd>스페이스</kbd> 재생·멈춤, <kbd>←</kbd> <kbd>→</kbd> 10초 뒤·앞, <kbd>,</kbd> <kbd>.</kbd> 느리게·빠르게, <kbd>G</kbd> 이 판, <kbd>Q</kbd> 멈추고 말로 묻기, <kbd>Esc</kbd> 끝내기</p>
   </div>
   <button type="button" id="lb-b10" aria-label="10초 뒤로"></button>
   <button type="button" class="ly-play" id="lb-play" aria-label="듣기" data-s="load"></button>
   <button type="button" id="lb-f10" aria-label="10초 앞으로"></button>
   <button type="button" class="lb-rate" id="lb-rate">1×</button>
   <button type="button" class="lb-way" id="lb-way" aria-label="목소리와 읽는 곳 표시 고르기" aria-expanded="false" aria-controls="lb-set"><i aria-hidden="true">가</i></button>
+  <button type="button" class="lb-mic" id="lb-mic" aria-label="멈추고 말로 묻기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.7" y="2.8" width="6.6" height="11.4" rx="3.3"/><path d="M5.4 11.2a6.6 6.6 0 0 0 13.2 0M12 17.8v3.4"/></svg></button>
   <button type="button" class="lb-x" id="lb-x" aria-label="듣기 끝내기">×</button>
 </div>
+<section class="tk" id="tk" role="dialog" aria-labelledby="tk-h" tabindex="-1" hidden>
+  <header class="tk-head"><h2 id="tk-h">말로 묻기</h2><button type="button" class="tk-x" id="tk-x" aria-label="말로 묻기 닫기">×</button></header>
+  <div class="tk-log" id="tk-log" tabindex="-1"></div>
+  <p class="tk-st" id="tk-st" role="status" aria-live="polite"></p>
+  <form class="tk-form" id="tk-form" hidden><textarea id="tk-in" rows="1" placeholder="말하거나 적어 보세요" aria-label="물을 말"></textarea><button type="submit" class="tk-send">묻기</button></form>
+  <div class="tk-foot"><button type="button" class="tk-b" id="tk-go">본문 이어 듣기</button><button type="button" class="tk-mic" id="tk-mic" aria-label="말하기" data-s=""></button><button type="button" class="tk-b" id="tk-deep">글로 자세히</button></div>
+</section>
 <div class="ask-pop" id="ask-dock" role="status" aria-live="polite" hidden><button type="button" class="pop-open" id="ask-dock-open"><span class="pop-ic" aria-hidden="true">✓</span><span class="pop-txt"><span class="pop-t" id="ask-dock-t"></span><span class="pop-q" id="ask-dock-q"></span></span><span class="pop-go">보기</span></button><button type="button" class="pop-x" id="ask-dock-x" aria-label="알림 닫기">×</button></div>
 <div class="vw" id="vw" role="dialog" aria-modal="true" aria-labelledby="vw-h" hidden>
   <div class="vw-box">
@@ -700,7 +749,7 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
     <button type="button" class="ask-new" id="ask-new" hidden>새 답 보기 ↓</button>
   </div>
   <form class="ask-form" id="ask-form">
-    <div class="ask-row"><textarea id="ask-in" rows="2" placeholder="궁금한 것을 적어 보세요" aria-label="질문"></textarea><button type="submit" class="ask-send" id="ask-send">묻기</button></div>
+    <div class="ask-row"><textarea id="ask-in" rows="2" placeholder="궁금한 것을 적어 보세요" aria-label="질문"></textarea><button type="button" class="ask-mic" id="ask-mic" aria-label="말로 적기" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.7" y="2.8" width="6.6" height="11.4" rx="3.3"/><path d="M5.4 11.2a6.6 6.6 0 0 0 13.2 0M12 17.8v3.4"/></svg></button><button type="submit" class="ask-send" id="ask-send">묻기</button></div>
     <p class="ask-note" id="ask-note">‘접기’를 누르면 읽던 본문으로 돌아가요(답은 계속 준비돼요). 답은 성경 원문(히브리어·헬라어)과 킹제임스 성경 같은 성경 본문을 바탕으로 Claude가 쓰고 한 번 더 확인하지만 틀릴 수 있어요. 물을 때마다 내 Claude 사용량이 쓰입니다.</p>
   </form>
 </aside>
@@ -717,7 +766,7 @@ root.lang = "ko";
 const $ = id => document.getElementById(id);
 // 지금 열려 있는 창과 단추를 html의 data-up에 적어 둔다(예: data-up="lb ask-back"). CSS가 이것을 보고 알림과 단추의 자리를 비킨다.
 // 전에는 CSS의 html:has(#lb:not([hidden]))로 알아냈는데, 그러면 화면에 무엇 하나를 덧붙일 때마다 문서 전체를 뒤진다. 듣는 동안 밑줄 한 줄을 놓을 때마다 휴대폰이 멈칫했다(12/24)
-{ const W = ["ask", "vw", "ly", "lb", "lb-set", "ask-back", "toast"].map($), up = () => { const v = W.filter(e => !e.hidden).map(e => e.id !== "toast" ? e.id : e.classList.contains("cue") ? "cue" : "").filter(Boolean).join(" "); if (root.dataset.up !== v) root.dataset.up = v; }, o = new MutationObserver(up); for (const e of W) o.observe(e, { attributes: true, attributeFilter: ["hidden", "class"] }); up(); }
+{ const W = ["ask", "vw", "ly", "lb", "lb-set", "tk", "ask-back", "toast"].map($), up = () => { const v = W.filter(e => !e.hidden).map(e => e.id !== "toast" ? e.id : e.classList.contains("cue") ? "cue" : "").filter(Boolean).join(" "); if (root.dataset.up !== v) root.dataset.up = v; }, o = new MutationObserver(up); for (const e of W) o.observe(e, { attributes: true, attributeFilter: ["hidden", "class"] }); up(); }
 const modeBtn = $("read-mode");
 function setMode(m){
   if (m === "night") root.setAttribute("data-read", "night"); else root.removeAttribute("data-read");
@@ -2430,7 +2479,7 @@ if (!route()) {
       if (sizeOf(b) > DOC_MAX && t.qa.length > 1){ t.sid = newId(); t.at = Date.now(); t.qa = t.qa.slice(-1); b = talkBody(t); b.ctx.page = []; }  // 그래도 넘치면 새 대화로 이어 적는다(앞의 것은 그대로 남는다)
       if (PAST.kind === "db") await talkRef(b.id).set(b); else lset("t." + b.id, b);
       await putIdx(x => ({ ...x, list: [entryOf(b), ...x.list.filter(e => e.id !== b.id)].slice(0, IDX_MAX) }));
-      try { lset("last", b.id); } catch (_) {}
+      try { lset("last", b.id); } catch (_) {} renderBack();
       const say = PAST.say || (lget("told") ? "" : "이 대화는 ‘지난 대화’에 저장돼요");  // 처음 한 번만(이 기기로 바꾼 때는 그 알림을)
       if (say){ PAST.say = ""; try { lset("told", 1); } catch (_) {} toast(say); }
     }).catch(e => pastFail(e, t, again));
@@ -2551,8 +2600,7 @@ if (!route()) {
   }
   function activate(t){  // 이 창에 이미 있는 대화를 지금 묻는 대화로: 그 대화를 맨 아래로 옮기고 본문 카드를 크게
     if (t === th) return;
-    const block = [];
-    for (let n = t.card; n && (n === t.card || !(n === selBox || n.classList.contains("ask-th"))); n = n.nextElementSibling) block.push(n);
+    const block = blockOf(t);
     dropCard();
     for (const n of block) log.append(n);
     t.card.replaceWith(selBox); t.card = selBox; th = t;
@@ -2608,6 +2656,129 @@ if (!route()) {
     setTimeout(() => { freshFocus = false; }, 700);
   });
   input.addEventListener("click", () => { if (!freshFocus) return; freshFocus = false; caretEnd(); setTimeout(caretEnd, 0); setTimeout(caretEnd, 60); });  // 누른 자리에 커서가 놓인 뒤 맨 끝으로(자판이 커서를 늦게 옮기는 휴대폰도 있어 한 번 더)
+
+  // ── 말로 묻고 말로 답 듣기(12/24 사용자 요청: “클로드 듀엣 음성같이 서로 말하면서 질문할 수 있게 … 중간에 멈춰서 이것은 왜 이런거야? 하고 말로 질문하면 말로 대답받을 수 있게”) ──
+  // 듣기 막대의 마이크나 Q를 누르면 본문 읽기를 멈추고 듣는다. 말이 그치면 저절로 묻고, 답은 쓰이는 대로 한 문장씩 클로드 목소리로 읽는다. 말하는 중에 마이크를 누르면 끊고 다시 물을 수 있다.
+  // 마이크(dictation)는 컴퓨터의 크롬과 클로드 데스크톱 앱에서만 된다. 휴대폰에서는 글 쓰는 칸을 열어 자판의 마이크로 말하고 ‘묻기’를 누르면 답은 똑같이 목소리로 듣는다.
+  // 빨리 답하려고 한 번만 묻는다(노력 낮음, 확인하는 차례와 인터넷 찾아보기 없음). 깊이 알고 싶으면 ‘글로 자세히’가 같은 질문을 묻는 창에서 다시 받는다. 나눈 말은 ‘지난 대화’에 저장된다
+  const MIC_IC = $("lb-mic").innerHTML, STOP_IC = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/></svg>`;
+  const tk = $("tk"), tkLog = $("tk-log"), tkSt = $("tk-st"), tkMic = $("tk-mic"), tkForm = $("tk-form"), tkIn = $("tk-in");
+  let dict = null, dictBad = false, dictKo = !/^ko/i.test(navigator.language || "");  // 받아쓰기, 이 화면에서 못 씀, 우리말로 받아쓰라고 따로 일러야 함
+  const T = { s: "", t: null, c: null, at: null, pt: "", said: [], r: null, ctl: null, n: 0, words: "", part: "", live: null, quiet: 0, held: false, last: "" };  // s: ''(쉼) hear(듣는 중) think(생각하는 중) say(말하는 중), said: 이 화면에서 나눈 말들
+  const TALK = () => { const r = RULES(false, false).split("\n"), a = r.findIndex(x => x.startsWith("1. ")), z = r.findIndex(x => x.startsWith("4. ")); return [
+    "당신은 성경을 귀로 듣는 사람 곁에 앉아 말로 이야기를 나누는 다정하고 신중한 성경 선생님입니다. 읽는 사람은 「사복음서와 잠언」 앱으로 본문을 듣다가 잠깐 멈추고 말로 물었습니다. 당신이 쓰는 글은 쓰이는 대로 곧장 목소리로 읽혀 귀에 들어갑니다. 오래 생각하지 말고 바로 답을 시작하세요.", "",
+    ...r.slice(a, z),
+    "4. 말로 하는 답(귀로 한 번 듣고 알아듣게)",
+    "- 첫 문장에서 물은 것에 바로 답합니다. 보통 두 문장에서 다섯 문장, 모두 합쳐 300자를 넘지 않습니다. ‘더 자세히’, ‘길게’라고 바라면 600자까지 괜찮습니다.",
+    "- 곁에 앉아 이야기하듯 부드러운 해요체로, 중학생도 알아듣는 쉬운 말로 합니다. 한 문장에 한 가지만, 짧게. 낯선 낱말은 바로 풀어 줍니다.",
+    "- 소리로만 들리니 별표, 괄호, 목록, 제목, 줄표, 이모지, 근거 표시, 히브리어·헬라어 글자와 영어 글자를 쓰지 않습니다. 원어는 꼭 필요할 때 하나만, 한글로 소리를 적습니다. 장과 절은 ‘4장 39절’처럼 말로 씁니다.",
+    "- 학자들의 의견을 말할 때는 위 3번의 그 문장을 앞에 말하고 이어서 조심스럽게 말합니다.",
+    "- 물은 말은 소리를 받아 적은 글이라 낱말이 틀리게 적혔을 수 있습니다. 본문에 맞추어 뜻을 짐작하고, 도무지 알 수 없을 때만 짧게 되묻습니다. ‘이건 왜 이래요?’처럼 가리키는 말은 [지금 듣던 곳]을 두고 하는 말입니다.",
+    "- 서로 주고받는 이야기입니다. 앞에서 한 말을 이어 가고, 함께 더 생각해 볼 만하면 끝에 짧은 되물음을 하나 붙입니다(늘 붙이지는 않습니다). 읽는 사람이 되물음에 답하면 그 말을 먼저 받아 주고 이어 갑니다.",
+    "- 마음이 담긴 말(슬픔, 걱정, 놀람)에는 먼저 한마디로 그 마음을 받아 줍니다.",
+    "- 인사말, ‘좋은 질문이에요’ 같은 머리말, 출처 설명은 하지 않습니다."].join("\n"); };
+  async function talkText(c, now, q){  // 보내는 글: 원칙, 그 장의 본문(묻는 요점은 원문까지), 앞에서 나눈 말, 듣던 문장, 물은 말
+    const d = await bookData(c.book).catch(() => null), nm = BOOK66[c.book]?.name || "", out = [TALK(), "", `[읽고 있는 곳] ${c.where}${c.title ? " · " + c.title : ""}`, "", "[자료]"];
+    if (!d) out.push("(성경 본문을 불러오지 못했습니다. 본문을 기억에 기대어 글자 그대로 인용하지 마세요.)");
+    else {
+      const seg = c.whole ? [] : c.segs; if (seg.length) out.push(`### 지금 듣는 요점: ${nm} ${seg.map(segLabel).join(", ")}`); for (const x of seg) for (const [k, v] of versesOf(d, x)) out.push(verseText(d, at(k, v), true));
+      for (const k of [...new Set(c.segs.flatMap(x => [x.c1, x.c2]))]) out.push("", `### 그 장 전체: ${nm} ${k}${unitOf(c.book)}`, ...versesOf(d, { c1: k, v1: 1, c2: k, v2: 999 }).map(([kk, v]) => verseText(d, at(kk, v), false, false)));
+    }
+    if (c.page[0]) out.push("", `### ${c.page[0][0]} — 읽는 사람이 듣고 있는 글. 근거로 쓰지 않음`, c.page[0][1]);
+    if (T.said.length) out.push("", "[앞에서 말로 나눈 이야기]", ...T.said.slice(-8).flatMap(x => [`읽는 사람: ${x.q}`, `당신: ${x.a}`]));
+    if (now && now.text) out.push("", `[지금 듣던 곳] ${now.ref}: “${now.text}”(이 앱의 쉬운 번역에서 방금 읽던 문장)`);
+    out.push("", "[읽는 사람의 말]", q); return out.join("\n");
+  }
+  function tkState(v, msg){
+    T.s = v; tkMic.dataset.s = v; tkMic.innerHTML = v === "hear" ? STOP_IC : MIC_IC; tkMic.setAttribute("aria-label", v === "hear" ? "다 말했어요" : v === "say" ? "끊고 말하기" : v === "think" ? "그만두고 다시 말하기" : "말하기");
+    tkSt.textContent = msg || (v === "hear" ? "듣고 있어요. 말씀하세요." : v === "think" ? "생각하고 있어요…" : v === "say" ? (coarse() ? "" : dict && !dictBad ? "끊고 말하려면 스페이스" : "") : dict && !dictBad ? (coarse() ? "마이크를 누르고 이어서 말해 보세요." : "스페이스나 마이크를 누르고 이어서 말해 보세요.") : T.last ? "이어서 더 물어보세요." : "");
+    $("tk-deep").hidden = !T.last || v === "think" || v === "hear"; $("tk-go").textContent = T.held || (EAR.now && EAR.now()) ? "본문 이어 듣기" : "닫기";
+  }
+  const tkEnd = () => { tkLog.scrollTop = tkLog.scrollHeight; };
+  const tkP = (cls, text) => { const p = document.createElement("p"); p.className = cls; p.textContent = text || ""; tkLog.append(p); tkEnd(); return p; };
+  function tkWhere(){  // 어디를 두고 묻는지: 듣고 있으면 그 문장, 아니면 화면 가운데의 요점
+    const now = EAR.now && EAR.now(); let pt = now ? now.pt : null; if (!pt) for (const x of document.querySelectorAll(".pt")){ const r = x.getBoundingClientRect(); if (r.top < innerHeight * .5 && r.bottom > innerHeight * .2){ pt = x; break; } }
+    const bt = pt && pt.querySelector(".bt"), key = book.id + "|" + (pt ? pt.id : cur); let c = null;
+    if (now && bt && now.v) c = context({ el: bt, text: now.text, verses: [{ c: now.c, v: now.v }] }); else if (pt) c = context({ el: pt.querySelector(".d") || pt, text: "" }); else c = context(null);
+    if (now) now.ref = c.where; T.at = now; T.c = c; if (key !== T.pt || !T.t){ T.pt = key; T.t = null; } $("tk-h").textContent = "말로 묻기 · " + c.where;
+  }
+  function openTalk(){  // 마이크 단추나 Q에서 곧바로 부른다(받아쓰기는 누른 그 순간에 시작해야 한다)
+    if (!sample || mode !== "claude") return; earStop(); T.held = !!(EAR.hold && EAR.hold()) || T.held; if (tk.hidden){ tkWhere(); tk.hidden = false; tkLog.replaceChildren(); T.last = ""; } clearSel(); fab.hidden = true;
+    const typed = !dict || dictBad; tkForm.hidden = !typed; tkMic.hidden = typed; tkMic.parentElement.classList.toggle("nomic", typed); if (typed){ tkState("", dictBad ? "" : "자판의 마이크를 누르고 말해 보세요."); tkIn.value = ""; tkIn.focus({ preventScroll: true }); } else { tk.focus({ preventScroll: true }); hearNow(); }
+  }
+  function hush(){ T.n++; clearTimeout(T.quiet); if (T.ctl) T.ctl.abort(); T.ctl = null; if (T.r) T.r.stop(); T.r = null; if (T.s === "hear"){ if (T.live) T.live.remove(); T.live = null; dict.stop().catch(() => {}); } tkLog.querySelectorAll(".on").forEach(x => x.classList.remove("on")); }
+  function closeTalk(go){ if (tk.hidden) return; hush(); tkState(""); tk.hidden = true; T.held = false; try { document.activeElement.blur(); } catch (_) {} if (go && EAR.resume) EAR.resume(); }
+  const DBAD = { not_granted: "마이크를 쓰지 못하게 되어 있어요. 아래 칸에 적어 물어보세요.", unavailable: "이 화면에서는 마이크를 쓸 수 없어요. 아래 칸에 적어 물어보세요." };
+  function dictFail(code){
+    if (code === "unavailable" && dictKo){ dictKo = false; tkState("", "우리말 받아쓰기를 켜지 못했어요. 한 번 더 눌러 주세요."); return; }
+    if (DBAD[code]){ dictBad = true; tkForm.hidden = false; tkMic.hidden = true; tkMic.parentElement.classList.add("nomic"); root.removeAttribute("data-mic"); tkState("", DBAD[code]); return; }
+    tkState("", code === "stopped" || code === "dismissed" ? "" : code === "rate_limited" ? "마이크가 다른 데서 쓰이고 있어요. 잠시 뒤 다시 눌러 주세요." : "마이크를 켜지 못했어요. 다시 눌러 주세요.");
+  }
+  function hearNow(){  // 듣기 시작
+    hush(); const my = T.n; T.words = T.part = ""; T.live = tkP("tk-q live", "…"); tkState("hear", "마이크를 켜는 중이에요…"); wait(15000);
+    dict.start(dictKo ? { language: "ko" } : {}).then(() => { if (T.n === my && T.s === "hear") tkState("hear"); }, e => { if (T.n !== my) return; clearTimeout(T.quiet); if (T.live) T.live.remove(); T.live = null; dictFail(e && e.code); });
+  }
+  const wait = ms => { clearTimeout(T.quiet); T.quiet = setTimeout(heard, ms); };  // 말이 그치면 다 말한 것으로
+  function showWords(){ if (!T.live) return; const t = (T.words + (T.part ? " " + T.part : "")).replace(/\s+/g, " ").trim(); T.live.textContent = t || "…"; T.live.classList.toggle("live", !!T.part || !t); tkEnd(); }
+  async function heard(){  // 다 들었다: 마지막 말까지 받아 묻는다
+    if (T.s !== "hear") return; clearTimeout(T.quiet); const my = T.n; T.s = "end"; await dict.stop().catch(() => {}); if (T.n !== my) return;
+    const q = (T.words || T.part).replace(/\s+/g, " ").trim(), p = T.live; T.live = null; if (!q){ if (p) p.remove(); tkState("", "말소리를 듣지 못했어요. 다시 눌러 말해 보세요."); return; }
+    if (p){ p.textContent = q; p.classList.remove("live"); } T.words = T.part = ""; told(q, p);
+  }
+  const GO = /^(?:(?:네|예|응|그래|아|이제|고마워|고마워요|고맙습니다|감사합니다|알겠어|알겠어요|알겠습니다|됐어|됐어요|좋아|좋아요)[\s,.!]*)*(?:계속|이어서?|마저|다시)?\s*(?:본문(?:을)?\s*)?(?:계속|이어서?|마저)?\s*(?:읽어|들려|재생해?|들을게|듣자|들을래|계속해|계속)(?:\s*(?:줘|줘요|주세요|주라|요))?[\s.!]*$/;
+  function told(q, p){ if (GO.test(q) && EAR.now && EAR.now()){ closeTalk(true); return; } reply(q, p); }
+  const HMM = ["네, 잠깐만요.", "음, 그 대목을 한번 볼게요.", "잠시만요, 본문을 다시 볼게요."]; let hmm = 0;
+  async function reply(q, p){
+    hush(); const my = T.n, live = () => T.n === my && !tk.hidden; if (!p) tkP("tk-q", q); const a = tkP("tk-a", ""), spans = [], lines = []; let done = 0, full = "", over = false, r = null;
+    tkState("think"); const ctl = T.ctl = new AbortController(), c = T.c, now = T.at;
+    const voice = () => r || !EAR.ok ? r : (T.r = r = EAR.read({
+      at(i){ if (T.r !== r) return; const e = lines[i]; spans.forEach(x => x.classList.toggle("on", x === e)); if (e){ if (T.s !== "say") tkState("say"); const b = e.getBoundingClientRect(), l = tkLog.getBoundingClientRect(); if (b.bottom > l.bottom || b.top < l.top) tkLog.scrollTop += b.top - l.top - 30; } },
+      state(){}, end(why){ if (T.r !== r) return; T.r = null; spans.forEach(x => x.classList.remove("on")); if (live() && over) tkState("", why || ""); }
+    }));
+    const put = (t, e) => { const v = voice(); if (v && T.r === v && spoken(t)){ lines.push(e); v.put([spoken(t)]); } };
+    const wipe = t => t.replace(/\[\[[^\]]*\]\]/g, "").replace(/[*#`_]/g, "").replace(/^\s*[-•]\s+/gm, "").replace(/\s+/g, " ").trimStart();
+    const eat = (t, end) => {  // 다 쓰인 문장까지 화면에 놓고 목소리에 맡긴다
+      const w = wipe(t); for (;;){ const m = w.slice(done).match(/^[\s\S]*?[.?!…]+[”’"')\]]*(?=\s|$)/); let x = m && (end || done + m[0].length < w.length) ? m[0] : ""; if (!x && end) x = w.slice(done); if (!x.trim()) break; done += x.length; const e = document.createElement("span"); e.textContent = x; a.append(e); spans.push(e); put(x.trim(), e); } full = w.trim(); if (!T.s || T.s === "think") tkEnd();
+    };
+    const hm = setTimeout(() => { if (live() && !done) put(HMM[hmm++ % HMM.length], null); }, 2600);
+    let res = null, err = null; try { const text = await talkText(c, now, q); if (!live()) return; res = await sample(text, { model: MODEL, modelTier: "complex", effort: "low", cache: false, signal: ctl.signal, onText: u => { if (live()){ if (!done) clearTimeout(hm); eat(u.text); } } }); } catch (e) { err = e || {}; }
+    clearTimeout(hm); const keep = (t, m) => { T.said.push({ q, a: t }); keepTalk(c, q, t, m); }; if (!live()){ if (full) keep(full + " …", "말로 나눈 빠른 답(듣다가 끊음)"); return; } T.ctl = null; over = true;
+    if (err){ if (T.r) T.r.stop(); T.r = null; if (err.code === "cancelled"){ tkState(""); return; } if (!full) a.remove(); if (HIDE.includes(err.code)) mode = "copy"; tkState("", SAY[err.code] || "답을 받지 못했어요. 다시 물어보세요."); return; }
+    eat(res.text, true); if (T.r) T.r.close(); T.last = q; keep(full, res.modelApplied === MODEL ? `${MODEL_NAME} · 말로 나눈 빠른 답` : `${TIER[res.modelTierApplied] || "Claude"} · 말로 나눈 빠른 답`);
+    if (!T.r) tkState(""); else if (T.s !== "say") tkState("say");
+  }
+  const blockOf = t => { const b = []; for (let n = t.card; n && (n === t.card || !(n === selBox || n.classList.contains("ask-th"))); n = n.nextElementSibling) b.push(n); return b; };  // 창에서 그 대화가 차지한 것들
+  async function drawTalk(t, x, last){ const o = mk("ai", ""), els = [mk("me", x.q), o, ...(x.m ? [mk("model", `답한 모델: ${x.m}`)] : [])]; if (last) last.after(...els); else log.append(...els); await renderAnswer(o, x.a, x.w || [], []); wrapWords(o, ".srcs, .cite, .ear"); }
+  function keepTalk(c, q, a, m){  // 나눈 말을 ‘지난 대화’에(같은 요점에서 나눈 말은 한 대화로)
+    let t = T.t; const up = t && t.sid && threads.find(x => x.sid === t.sid); if (up) t = T.t = up; if (!t) t = T.t = newThread({ ...c, key: c.key + "|talk" }, { card: null });
+    t.asked++; if (![...jobs].some(j => j.t === t)) t.turns = []; remember(t, q, a, [], m, []); if (threads.includes(t)) drawTalk(t, t.qa[t.qa.length - 1], blockOf(t).pop());
+  }
+  async function deepTalk(){  // ‘글로 자세히’: 나눈 말을 묻는 창에 펼치고, 마지막 물음을 깊이 다시 묻는다
+    const t = T.t, q = T.last; if (!t || !q) return; hush(); closeTalk(false);
+    if (threads.includes(t)){ if (t !== th) activate(t); expand(); } else { clearImg(); pgClear(); menu.hidden = true; dropCard(); log.append(selBox); t.card = selBox; th = t; threads.push(t); fillCard(t.c); expand(selBox); for (const x of t.qa) await drawTalk(t, x); }
+    askClaude(`“${q}” 하고 물은 것을 글로 더 자세히 알려 주세요.`, t);
+  }
+  const press = () => { if (T.s === "hear") heard(); else hearNow(); };
+  tkMic.addEventListener("click", e => { if (e.detail) tkMic.blur(); press(); }); $("tk-x").addEventListener("click", () => closeTalk(false)); $("tk-go").addEventListener("click", () => closeTalk(true)); $("tk-deep").addEventListener("click", deepTalk);
+  tkForm.addEventListener("submit", e => { e.preventDefault(); const q = tkIn.value.replace(/\s+/g, " ").trim(); if (!q) return; tkIn.value = ""; if (coarse()) tkIn.blur(); told(q); });
+  tkIn.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); tkForm.requestSubmit(); } }); tkIn.addEventListener("focus", () => { if (T.s === "say"){ hush(); tkState(""); } });
+  $("lb-mic").addEventListener("click", openTalk); EAR.talk = openTalk;
+  document.addEventListener("keydown", e => {  // 스페이스: 말하기·다 말했어요·끊고 말하기, Esc: 하던 것을 멈추고, 쉬고 있으면 닫기
+    if (tk.hidden || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return; const el = e.target instanceof Element ? e.target : document.body;
+    if (e.key === "Escape"){ e.preventDefault(); e.stopImmediatePropagation(); if (T.s){ hush(); tkState(""); } else closeTalk(false); }
+    else if (e.code === "Space" && !el.closest("textarea, input, button, a") && dict && !dictBad){ e.preventDefault(); if (!e.repeat) press(); }
+  }, true);
+  new MutationObserver(() => { if (!sheet.hidden) closeTalk(false); }).observe(sheet, { attributes: true, attributeFilter: ["hidden"] });
+  if (window.visualViewport) for (const ev of ["resize", "scroll"]) visualViewport.addEventListener(ev, () => { if (!tk.hidden) root.style.setProperty("--kb", Math.max(0, Math.round(innerHeight - visualViewport.height - visualViewport.offsetTop)) + "px"); });  // 자판이 올라오면 그 위로
+  // 묻는 창의 마이크: 말하면 질문 칸에 적힌다. 보내기는 ‘묻기’로
+  const askMic = $("ask-mic"); let taking = false; const pen = v => { taking = v; askMic.setAttribute("aria-pressed", v); askMic.setAttribute("aria-label", v ? "그만 듣기" : "말로 적기"); };
+  askMic.addEventListener("click", () => { if (taking){ dict.stop().catch(() => {}); return; } earStop(); pen(true); dict.start(dictKo ? { language: "ko" } : {}).catch(e => { pen(false); const k = e && e.code; if (DBAD[k]){ dictBad = true; root.removeAttribute("data-mic"); } if (k !== "stopped" && k !== "dismissed") toast(DBAD[k] ? "이 화면에서는 마이크를 쓸 수 없어요" : "마이크를 켜지 못했어요. 다시 눌러 주세요."); }); });
+  (async () => {
+    await ready; if (!sample) return; root.toggleAttribute("data-talk", true); try { dict = await window.claude.use("dictation"); } catch (_) { dict = null; } if (!dict) return; root.toggleAttribute("data-mic", true);
+    dict.onPartial(e => { if (T.s !== "hear") return; T.part = e.text || ""; showWords(); if (T.part) wait(2600); });
+    dict.onFinal(e => { if (taking){ input.value = (input.value + e.text).replace(/^\s+/, ""); return; } if (T.s !== "hear" && T.s !== "end") return; T.words += e.text; T.part = ""; showWords(); if (T.s === "hear" && T.words.trim()) wait(1500); });
+    dict.onState(e => { if (e.state !== "idle") return; if (taking) pen(false); if (T.s !== "hear") return; if (e.reason === "viewer_stopped" || e.reason === "time_limit") heard(); else if (e.reason && e.reason !== "stopped" && T.live && T.words){ heard(); } else if (e.reason && !["stopped", "not_granted", "unavailable", "dismissed"].includes(e.reason)){ hush(); tkState("", e.reason === "hidden" ? "" : "마이크가 끊겼어요. 다시 눌러 주세요."); } });
+  })();
 
   // ── 앱을 닫았다 다시 열어도 받지 못한 답을 이어서 받기(사용자 요청 12/02, 스크린샷: “이렇게 앱 껐다 키니까 이렇게 나와”) ──
   // 앱을 닫으면 페이지가 처음부터 다시 열려 기다리던 질문이 사라졌다. 물을 때 질문과 그 본문(맥락)을 이 기기(localStorage)에 적어 두고,
@@ -3130,7 +3301,12 @@ const pen = (() => {
     return self;
   })();
  // AI의 답을 읽을 때 쓰는 것들
-  let earR = null; Object.assign(EAR, { read: f => earR = tts.read(real(rate), f), times: tts.times, rate: () => real(rate), turn(){ turnRate(true); if (earR) earR.rate(real(rate)); } });
+  let earR = null; Object.assign(EAR, { read: f => earR = tts.read(real(rate), f), times: tts.times, rate: () => real(rate), turn(){ turnRate(true); if (earR) earR.rate(real(rate)); },
+    now(){  // 지금 듣는(멈춘) 문장: 요점, 글, 장과 절
+      if (!V || !V.pg || !V.d) return null; const i = Math.max(on, 0), g = V.G.find(x => i < x.z) || V.G[0], w = V.d.L.slice(0, i + 1).findLast((x, k) => k > 1 && x[0] !== ""), [a, z] = w ? String(w[0]).includes(":") ? w[0].split(":").map(Number) : [V.n, +w[0]] : [V.n, 0];
+      return { pt: document.getElementById(`p${V.n}-${V.k || 1}`), text: g ? V.d.L.slice(g.a, g.z).map(q => q[1]).join(" ") : "", c: a, v: z };
+    },
+    hold(){ if (!V || au.paused) return false; want = false; au.pause(); return true; }, resume(){ if (V && au.paused) toggle(); } });
   const mine = b => solo(b) ? "cl" : !(tts.known && !tts.ok) ? who : "so", NAME = { cl: "클로드", so: "소희" };  // 그 책을 읽을 목소리
   const voice = () => V && V.pg ? (au === tts ? "cl" : "so") : mine(book.id);  // 지금 읽는(멈춰 있으면 읽을) 목소리
   const corner = () => { const touch = navigator.maxTouchPoints > 0; document.documentElement.toggleAttribute("data-corner", (touch && !lb.hidden && voice() === "cl") || (tts.used && (tts.told ? tts.drawn : touch))); };  // 화면 오른쪽 아래에 기기의 소리 단추가 뜰 자리를 비운다. 한 번 켠 단추는 읽기를 끝내도 남아 있을 수 있어서 그대로 비워 둔다
@@ -3336,10 +3512,10 @@ const pen = (() => {
     if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "Escape" && !lbSet.hidden){ e.preventDefault(); e.stopImmediatePropagation(); setOpen(false); lbWay.focus(); return; }
     if (!lb.hidden){  // 본문을 듣는 동안(12/24 사용자 요청: “이거 키보드로도 움직일 수 있게 해주고”). 글자 단추는 e.code로 보아 한글 자판에서도 된다
-      const T = e.target instanceof Element ? e.target : document.body, c = e.code; if (!$("ask").hidden || !$("vw").hidden || T.closest("input, textarea, select")) return;
+      const T = e.target instanceof Element ? e.target : document.body, c = e.code; if (!$("ask").hidden || !$("vw").hidden || !$("tk").hidden || T.closest("input, textarea, select")) return;
       if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End)$/.test(e.key)){ if (V && V.pg) moved(); return; }
       const f = c === "Space" ? !T.closest("button, a, summary") && (() => { if (!e.repeat) toggle(); }) : c === "ArrowLeft" || c === "ArrowRight" ? () => skip(c === "ArrowLeft" ? -1 : 1) : c === "Comma" || c === "Period" ? () => stepRate(c === "Comma" ? -1 : 1) : c === "KeyG" ? () => { if (!e.repeat) setOpen(lbSet.hidden); }
-        : e.key === "Escape" && $("ask-menu").hidden ? () => { quit(); } : null;
+        : c === "KeyQ" && root.hasAttribute("data-talk") ? () => { if (!e.repeat) EAR.talk(); } : e.key === "Escape" && $("ask-menu").hidden ? () => { quit(); } : null;
       if (f){ e.preventDefault(); if (e.key === "Escape") e.stopImmediatePropagation(); f(); } return;
     }
     if (ly.hidden) return;
@@ -3353,7 +3529,7 @@ const pen = (() => {
   // ── 본문 안에서 듣기(V.pg) ──
   // 줄마다 화면의 그 글자 자리들(V.C[줄] = [[글 조각, 번째]…])과 어절의 구간(V.W[줄] = [[시작, 끝]…])을 찾아 두고, 때에 맞춰 어절마다 표시한다.
   // 글을 감싸거나 옮기지 않아서 절을 눌러 고르기, 복사, AI 질문이 그대로 된다. 소리(voice.js)의 줄은 화면에 놓인 요점 차례대로다(tools/voice/mix.py의 PAGE)
-  const LET = /[가-힣0-9A-Za-z]/, HL = !!(window.CSS && CSS.highlights && window.Highlight), WAYS = ["pencil", "crayon", "nib"], LEADS = [730, 550, 570, 600, 650, 700, 710, 720, 740, 750, 800, 850, 900];  // 표시(밑줄 셋과 글자색 ink)와, 표시가 목소리보다 앞서는 때(ms, 듣는 빠르기와 상관없이). 첫째가 처음 값(12/24 사용자가 고른 것: 클로드 ‘또렷함’, 연필, “0.73초로 일단 하자”)
+  const LET = /[가-힣0-9A-Za-z]/, HL = !!(window.CSS && CSS.highlights && window.Highlight), WAYS = ["pencil", "crayon", "nib"], LEADS = [730, 550, 570, 600, 650, 700, 710, 720, 740, 750, 760, 770, 780, 790, 800, 810, 820, 830, 840, 850, 900];  // 표시(밑줄 셋과 글자색 ink)와, 표시가 목소리보다 앞서는 때(ms, 듣는 빠르기와 상관없이). 첫째가 처음 값(12/24 사용자가 고른 것: 클로드 ‘또렷함’, 연필, “0.73초로 일단 하자”)
   let { way, lead } = store.get("gospels.listen.line", null) || {}; if (!WAYS.includes(way) && !(HL && way === "ink")) way = WAYS[0]; if (!LEADS.includes(lead)) lead = LEADS[0];
   const dye = HL ? [1, 2, 3].map(i => { const h = new Highlight(); CSS.highlights.set("ls-" + i, h); return h; }) : [];
   let st = "stop", wd = -1, ownEnd = 0, own = false, sayT = 0, hold = false, gl = 0, gy = 0, gf = false, live = [];
@@ -3538,7 +3714,7 @@ const pen = (() => {
   }
   lbPlay.addEventListener("click", toggle); $("lb-x").addEventListener("click", () => quit());
   lb.addEventListener("click", e => { const k = e.detail && e.target instanceof Element && e.target.closest("button"); if (k) k.blur(); });  // 마우스로 누른 단추에 포커스가 남으면 스페이스가 그 단추를 또 누른다
-  if (matchMedia("(hover:hover) and (pointer:fine)").matches) for (const [k, t] of [["b10", "10초 뒤로 (←)"], ["play", "재생·멈춤 (스페이스)"], ["f10", "10초 앞으로 (→)"], ["rate", "읽는 빠르기 (, .)"], ["way", "목소리와 표시 (G)"], ["x", "듣기 끝내기 (Esc)"]]) $("lb-" + k).title = t;
+  if (matchMedia("(hover:hover) and (pointer:fine)").matches) for (const [k, t] of [["b10", "10초 뒤로 (←)"], ["play", "재생·멈춤 (스페이스)"], ["f10", "10초 앞으로 (→)"], ["rate", "읽는 빠르기 (, .)"], ["way", "목소리와 표시 (G)"], ["mic", "멈추고 말로 묻기 (Q)"], ["x", "듣기 끝내기 (Esc)"]]) $("lb-" + k).title = t;
   // 표시 고르기: 막대의 ‘가’를 누르면 위로 펼쳐진다. 들으면서 바꿔 볼 수 있고, 고른 것은 이 기기에 남는다
   const lbWay = $("lb-way"), lbSet = $("lb-set"); if (!HL) $("lb-ways").querySelector('[data-k="ink"]').remove();
   const mark = (i, k) => { i.querySelector(".pen")?.remove(); if (WAYS.includes(k) && i.offsetWidth) pen(i, [{ t: 0, e: 1, x: 1, x1: i.offsetWidth - 1, y: 0, h: i.offsetHeight - 4 }], k, 5).to(1e4); };  // 단추의 글에도 그 결로 그어 보여 준다
