@@ -2832,7 +2832,7 @@ if (!route()) {
     const me = {
       push(x){ R.push([Math.round(Date.now() / 1000), ...x].join()); R = R.slice(-300); dirty = true; if (now() - last > 60000) me.keep(); },
       async keep(){ if (!dirty || busy) return; dirty = false; busy = true; last = now(); store.set("gospels.listen.log", R);
-        try { const [d, u] = await Promise.all([window.claude.use("db"), window.claude.use("user")]), id = d && u ? await u.id() : null; if (id) await d.doc(`data/users/${id}/listen-${navigator.maxTouchPoints > 0 ? "phone" : "pc"}`).set({ v: 1, fit: store.get("gospels.listen.fit", null), span: store.get("gospels.listen.span", 0), rows: R }); } catch (_) {} busy = false; }
+        try { const [d, u] = await Promise.all([window.claude.use("db"), window.claude.use("user")]), id = d && u ? await u.id() : null; if (id) await d.doc(`data/users/${id}/listen-${navigator.maxTouchPoints > 0 ? "phone" : "pc"}`).set({ v: 1, fit: store.get("gospels.listen.fit", null), span: store.get("gospels.listen.join", 0), rows: R }); } catch (_) {} busy = false; }
     };
     return me;
   })();
@@ -2850,8 +2850,8 @@ if (!route()) {
   const tts = (() => {
     const E = new EventTarget(), emit = n => E.dispatchEvent(new Event(n)), VOICE = "glassy", HOLD = 500, GAP = 700, W = new Trail(), TOUCH = navigator.maxTouchPoints > 0, APP = TOUCH && /; wv\)/.test(navigator.userAgent);  // APP: 안드로이드 앱 안의 화면. VOICE: ‘또렷함’. 여성으로 알려진 이름이다. 대지 않으면 남성으로 알려진 buttery로 읽을 수 있다. HOLD: 이만큼 때를 알려 주지 않으면 소리가 멈춘 것으로 본다. GAP: 요점과 요점 사이에 더 쉬는 때(ms). W: 듣는 줄에서의 자리
     let T = null, s = "idle", on = false, seq = 0, left = 0, sent = 0, base = 0, rest = 0, no = null, begun = false, born = 0, timer = 0, tail = 0, B = [], src = "", p = 1, airy = true;  // s: 기기가 알려 준 모습. B: 맡긴 줄들 { a–z: 문장의 범위, S: 문장 길이의 합, say: 글, key: known의 이름, gap: 앞에서 더 쉰다 }. sent: 여기 앞 문장까지 맡겼다. left: 맡기고 다 듣지 못한 묶음. rest: 이때까지는 더 맡기지 않는다
-    let i = 0, m = 0, ms = 0, mt = 0, took = 0, since = 0, slip = [0, 0], late = [];  // i: 듣는 줄. m: 그 줄에서 들은 만큼(빠르기 1로 잰 ms). took: 그 줄에 든 때. slip: 그 줄에서 멈칫한 횟수와 때. late: 요즘 여덟 줄이 끊겼는지
-    let span = lim(+store.get("gospels.listen.span", 0) || 0, 7000, 24000), known = store.get("gospels.listen.len", null) || {};  // span: 한 줄의 길이(ms). known: 끝까지 들어 본 줄들의 길이(ms)
+    let i = 0, m = 0, ms = 0, mt = 0, took = 0, since = 0, slip = [0, 0], late = [];  // i: 듣는 줄. m: 그 줄에서 들은 만큼(빠르기 1로 잰 ms). took: 그 줄에 든 때. slip: 그 줄에서 멈칫한 횟수와 때. late: 요즘 여덟 줄에서 다음 줄이 늦었는지
+    let span = lim(+store.get("gospels.listen.join", 0) || 0, 7000, 24000), known = store.get("gospels.listen.len", null) || {};  // span: 한 줄의 길이(ms). known: 끝까지 들어 본 줄들의 길이(ms)
     const FIT = VOICE + 2, F = (o => { const f = { r: lim(+o.r || 1, .5, 1.7), c: lim(+o.c || 200, 40, 600), h: lim(+o.h || 200, 0, 1200), g: lim(+o.g || 200, 60, 1200), q: lim(+o.q || 200, 0, 2500) }, w = [o.r ? .04 : .08, o.r ? .08 : .12, o.g ? .08 : .15].map(v => v ** -2); f.A = w.map((v, i) => w.map((_, j) => i === j ? v : 0)); f.b = [w[0] * f.r, w[1] * f.c / 1000, w[2] * f.g / 1000]; f.sure = !!o.q; return f; })((o => o && o.v === FIT ? o : {})(store.get("gospels.listen.fit", null)));
     const size = j => V.G[j].s, len = k => fit(k).T;
     function fit(k){  // 줄 k의 어림: 문장마다의 [처음, 끝](E)과 다음 줄까지의 길이(T). 한 번 쓴 어림은 그 줄이 끝날 때까지 바꾸지 않는다(밑줄이 뒤로 가지 않게)
@@ -2887,9 +2887,9 @@ if (!route()) {
       const M = F.A.map((r, i) => [...r, F.b[i]]); for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) if (k !== i){ const q = M[k][i] / M[i][i]; for (let j = i; j < 4; j++) M[k][j] -= q * M[i][j]; } const [r, c, g] = M.map((r, i) => r[3] / r[i]);
       F.r = lim(r, .5, 1.7); F.c = lim(c * 1000, 40, 600); F.g = lim(g * 1000, 60, 1200); if (B[i + 1] && B[i + 1].gap){ F.q += (lim(h, 0, 2500) - F.q) * (F.sure ? .4 : 1); F.sure = true; V.T = hops(V.d); } else F.h += (lim(h, 0, 1200) - F.h) * .35; store.set("gospels.listen.fit", { v: FIT, r: +F.r.toFixed(3), c: Math.round(F.c), h: Math.round(F.h), g: Math.round(F.g), q: F.sure ? Math.round(F.q) : 0 });
     }
-    function told(gap){  // 줄 하나를 마칠 때마다 매끄러웠는지 적고, 여덟 줄에 두 번 넘게 끊기면 앞으로 맡길 줄을 더 길게 잇는다
+    function told(gap){  // 줄 하나를 마칠 때마다 매끄러웠는지 적고, 여덟 줄에 두 번 다음 줄의 소리가 1.2초 넘게 늦으면(요점 사이는 1.9초) 앞으로 맡길 줄을 더 길게 잇는다. 줄 안에서 멈칫하는 것은 줄의 길이와 상관이 없어서 세지 않는다(12/24)
       const b = B[i]; if (!b) return; diary.push([V.n, b.a, b.z - b.a, Math.round(b.S), Math.round(m), Math.round(gap), slip[0], Math.round(slip[1]), p, ...jam.map(Math.round)]); jam = [0, 0, 0, 0];
-      late = [...late, gap > 1200 || slip[1] > 300 ? 1 : 0].slice(-8); if (late.filter(Boolean).length >= 2 && span < 24000){ span = Math.min(24000, span * 1.5); late = []; store.set("gospels.listen.span", span); }
+      late = [...late, gap > (B[i + 1] && B[i + 1].gap ? 1200 + GAP : 1200) ? 1 : 0].slice(-8); if (late.filter(Boolean).length >= 2 && span < 24000){ span = Math.min(24000, span * 1.5); late = []; store.set("gospels.listen.join", span); }
     }
     // 줄의 소리가 다 나오면 다음 줄이 시작할 때까지 때를 더 알려 주지 않는다. 어림한 끝이 가까운데(0.7초 안) 0.18초 넘게 소식이 없으면 다 나온 것으로 보고(over), 그때부터 쉼을 센다. 앞에서 더 쉬는 줄(gap)은 첫소리가 날 때까지 0에서 기다린다
     const over = n => m > len(i) - B[i].h - 700 && n - mt > 180, hold = n => over(n) ? 1500 : HOLD, ready = () => s === "speaking" && begun && (m || !B[i].gap);
