@@ -2,7 +2,7 @@
 #   python say.py mrk nar|jes 씨앗 몇번 [장…] → cast/sy/토막.씨앗-번호.npy
 import sys; H='/home/user/job-scout/'; sys.path[:0]=['.',H+'tools/voice/cast']
 from voices import *; import parts as P
-D='cast/sy'; NAR=(H+'tools/voice/pick/ref/d2.flac','그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.” 제자들은 사람들을 남겨 두고, 배에 타고 계신 예수님을 그대로 모시고 떠났습니다. 다른 배들도 함께 갔습니다.')
+D='cast/sy'; NAR=('/home/user/job-scout/tools/voice/pick/ref/d2.flac','그날 저녁이 되자 예수님께서 제자들에게 말씀하셨습니다. “호수 건너편으로 가자.” 제자들은 사람들을 남겨 두고, 배에 타고 계신 예수님을 그대로 모시고 떠났습니다. 다른 배들도 함께 갔습니다.')
 def codes(y):
     from qwen_tts import Qwen3TTSTokenizer
     t=Qwen3TTSTokenizer.from_pretrained(MD+'Base/speech_tokenizer',device_map='cpu',dtype=torch.float32)
