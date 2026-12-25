@@ -1,5 +1,5 @@
 # 예수님 말고 다른 사람들의 대사: 줄마다 배역과 마음을 적은 설명으로 씨앗을 바꿔 여러 번 만들고, 받아쓰기가 맞고 그 사람의 다른 대사와 목소리가 닮은 것을 고른다.
-#   python lines.py mrk 씨앗… → cast/ln/토막.씨앗-번호.npy · python lines.py mrk pick → cast/lines-mrk.json {토막: 고른 이름}, cast/anchor.json {사람: 목소리 벡터}
+#   python lines.py mrk 씨앗… → cast/ln/토막.씨앗-번호.npy (ONLY=토막,토막… 이면 그 대사만) · python lines.py mrk pick → cast/lines-mrk.json {토막: 고른 이름}, cast/anchor.json {사람: 목소리 벡터}
 import sys; H='/home/user/job-scout/'; sys.path[:0]=['.',H+'tools/voice/cast']
 from voices import *; import parts as P, collections
 b=sys.argv[1]; C=P.cast(b); D='cast/ln'
@@ -7,7 +7,7 @@ LAY={'mob':3}  # 여럿이 함께 외치는 대사는 목소리를 겹친다
 def items(): return [p for n in range(1,P.NCH[b]+1) for p in P.parts(b,n) if p['who'] not in ('nar','jes')]
 def one(p,w=None): w=w or p['who']; return desc(C.WHO[w],C.MIND[p['mind']])
 if __name__=='__main__' and sys.argv[2]!='pick':
-    I=items(); K=4
+    I=items(); K=4; ON=set(os.environ.get('ONLY','').split(','))-{''}; I=[p for p in I if not ON or p['id'] in ON]  # ONLY=토막,토막…: 그 대사만 새로
     for sd in map(int,sys.argv[2:]): design([(f"{p['id']}.{sd}-{i}",p['txt'],one(p)) for p in I for i in range(K)],sd,D,maxr=8)
 elif __name__=='__main__':
     from roles import SAME; AN={k:np.array(v) for k,v in json.load(open('cast/anchor.json')).items()} if os.path.exists('cast/anchor.json') else {}  # 앞 책에서 정한 사람마다의 목소리(책이 달라도 같은 사람은 같은 목소리)
