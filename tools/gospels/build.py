@@ -111,11 +111,12 @@ for b in BOOKS:
         raw = open(vp, encoding='utf-8').read().strip(); meta['voice'] = {n: round(v['d'] / 1000) for n, v in json.loads(raw).items()}
         open(f'{REPO}/data/{b["id"]}/voice.js', 'w', encoding='utf-8').write(f'// {b["name"]} 듣기: 장마다 읽는 줄과 어절 시각(ms). tools/gospels/build.py가 content/{b["id"]}/voice.json에서 만듭니다.\ngospelVoice("{b["id"]}", {raw});\n')
         meta['sound'] = 1  # 소희의 소리 파일이 있는 책. 나머지 책은 클로드 목소리로만 듣고, 시각은 화면의 본문에서 그 자리에서 셈한다(template.html의 reckon)
-        cp = f'{REPO}/content/{b["id"]}/cast.json'  # 영화처럼: 등장인물마다 다른 목소리(tools/voice/cast/mix.py가 만든다). 줄과 어절은 voice.json과 같고 때만 다르다. 소리는 voice/책c-장.mp3
-        if os.path.exists(cp):
+        cp = f'{REPO}/content/{b["id"]}/cast.json'  # 영화처럼: 등장인물마다 다른 목소리(tools/voice/cast/mix.py가 만든다). 줄과 어절은 voice.json과 같고 때만 다르다. 소리는 아티팩트 assets에 있고 그 자리는 cast_assets.json에 적는다(크기 때문에 버전의 파일로 두지 않는다). CAST=local로 만들면 시험용으로 voice/책c-장.mp4를 튼다
+        reel = json.load(open(f'{HERE}/cast_assets.json', encoding='utf-8')).get(b['id'], {}) if os.environ.get('CAST') != 'local' else {str(n): f'voice/{b["id"]}c-{n:02d}.mp4' for n in range(1, len(meta["voice"]) + 1)}
+        if os.path.exists(cp) and len(reel) == len(meta["voice"]):
             raw = open(cp, encoding='utf-8').read().strip(); D = json.loads(raw); V = json.load(open(vp, encoding='utf-8')); meta['cast'] = {n: round(v['d'] / 1000) for n, v in D.items()}
             for n in V: assert [len(x[2]) for x in V[n]['L']] == [len(t) for t in D[n]['T']], f'{cp}: {n}장의 어절 수가 voice.json과 다름'
-            open(f'{REPO}/data/{b["id"]}/cast.js', 'w', encoding='utf-8').write(f'// {b["name"]} 듣기 ‘영화처럼’: 장마다 줄의 어절 시각(ms). tools/gospels/build.py가 content/{b["id"]}/cast.json에서 만듭니다.\ngospelCast("{b["id"]}", {raw});\n')
+            open(f'{REPO}/data/{b["id"]}/cast.js', 'w', encoding='utf-8').write(f'// {b["name"]} 듣기 ‘영화처럼’: 장마다 줄의 어절 시각(ms). tools/gospels/build.py가 content/{b["id"]}/cast.json에서 만듭니다.\ngospelCast("{b["id"]}", {raw}, {json.dumps(reel, separators=(",", ":"))});\n')
     else: meta['voice'] = secs  # 단추의 ‘약 몇 분’에 쓰는 어림(초)
     sp = f'{REPO}/content/{b["id"]}/scene.py'  # 장면 연출(12/24): 절마다 배경 소리·빛·감각 한 줄. 소리는 아티팩트의 sound/이름.mp3
     if os.path.exists(sp):
@@ -127,7 +128,11 @@ for b in BOOKS:
             return B, o
         def row(v, l, q, t): B, o = bed(q); return [v, l, B, t] + ([o] if o else [])
         def cue(c): assert c[2][0] == '=' or not SND[c[2]]['loop'], f'{sp}: 한 번 나는 소리가 아님 {c}'; used.add(c[2]); return list(c[:4]) + ([scene_opt.opt(c[4])] if len(c) > 4 else [])
-        X = {ch: {'s': [row(*x) for x in m['S'][ch]], 'c': [cue(c) for c in m['C'].get(ch, [])]} | ({'b': [list(x) for x in m['B'][ch]]} if m.get('B', {}).get(ch) else {}) for ch in m['S']}
+        def turn(L):  # 옷자락 소리는 자주 나므로 셋을 돌려 쓴다
+            R = [c for c in L if c[2] == 'robe']
+            for i, c in enumerate(R): c[2] = ('robe', 'robe2', 'robe3')[i % 3]; used.add(c[2])
+            return L
+        X = {ch: {'s': [row(*x) for x in m['S'][ch]], 'c': turn([cue(c) for c in m['C'].get(ch, [])])} | ({'b': [list(x) for x in m['B'][ch]]} if m.get('B', {}).get(ch) else {}) for ch in m['S']}
         cp = f'{REPO}/content/{b["id"]}/cast.py'  # 배역표(12/24): 화면 차례의 따옴표마다 누가 어떤 마음으로 말하는지. w: ['이름|마음' 또는 0…], h: 작은따옴표 안의 속말 {절: '이름|마음'}
         if os.path.exists(cp):
             c = runpy.run_path(cp); tag = lambda s: 0 if s == '-' else (lambda a, l: f"{c['WHO'][a[0]][0]}|{l or c['MIND'][a[1]][0]}")(s.split('/')[0].split(), s.partition('/')[2])

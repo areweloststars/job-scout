@@ -3093,15 +3093,15 @@ const pen = (() => {
 })();
 // 장면 연출(12/24 사용자 요청: “본문에 나온 배경을 너가 분석해서 필요한 상황을 사운드로 너가 연출해줘 … 청각과 시각 효과를 통해서 오감으로 생생하게 성경 구절을 경험하고”)
 // 듣는 동안 읽는 절에 맞춰 배경 소리, 낱말에서 한 번 나는 소리, 화면의 빛, 감각 한 줄을 바꾼다. 무엇을 언제 낼지는 content/{책}/scene.py가 정하고, 소리는 sound/에 있다(tools/sound/make.py가 만든다)
-//   get(책) 연출표 받기 · set(책, 장, 시각표) 장을 놓기 · step(때) 지금 읽는 자리(ms) · run(참/거짓) 소리 내기와 멈추기 · end() 걷기 · wake() 누른 순간에 소리 길 열기 · pick(이름, 값) 고른 것 바꾸기 · taste(이름) 그 크기로 들려주기
+//   get(책) 연출표 받기 · set(책, 장, 시각표, 배) 장을 놓기(배: 목소리마다 소리의 크기를 맞춘다) · step(때) 지금 읽는 자리(ms) · run(참/거짓) 소리 내기와 멈추기 · end() 걷기 · wake() 누른 순간에 소리 길 열기 · pick(이름, 값) 고른 것 바꾸기 · taste(이름) 그 크기로 들려주기
 // 영화관처럼(12/26 사용자 요청: “배경음효과 음향 조절가능하게 … 상황에 맞게 다양하고 정교하게 … 마치 영화관에서 음향 나오는 것처럼 몰두할 수 있게”)
 //   크기는 배경·효과음(·음악)을 막대로 따로. 배경은 같은 소리를 다른 자리에서 둘 틀어 양옆으로 넓히고, 말이 쉬는 틈에 살아났다가 말이 시작되기 직전에 물러난다
 //   효과음은 왼쪽·오른쪽과 멀고 가까움, 그 자리(집·회당·굴·마당·산)의 울림을 갖는다. 장면마다 정해 둔 작은 소리(x)는 때와 자리를 바꿔 가며 드문드문 난다
 const STAGE = (() => {
   const data = {}, AC = window.AudioContext || window.webkitAudioContext, sky = $("sky"), cap = $("lb-sc"), tag = $("lb-sp"), BED = .35, HIT = .7;  // BED·HIT: 연출표의 1과 0dB이 이 크기다. 처음에는 소희 목소리에 맞춰 보통을 1로 두었는데, 클로드 목소리가 묻힌다고 하셔서(12/24) 배경 10dB·한 번 나는 소리 13dB 줄이고, 말소리가 놓이는 높이(1–4kHz)를 더 비웠다
-  const LV = x => x > 0 ? .32 * (x / 50) ** 1.64 : 0, OLD = { off: 0, low: 30, mid: 50, high: 80 }, KEYS = ["bed", "hit", "mus"];  // 막대의 자리(0–100) → 크기. 50이 전의 ‘보통’, 30과 80이 ‘작게’와 ‘크게’
+  const LV = x => x > 80 ? .692 * (x / 80) ** 4.75 : x > 0 ? .32 * (x / 50) ** 1.64 : 0, OLD = { off: 0, low: 30, mid: 50, high: 80 }, KEYS = ["bed", "hit", "mus"];  // 막대의 자리(0–100) → 크기. 50이 전의 ‘보통’, 30과 80이 ‘작게’와 ‘크게’. 80을 넘으면 더 빨리 커져 100은 80의 세 배(영화관만큼)
   const own = store.get("gospels.listen.stage", null) || {}, was = own.vol in OLD ? OLD[own.vol] : 50, pc = v => typeof v === "number" && v >= 0 && v <= 100 ? Math.round(v) : was, set0 = { bed: pc(own.bed), hit: pc(own.hit), mus: pc(own.mus), light: own.light !== false, sense: own.sense !== false, names: own.names !== false };
-  let cx = null, amp, vol, bus, duck, swell, mdip, on = false, T = null, cur = -1, at = -1e9, nap = 0, side = 0, look = "", said = "", capT = 0, name = "", tagT = 0, hi = 0, rest = true, bits = [], room = ""; const got = new Map(), live = new Map(), shots = new Set(), rooms = {};
+  let cx = null, amp, gap, vol, bus, duck, hduck, swell, mdip, top = 1, on = false, T = null, cur = -1, at = -1e9, nap = 0, side = 0, look = "", said = "", capT = 0, name = "", tagT = 0, hi = 0, rest = true, bits = [], room = ""; const got = new Map(), live = new Map(), shots = new Set(), rooms = {};
   window.gospelScene = (b, d) => { data[b] = d; };
   const has = b => !!(byId[b] && byId[b].stage), off = () => !AC || !KEYS.some(k => set0[k]);
   function get(b){  // 연출표. 받지 못해도 듣기는 그대로 된다
@@ -3113,18 +3113,23 @@ const STAGE = (() => {
   function plot(b, n, d){  // 연출표를 이 목소리의 시각표에 맞춘다. S: 장면 [{ t, l 빛, b 소리들, c 한 줄 }…], C: 한 번 나는 소리 [{ t, s, g }…]
     const X = data[b] && data[b][n]; if (!X) return null; const L = d.L, S = [], C = [], at = new Map(); let k = null, last = -1;
     const K = L.map(([v], i) => { if (v !== "") k = String(v).includes(":") ? String(v) : `${n}:${v}`; if (k){ if (!at.has(k)) at.set(k, []); at.get(k).push(i); } return k; }), V0 = X.s.map(x => num(x[0]));
-    L.forEach((x, i) => { const v = num(K[i] || K.find(Boolean)); let j = 0; V0.forEach((a, q) => { if (a <= v) j = q; }); if (j !== last){ const [, l, b, c] = X.s[j]; S.push({ t: i ? Math.max(L[i - 1][2].at(-1) + 150, x[2][0] - 2400) : -1, l, b: b.map(([s, g, p]) => [s, g ** .75, p]), c, ...X.s[j][4] }); last = j; } });
+    L.forEach((x, i) => { const v = num(K[i] || K.find(Boolean)); let j = 0; V0.forEach((a, q) => { if (a <= v) j = q; }); if (j !== last){ const [, l, b, c] = X.s[j]; S.push({ t: i ? Math.max(L[i - 1][2].at(-1) + 150, x[2][0] - 2400) : -1, v: x[2][0], l, b: b.map(([s, g, p]) => [s, g ** .75, p]), c, ...X.s[j][4] }); last = j; } });
+    const find = (v, w) => {  // 그 절에서 그 낱말의 자리: [마디, 때]. 끝에 >가 붙은 낱말은 끝나는 때
+      const I = at.get(v); if (!I) return null; let all = ""; const M = []; for (const i of I) L[i][1].split(" ").forEach((x, j) => { for (const c of bare(x)){ all += c; M.push([i, j]); } });
+      const q = bare(w), f = all.indexOf(q), e = w.endsWith(">"); if (f < 0) return null; const [i, j] = M[e ? f + q.length - 1 : f]; return [i, L[i][2][j + (e ? 1 : 0)]];
+    };
     for (const [v, w, s, g, o] of X.c){
-      const I = at.get(v); if (!I) continue; let all = ""; const M = []; for (const i of I) L[i][1].split(" ").forEach((x, j) => { for (const c of bare(x)){ all += c; M.push([i, j]); } });
-      const q = bare(w), f = all.indexOf(q), e = w.endsWith(">"); if (f < 0) continue; const [i, j] = M[e ? f + q.length - 1 : f], t = L[i][2][j + (e ? 1 : 0)];
+      const y = find(v, w); if (!y) continue; const t = y[1];
       if (s[0] !== "=" || s === "=swell"){ C.push({ t: t + (o && o.w || 0), s, g: dB(g), o }); continue; }
-      const a = S.findLast(x => x.t <= t); S.splice(S.indexOf(a) + 1, 0, { ...a, t, b: [], x: null, cut: s === "=hush" ? 1.6 : .7 });  // 바람이 그치거나(=calm) 고요해지는(=hush) 때
+      const a = S.findLast(x => x.t <= t); S.splice(S.indexOf(a) + 1, 0, { ...a, t, b: [], x: null, cut: s === "=hush" ? 1.6 : .7 }); const z = S[S.indexOf(a) + 2]; if (z && z.t - t < 1500) z.t = Math.max(z.t, z.v - 250);  // 고요 바로 뒤의 장면은 말이 다시 시작될 때 들어온다
+       // 바람이 그치거나(=calm) 고요해지는(=hush) 때
     }
     // Q: 말하는 사람 [{ t, z, w: ‘이름|마음’ }…]. 화면 차례의 따옴표마다 하나씩(content/책/cast.py). 같은 사람의 말이 곧 이어지면 그대로 둔다
     const Q = [], W = X.w || [], H = X.h || {}; let q = 0, o = null;
     L.forEach((x, i) => { if (i < 2) return; const h = H[K[i]]; x[1].split(" ").forEach((w, j) => { if (w.includes("“") || (h && !o && w.includes("‘"))) o = { t: x[2][j], w: h && !w.includes("“") ? h : W[q++] }; if (o && /”/.test(w) || (o && h && /’[^’]*$/.test(w))){ o.z = x[2][j + 1]; const p = Q[Q.length - 1]; if (p && o.w && p.w === o.w && o.t - p.z < 2600) p.z = o.z; else if (o.w) Q.push(o); o = null; } }); });
     const V = []; for (const [, , w] of L){ const a = w[0], z = w[w.length - 1], p = V[V.length - 1]; if (p && a - p[1] < 420) p[1] = Math.max(p[1], z); else V.push([a, z]); }  // V: 말소리가 이어지는 동안. 이 사이의 틈에서 배경이 살아난다
-    return { S, C: C.sort((a, b) => a.t - b.t), Q, V, loop: data[b].loop };
+    const R = (X.b || []).map(([v, w, sec]) => [(find(v, w) || [-1])[0], sec]).filter(x => x[0] >= 0);  // R: 문장이 끝난 뒤 말을 더 쉬는 곳 [마디, 초]
+    return { S, C: C.sort((a, b) => a.t - b.t), Q, V, R, loop: data[b].loop };
   }
   // ── 소리 ──
   const now = () => cx.currentTime, ramp = (p, v, sec, t = now()) => { p.cancelScheduledValues(t); p.setTargetAtTime(v, t, sec / 3); };
@@ -3132,8 +3137,8 @@ const STAGE = (() => {
   function wake(){  // 누른 순간에 불러야 휴대폰이 소리를 내준다
     if (off()) return; if (!cx){ try { cx = new AC({ latencyHint: "playback" }); } catch (_) { return; }
       const lim = cx.createDynamicsCompressor(); lim.threshold.value = -12; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .2; lim.connect(node(.535, cx.destination));  // .535: 브라우저의 누르개가 스스로 5.4dB 키우는 것을 되돌린다
-      amp = node(0, lim); const gap = cx.createBiquadFilter(); gap.type = "peaking"; gap.frequency.value = 2000; gap.Q.value = .6; gap.gain.value = -8; gap.connect(amp);  // 말소리가 놓이는 높이를 비운다
-      vol = {}; for (const k of KEYS) vol[k] = node(LV(set0[k]), k === "mus" ? amp : gap); duck = node(1, vol.bed); swell = node(1, duck); mdip = node(1, vol.mus); bus = { bed: node(BED, swell), hit: node(HIT, vol.hit), mus: node(BED, mdip) }; }
+      amp = node(0, lim); gap = cx.createBiquadFilter(); gap.type = "peaking"; gap.frequency.value = 2000; gap.Q.value = .6; gap.gain.value = -8; gap.connect(amp);  // 말소리가 놓이는 높이를 비운다
+      vol = {}; for (const k of KEYS) vol[k] = node(LV(set0[k]), k === "mus" ? amp : gap); duck = node(1, vol.bed); hduck = node(1, vol.hit); swell = node(1, duck); mdip = node(1, vol.mus); bus = { bed: node(BED, swell), hit: node(HIT, hduck), mus: node(BED, mdip) }; }
     if (cx.state !== "running") cx.resume().catch(() => {});
   }
   // 그 자리의 울림: 길이(초), 섞는 크기, 높은 소리의 끝(Hz), 먼저 되돌아오는 소리(ms). 울림은 여기서 그때 만든다
@@ -3164,8 +3169,8 @@ const STAGE = (() => {
     bits.forEach(clearTimeout); bits = []; const q = T && T.S[cur]; if (!on || !q || !q.x || !set0.hit) return;
     q.x.forEach(([s, sec, g], i) => { const go = u => { bits[i] = setTimeout(() => { shot({ s, g: dB(g + Math.random() * 4 - 3), o: { p: Math.random() * 1.7 - .85, d: .25 + Math.random() * .45, r: .93 + Math.random() * .14 } }); go(.5 + Math.random()); }, sec * 1000 * u); }; go(.12 + Math.random() * .5); });
   }
-  function breathe(t){  // 말이 쉬는 틈에 배경을 살리고, 말이 시작되기 직전에 물린다
-    const H = T.V; while (hi < H.length && H[hi][1] + 90 <= t) hi++; while (hi && H[hi - 1][1] + 90 > t) hi--; const q = !(H[hi] && t >= H[hi][0] - 190); if (q === rest || !cx) return; rest = q; ramp(duck.gain, q ? 1.9 : 1, q ? .6 : .18); ramp(mdip.gain, q ? 1.5 : 1, q ? .9 : .3);
+  function breathe(t){  // 말이 쉬는 틈에 배경과 효과음을 살리고(말소리 자리도 열어 준다), 말이 시작되기 직전에 물린다
+    const H = T.V; while (hi < H.length && H[hi][1] + 90 <= t) hi++; while (hi && H[hi - 1][1] + 90 > t) hi--; const q = !(H[hi] && t >= H[hi][0] - 190); if (q === rest || !cx) return; rest = q; ramp(duck.gain, q ? 1.9 : 1, q ? .6 : .18); ramp(hduck.gain, q ? 1.6 : 1, q ? .3 : .18); ramp(gap.gain, q ? -2 : -8, q ? .5 : .18); ramp(mdip.gain, q ? 1.5 : 1, q ? .9 : .3);
   }
   function ready(){  // 이 장면과 다음 장면의 소리를 미리 풀어 둔다
     if (!cx || !T || off()) return; const a = T.S[cur], z = T.S[cur + 2]; for (const q of [a, T.S[cur + 1]]) if (q) for (const [s] of [...q.b, ...(q.x || [])]) load(s).catch(() => {}); for (const c of T.C) if (c.s[0] !== "=" && c.t >= a.t && (!z || c.t < z.t)) load(c.s).catch(() => {});
@@ -3179,7 +3184,7 @@ const STAGE = (() => {
     }, () => {});
   }
   function taste(k){  // 막대를 움직이면 그 크기로 들려준다. 멈춰 있을 때는 잠깐 소리 길을 열었다가 닫는다
-    if (!T || off()) return; wake(); if (!cx) return; if (!on){ clearTimeout(nap); taste.on = true; ramp(amp.gain, 1, .3); nap = setTimeout(() => { taste.on = false; if (on) return; ramp(amp.gain, 0, .5); nap = setTimeout(() => { if (!on && cx.state === "running") cx.suspend().catch(() => {}); }, 900); }, 2600); }
+    if (!T || off()) return; wake(); if (!cx) return; if (!on){ clearTimeout(nap); taste.on = true; ramp(amp.gain, top, .3); nap = setTimeout(() => { taste.on = false; if (on) return; ramp(amp.gain, 0, .5); nap = setTimeout(() => { if (!on && cx.state === "running") cx.suspend().catch(() => {}); }, 900); }, 2600); }
     if (k === "bed"){ if (!on){ ramp(duck.gain, 1, .1); mix(.5); } } else if (set0[k]){ const L = T.C.filter(c => c.s[0] !== "=" && c.s.startsWith("mu-") === (k === "mus")), c = L.reduce((a, b) => !a || Math.abs(b.t - at) < Math.abs(a.t - at) ? b : a, null); if (c) load(c.s).then(() => shot({ ...c, o: { ...c.o, n: 1 } }, true), () => {}); }
   }
   // ── 빛과 한 줄 ──
@@ -3192,7 +3197,7 @@ const STAGE = (() => {
   }
   const paint = () => { const q = T && T.S[cur]; shine(q && q.l); tell(q && q.c); };
   // ── 듣기에서 부르는 것 ──
-  function set(b, n, d){ T = plot(b, n, d); cur = -1; at = -1e9; hi = 0; call(""); if (!T){ mix(1); paint(); } }
+  function set(b, n, d, k = 1){ if (k !== top){ top = k; if (cx && on) ramp(amp.gain, top, .6); } T = plot(b, n, d); cur = -1; at = -1e9; hi = 0; call(""); if (!T){ mix(1); paint(); } }
   function step(t){
     if (!T) return; let i = T.S.length - 1; while (i > 0 && T.S[i].t > t) i--;
     if (i !== cur){ cur = i; paint(); mix(); ready(); }
@@ -3202,15 +3207,15 @@ const STAGE = (() => {
   }
   function run(v){
     v = !!v && !!T; if (v === on) return; on = v; clearTimeout(nap); if (!cx) return;
-    if (v){ wake(); ramp(amp.gain, 1, .6); rest = null; mix(1.6); ready(); } else { strew(); ramp(amp.gain, 0, .45); nap = setTimeout(() => { if (!on && cx.state === "running") cx.suspend().catch(() => {}); }, 1400); }
+    if (v){ wake(); ramp(amp.gain, top, .6); rest = null; mix(1.6); ready(); } else { strew(); ramp(amp.gain, 0, .45); nap = setTimeout(() => { if (!on && cx.state === "running") cx.suspend().catch(() => {}); }, 1400); }
   }
   function end(){ run(false); T = null; cur = -1; at = -1e9; for (const s of [...live.keys()]) drop(s, .5); paint(); call(""); }
   function pick(k, v){
     set0[k] = v; store.set("gospels.listen.stage", set0); if (!KEYS.includes(k)){ paint(); if (!v && k === "names") call(""); return; }
-    if (off()){ for (const s of [...live.keys()]) drop(s, .5); return; } const w = cx; wake(); if (!cx) return; if (!w && on) ramp(amp.gain, 1, .6); ramp(vol[k].gain, LV(v), .25); if (on && !live.size) mix(.8); if (k === "hit" && on && v && !bits.length) strew(); ready(); if (!on && !taste.on){ clearTimeout(nap); nap = setTimeout(() => { if (!on) cx.suspend().catch(() => {}); }, 1400); }
+    if (off()){ for (const s of [...live.keys()]) drop(s, .5); return; } const w = cx; wake(); if (!cx) return; if (!w && on) ramp(amp.gain, top, .6); ramp(vol[k].gain, LV(v), .25); if (on && !live.size) mix(.8); if (k === "hit" && on && v && !bits.length) strew(); ready(); if (!on && !taste.on){ clearTimeout(nap); nap = setTimeout(() => { if (!on) cx.suspend().catch(() => {}); }, 1400); }
   }
   const music = b => !!(data[b] && Object.values(data[b]).some(x => x.c && x.c.some(c => c[2].startsWith("mu-"))));
-  return { has, get, set, step, run, end, wake, pick, taste, music, now: set0, peek: () => ({ T, cur, on, at, live: [...live.keys()], cx, vol, duck, room, rest }) };
+  return { has, get, set, step, run, end, wake, pick, taste, music, rests: () => T ? T.R : [], now: set0, peek: () => ({ T, cur, on, at, live: [...live.keys()], cx, vol, duck, hduck, room, rest, top }) };
 })();
 (() => {
   const RATES = [1, 1.2, 1.4, 1.6, .6, .7, .8], file = new Audio(), data = {}, sounds = new Map(), pad = n => String(n).padStart(2, "0");
@@ -3226,7 +3231,7 @@ const STAGE = (() => {
 
   window.gospelVoice = (b, d) => { data[b] = d; };
   // 영화처럼(ca): 등장인물마다 다른 목소리로 연기한 소리(tools/voice/cast). 줄과 어절은 소희의 시각표와 같고 때만 다르다(data/책/cast.js의 T). 듣던 자리는 언제나 소희의 때로 적어 두고, 목소리를 바꾸면 같은 어절로 옮긴다
-  const takes = {}; window.gospelCast = (b, d) => { takes[b] = d; };
+  const takes = {}, reels = {}; window.gospelCast = (b, d, a) => { takes[b] = d; reels[b] = a; };  // reels: 장마다의 소리가 든 자리(아티팩트 assets의 /_blob/…. 소리를 버전의 파일로 두면 크기 한도를 넘어서 그림처럼 따로 둔다)
   function takesOf(b){ if (takes[b]) return Promise.resolve(takes[b]); return new Promise((res, rej) => { const s = document.createElement("script"); s.src = `data/${b}/cast.js`; s.onload = () => { s.remove(); if (takes[b]) res(takes[b]); else rej(new Error("cast")); }; s.onerror = () => { s.remove(); rej(new Error("load")); }; document.head.append(s); }); }
   const recast = (d, c) => ({ d: c.d, L: d.L.map(([v, t], i) => [v, t, c.T[i]]), P: d.P });
   function shift(a, z, t){ const m = t * 1000, i = Math.max(0, a.L.findLastIndex(x => x[2][0] <= m)), A = a.L[i][2], Z = z.L[i][2], j = Math.max(0, Math.min(A.length - 2, A.findLastIndex(x => x <= m))); if (m >= A[A.length - 1]) return (Z[Z.length - 1] + Math.min(m - A[A.length - 1], 300)) / 1000; return Math.max(0, Z[j] + (Z[j + 1] - Z[j]) * Math.max(0, m - A[j]) / Math.max(1, A[j + 1] - A[j])) / 1000; }
@@ -3242,9 +3247,9 @@ const STAGE = (() => {
   function sound(b, n, w){  // 장 소리 전체를 받아 둔 주소. 최근 셋만 갖고 있는다
     const k = `${b}${w === "ca" ? "c" : ""}-${pad(n)}`; let p = sounds.get(k);
     if (p){ sounds.delete(k); sounds.set(k, p); return p; }
-    p = fetch(`voice/${k}.mp3`).then(r => { if (!r.ok) throw new Error("http " + r.status); return r.arrayBuffer(); }).then(x => URL.createObjectURL(new Blob([x], { type: "audio/mpeg" })));
+    const reel = w === "ca" ? reels[b][n] : ""; p = fetch(reel || `voice/${k}.mp3`).then(r => { if (!r.ok) throw new Error("http " + r.status); return r.arrayBuffer(); }).then(x => URL.createObjectURL(new Blob([x], { type: reel ? "audio/mp4" : "audio/mpeg" }))); if (reel) p = p.catch(() => reel);  // 받아 두지 못하면 소리 칸이 그 자리에서 바로 틀게 한다
     sounds.set(k, p); p.catch(() => sounds.delete(k));
-    for (const [o, q] of sounds){ if (sounds.size <= 3) break; if (V && o === `${V.b}${V.w === "ca" ? "c" : ""}-${pad(V.n)}`) continue; sounds.delete(o); q.then(u => URL.revokeObjectURL(u), () => {}); }
+    for (const [o, q] of sounds){ if (sounds.size <= 3) break; if (V && o === `${V.b}${V.w === "ca" ? "c" : ""}-${pad(V.n)}`) continue; sounds.delete(o); q.then(u => u.startsWith("blob:") && URL.revokeObjectURL(u), () => {}); }
     return p;
   }
   function unlock(){  // 누른 순간에: 고요 0.1초를 튼다
@@ -3309,6 +3314,7 @@ const STAGE = (() => {
   // 맡기는 한 줄은 문장 하나가 아니라 7초쯤 되도록 이은 문장들이다(12/24 사용자: “클로드 여성 음성이 중간에 계속 버벅거려서”). 기기는 지금 줄을 들려주는 동안 다음 줄 하나만 미리 받아 두고, 받기 시작하는 횟수도 늦춘다.
   // 문장마다 맡겼을 때는 1분에 15번을 새로 받아야 했고, 네 번에 한 번은 2초 안에 다음 소리가 와야 했다. 이으면 1분에 여섯 번쯤이고 숨도 문장 사이에서 자연스럽게 이어진다. 그래도 끊기면 줄을 스스로 더 길게 잇는다(span). 길수록 밑줄이 어긋날 틈도 커져서 처음부터 길게 하지는 않는다.
   //   줄 하나의 길이 = r × 문장 길이 + g × 줄 안에서 문장이 바뀌는 수 + c(앞뒤의 고요), 다음 줄까지는 h(다음 요점으로 넘어갈 때는 q). 줄을 마칠 때마다 고쳐 이 기기에 적어 둔다. 한 번 끝까지 들은 줄은 그 길이도 적어 두어(known), 다시 들을 때는 어림하지 않는다.
+  //   큰 장면의 앞뒤에서는(연출표의 쉼, 1초 넘는 것만) 줄을 나누고 그만큼 더 쉬어 달라고 한다(문장의 rest). 그 사이에 배경 소리가 살아난다.
   //   요점이 바뀌는 곳에서는 늘 줄을 나누고 0.7초를 더 쉬어 달라고 한다(gapBeforeMs). 화면을 넘기는 동안 말이 앞서 가지 않게. 이것을 모르는 기기는 그냥 읽고, 받아 주지 않으면(airy) 빼고 다시 맡긴다.
   // 자리(currentTime)는 늘 소희의 때로 말하고 소리 칸(Audio)과 같은 이름으로 움직여서, 나머지 코드는 목소리가 바뀌어도 거의 그대로다. 앞뒤로 옮기기는 없어서 옮긴 자리가 든 문장의 처음부터 다시 읽는다
   const tts = (() => {
@@ -3320,14 +3326,14 @@ const STAGE = (() => {
     const FIT = VOICE + 2, F = (o => { const f = { r: lim(+o.r || 1, .5, 1.7), c: lim(+o.c || 200, 40, 600), h: lim(+o.h || 200, 0, 1200), g: lim(+o.g || 200, 60, 1200), q: lim(+o.q || 200, 0, 2500) }, w = [o.r ? .04 : .08, o.r ? .08 : .12, o.g ? .08 : .15].map(v => v ** -2); f.A = w.map((v, i) => w.map((_, j) => i === j ? v : 0)); f.b = [w[0] * f.r, w[1] * f.c / 1000, w[2] * f.g / 1000]; f.sure = !!o.q; return f; })((o => o && o.v === FIT ? o : {})(store.get("gospels.listen.fit", null)));
     const size = j => V.G[j].s, len = k => fit(k).T;
     function fit(k){  // 줄 k의 어림: 문장마다의 [처음, 끝](E)과 다음 줄까지의 길이(T). 한 번 쓴 어림은 그 줄이 끝날 때까지 바꾸지 않는다(밑줄이 뒤로 가지 않게)
-      const b = B[k]; if (b.E) return b; const G = V.G, n = b.z - b.a - 1, { c, g } = F, h = F.sure && G[b.z] && G[b.z].top ? F.q : F.h; let r = (known[b.key] - c - g * n) / b.S, v = c * .35; if (!(r > .4 && r < 2)) r = F.r;
+      const b = B[k]; if (b.E) return b; const G = V.G, n = b.z - b.a - 1, { c, g } = F, g2 = G[b.z], h = !F.sure || !g2 ? F.h : g2.top ? F.q : g2.rest && airy ? F.q - GAP + g2.rest : F.h; let r = (known[b.key] - c - g * n) / b.S, v = c * .35; if (!(r > .4 && r < 2)) r = F.r;
       b.E = []; for (let j = b.a; j < b.z; j++, v += g) b.E.push([v, v += size(j) * r, j]); return Object.assign(b, { h, T: c + r * b.S + g * n + h });
     }
     function cut(){  // 장 전체를 미리 줄로 나눈다: 문장을 span만큼 잇고, 요점이 바뀌는 곳에서는 끊는다. 나누는 자리가 늘 같아서 들어 본 길이를 다음에 쓸 수 있다
       // 다음 요점으로 넘어가기 앞의 줄은 짧게(3.5초 넘게) 끊는다. 줄이 짧을수록 끝나는 때를 바로 알아서, 말이 끝나는 때에 맞춰 화면을 넘길 수 있다. 자주 끊기는 기기(span을 늘린 곳)에서는 줄을 더 나누지 않는다
       const G = V.G, Z = [], dur = j => size(j) + 250, sum = (a, z) => { let d = 0; while (a < z) d += dur(a++); return d; };
       for (let z = 0, e, y; z < G.length;){
-        for (e = z + 1; e < G.length && !G[e].top; e++); y = e; if (e < G.length && span < 1e4){ let d = 0; while (y > z && d < 3500) d += dur(--y); if (sum(z, y) < 5000) y = e; }
+        for (e = z + 1; e < G.length && !G[e].top && !G[e].rest; e++); y = e; if (e < G.length && G[e].top && span < 1e4){ let d = 0; while (y > z && d < 3500) d += dur(--y); if (sum(z, y) < 5000) y = e; }
         for (let more = sum(z, y); z < y; Z.push(z)){ let d = 0; do { d += dur(z); more -= dur(z); } while (++z < y && !(d >= span && more >= 5000)); } if (y < e) Z.push(z = e);
       }
       V.Z = Z; V.span = span;
@@ -3350,11 +3356,11 @@ const STAGE = (() => {
       const { a, z, S: S0, key } = B[i], S = S0 / 1000, D = (m + 50) / 1000, f = [S, 1, z - a - 1], q = D / (F.r * S + F.c / 1000 + F.g / 1000 * f[2]), w = 1 / (.02 + .0006 * S * S + .02 * f[2]), h = took - m - 50; if (q < .35 || q > 2.6) return; known[key] = Math.round(m + 50); const old = Object.keys(known); if (old.length > 3000) delete known[old[0]]; store.set("gospels.listen.len", known);
       f.forEach((u, i) => { f.forEach((v, j) => F.A[i][j] = F.A[i][j] * .97 + w * u * v); F.b[i] = F.b[i] * .97 + w * u * D; });
       const M = F.A.map((r, i) => [...r, F.b[i]]); for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) if (k !== i){ const q = M[k][i] / M[i][i]; for (let j = i; j < 4; j++) M[k][j] -= q * M[i][j]; } const [r, c, g] = M.map((r, i) => r[3] / r[i]);
-      F.r = lim(r, .5, 1.7); F.c = lim(c * 1000, 40, 600); F.g = lim(g * 1000, 60, 1200); if (B[i + 1] && B[i + 1].gap){ F.q += (lim(h, 0, 2500) - F.q) * (F.sure ? .4 : 1); F.sure = true; V.T = hops(V.d); } else F.h += (lim(h, 0, 1200) - F.h) * .35; store.set("gospels.listen.fit", { v: FIT, r: +F.r.toFixed(3), c: Math.round(F.c), h: Math.round(F.h), g: Math.round(F.g), q: F.sure ? Math.round(F.q) : 0 });
+      F.r = lim(r, .5, 1.7); F.c = lim(c * 1000, 40, 600); F.g = lim(g * 1000, 60, 1200); const gap = B[i + 1] && B[i + 1].gap; if (gap){ F.q += (lim(h - gap + GAP, 0, 2500) - F.q) * (F.sure ? .4 : 1); F.sure = true; V.T = hops(V.d); } else F.h += (lim(h, 0, 1200) - F.h) * .35; store.set("gospels.listen.fit", { v: FIT, r: +F.r.toFixed(3), c: Math.round(F.c), h: Math.round(F.h), g: Math.round(F.g), q: F.sure ? Math.round(F.q) : 0 });
     }
     function told(gap){  // 줄 하나를 마칠 때마다 매끄러웠는지 적고, 여덟 줄에 두 번 다음 줄의 소리가 1.2초 넘게 늦으면(요점 사이는 1.9초) 앞으로 맡길 줄을 더 길게 잇는다. 줄 안에서 멈칫하는 것은 줄의 길이와 상관이 없어서 세지 않는다(12/24)
       const b = B[i]; if (!b) return; diary.push([V.n, b.a, b.z - b.a, Math.round(b.S), Math.round(m), Math.round(gap), slip[0], Math.round(slip[1]), p, ...jam.map(Math.round)]); jam = [0, 0, 0, 0];
-      late = [...late, gap > (B[i + 1] && B[i + 1].gap ? 1200 + GAP : 1200) ? 1 : 0].slice(-8); if (late.filter(Boolean).length >= 2 && span < 24000){ span = Math.min(24000, span * 1.5); late = []; store.set("gospels.listen.join", span); }
+      late = [...late, gap > 1200 + (B[i + 1] && B[i + 1].gap || 0) ? 1 : 0].slice(-8); if (late.filter(Boolean).length >= 2 && span < 24000){ span = Math.min(24000, span * 1.5); late = []; store.set("gospels.listen.join", span); }
     }
     // 줄의 소리가 다 나오면 다음 줄이 시작할 때까지 때를 더 알려 주지 않는다. 어림한 끝이 가까운데(0.7초 안) 0.18초 넘게 소식이 없으면 다 나온 것으로 보고(over), 그때부터 쉼을 센다. 앞에서 더 쉬는 줄(gap)은 첫소리가 날 때까지 0에서 기다린다
     const over = n => m > len(i) - B[i].h - 700 && n - mt > 180, hold = n => over(n) ? 1500 : HOLD, ready = () => s === "speaking" && begun && (m || !B[i].gap);
@@ -3368,7 +3374,7 @@ const STAGE = (() => {
     }
     function more(){ let n = 0; for (let k = i; k < B.length; k++) n += B[k].say.length; if (sent < V.G.length && n < 300 && now() > rest) hand("add"); }  // 다 읽어 가면 다음 줄들을 이어 맡긴다
     async function hand(how){  // 500자쯤(1분 반)을 한 번에 맡긴다. 한 시간에 읽을 수 있는 양이 정해져 있어서 조금씩 맡긴다
-      const my = seq, from = sent, was = B.length, L = []; for (let n = 0; sent < V.G.length && n < 480;){ const b = mk(sent), gap = airy && !!V.G[sent].top && (how === "add" || L.length > 0); b.gap = gap; B.push(b); sent = b.z; n += b.say.length; L.push({ text: b.say, id: my + ":" + (B.length - 1), language: "ko", ...(gap && { gapBeforeMs: GAP }) }); }
+      const my = seq, from = sent, was = B.length, L = []; for (let n = 0; sent < V.G.length && n < 480;){ const b = mk(sent), gap = airy && (how === "add" || L.length > 0) ? V.G[sent].top ? GAP : V.G[sent].rest || 0 : 0; b.gap = gap; B.push(b); sent = b.z; n += b.say.length; L.push({ text: b.say, id: my + ":" + (B.length - 1), language: "ko", ...(gap && { gapBeforeMs: gap }) }); }
       if (how === "speak") base = was; left++; let e = null; try { await T[how](L, { voice: VOICE, rate: p, language: "ko" }); } catch (q){ e = q || {}; }
       if (my !== seq) return; left--;
       if (e && e.code === "invalid_argument" && L.some(l => l.gapBeforeMs)){ airy = false; sent = from; B.length = was; return hand(how); }  // 더 쉬어 달라는 말을 알아듣지 못하는 기기
@@ -3475,7 +3481,7 @@ const STAGE = (() => {
       const d0 = all ? all[n] : reckon(b, n), d = ca ? recast(d0, ca[n]) : d0; if (ca && at) at = shift(d0, d, at);
       if (au !== (cl ? tts : file)){ if (au === tts) tts.drop(); au = cl ? tts : file; rateT(); }
       if (who === "cl" && !cl && !told){ told = true; say("지금 보는 화면에서는 클로드 목소리가 나오지 않아서 소희 목소리로 읽어요.", 6000, true); }
-      map(b, n, d); types(); STAGE.set(b, n, d); V.w = cl ? "cl" : ca ? "ca" : "so"; V.base = ca && d0;
+      map(b, n, d); types(); STAGE.set(b, n, d, cl ? 1 : ca ? 2.5 : 1.6); V.w = cl ? "cl" : ca ? "ca" : "so"; if (cl) for (const [i, sec] of STAGE.rests()){ const g = V.G[V.K[i] + 1]; if (g && !g.top && sec >= 1) g.rest = Math.min(1500, Math.round(sec * 800)); } V.base = ca && d0;
       const p = k > 0 && d.P.find(x => x[2] === k); if (p) at = Math.max(0, d.L[p[0]][2][0] / 1000 - .3);
       else if (at) at = Math.max(0, d.L[Math.max(0, d.L.findLastIndex(x => x[2][0] <= at * 1000 + 100))][2][0] / 1000 - .04);  // 멈춘 자리가 든 마디의 처음부터
       if (cl) at = tts.snap(at);

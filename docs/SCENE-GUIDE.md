@@ -18,7 +18,7 @@ B = [  # (절, 낱말>, 몇 초)  그 문장이 끝난 뒤 말을 이만큼 더 
 - 소리 줄: `이름:크기` 넓게 깔리는 배경(.15–1) · `이름:크기@자리` 한쪽에서만(-1 왼쪽 … 1 오른쪽, 예 fire:.5@-.5) · `이름*초:dB` 드문드문 나는 작은 소리(4초 이상마다, -14…-22dB; 때·자리·멀기는 저절로 바뀐다) · `#house` 집, `#hall` 회당·성전 안·공회, `#cave` 굴·무덤, `#court` 돌 뜰·거리, `#hills` 산과 골짜기: 한 번 나는 소리와 드문드문 나는 소리에 그 자리의 울림을 입힌다(바깥 들·호수는 비워 둔다)
 - C의 다섯째 칸: `LL L l C r R RR` 자리 · `L>R` 움직임(지나가는 사람, 새, 배) · `near mid far` 멀기 · `+400 -250` 낱말에서 몇 ms 뒤·앞 · `x5/900` 다섯 번을 0.9초쯤마다 · `r.85` 느리고 낮게(1보다 크면 빠르고 높게)
 - 크기 dB: 보통 -7…-12, 뚜렷한 한 방 -3…-6(한 장에 한둘), 멀고 희미한 것 -13…-17
-- 이미 있는 특별한 말: C의 소리 자리에 `=calm`(배경이 곧 그친다: 바람이 그침) `=hush`(모든 소리가 천천히 사라져 고요) `=swell`(배경이 두어 초 부풀었다 가라앉음, 크기 0…6dB). 크기 칸은 =calm, =hush에서는 0
+- 특별한 말: C의 소리 자리에 `=calm`(배경이 곧 그친다: 바람이 그침) `=hush`(모든 소리가 천천히 사라져 고요) `=swell`(배경이 두어 초 부풀었다 가라앉음, 크기 0…6dB). 크기 칸은 =calm, =hush에서는 0
 - 빛: day sun water dawn predawn dusk night lamp fire gold storm stone dark blackout (때를 말하지 않은 장면은 day). 감각 한 줄은 26자 이내, 한 책 안에서 겹치지 않게
 
 ## 원칙
@@ -30,6 +30,7 @@ B = [  # (절, 낱말>, 몇 초)  그 문장이 끝난 뒤 말을 이만큼 더 
 6. **삼갈 것.** 하나님의 말씀은 목소리를 흉내 내지 않고 하늘의 울림(heaven)과 gold만. 매질·못·창은 멀리서 한 번만(far, -11 아래). 죽음·병은 놀래키는 소리로 쓰지 않는다. 우스꽝스러운 소리 금지. 귀신은 울부짖음(howl, 멀리)이나 낮은 울림(deep, dread)으로만.
 7. 효과음은 말의 뜻과 같은 때에. 소리가 말보다 먼저 들려야 자연스러우면 `-300`처럼 당긴다(문 두드림, 닭 울음, 천둥). 같은 소리를 한 장에 세 번 넘게 쓰지 않는다.
 8. 한 장에 장면 12–26개, 효과음 14–34개(가르침이 많은 장은 적어도 된다).
+9. **마가복음을 살피며 배운 것.** 본문이 말하지 않은 소리(아이들, 흐느낌, 문 두드림, 날갯짓, 부엉이, 심장 소리, 말로만 나온 돈)를 분위기로 넣지 않는다. 병이 나을 때마다 같은 소리를 쓰지 않는다. 여럿이 걷는 것(steps)과 한 사람이 달리는 것(run1)을 가린다. 크게 울리는 소리는 말이 끝난 뒤(낱말>)나 쉼(B) 안에 둔다. 다른 복음서에만 있는 일을 섞지 않는다(예: 요한복음에는 낮의 어둠, 휘장, 지진이 없다). 감각 한 줄도 본문에 있는 것만 말하고, 책 안에서 겹치지 않는다.
 
 ## 이어지는 소리(배경)
 물: lake 잔잔한 호숫가 · surf 거친 물결 · boat 배 안(나무 삐걱, 뱃전의 물) · river 강 · brook 골짜기의 시내 · pool 돌로 둘러싼 못(울림) · rain 비 · flood 큰물
@@ -41,9 +42,63 @@ B = [  # (절, 낱말>, 몇 초)  그 문장이 끝난 뒤 말을 이만큼 더 
 그 밖: heaven 하늘의 울림 · dark 어둠의 낮은 울림 · dread 조여 오는 긴장(낮게 .3–.6) · tomb 굴 안의 공기와 물방울 · nailcry(“십자가에 못 박으시오” 외침)
 
 ## 한 번 나는 소리
-물: splash 첨벙 · rise 물에서 올라옴 · plunge 깊은 물에 떨어짐 · dive 사람이 물에 뛰어듦 · wave 큰 파도 한 번 · surge 물이 밀려듦 · pour 붓기 · drip 물방울 셋 · basin 대야에서 발 씻김 · well 두레박을 내려 물을 긷음 · stir 못의 물이 움직임 · gulp 물을 마심 · ooze 향유가 흐름 · wine 포도주 따름 · burst 가죽 부대가 터짐 · rain1 · net 그물 던짐 · oars 노 젓기 · boat1 배가 삐걱 · flop 물고기가 퍼덕임
-사람: steps 흙길의 걸음 · walk1 돌바닥을 걷는 한 사람 · tiptoe 살금살금 · run1 한 사람이 달려옴 · flee 여럿이 달아남 · march 무장한 무리의 행진 · pant 숨이 참 · breath 길게 내쉬는 숨 · sigh 탄식 · gasp 놀라 숨을 들이켬 · sob 흐느낌 · weep 여자가 욺 · coo 아기의 웃음 · baby 아기 울음 · kids 아이들 · cough 기침 · heart 심장 소리 · hush 수군거림 · scoff 비웃음 · cheer 환호 · shout 큰 함성 · hymn 남자들의 낮은 찬송 · eat 먹음 · slap 뺨을 침 · scuffle 붙잡고 몸싸움 · fall 넘어짐 · drag 나무를 지고 끎 · robe 옷자락 · knock 문 두드림 · echo
-물건: door 나무 문이 닫힘 · door2 빗장 걸린 무거운 문 · gate 성문 · bolt 빗장 · creak1 삐걱 · coin 작은 동전 둘 · coin1 동전 하나 · coins 돈 · dice 제비뽑기 · dishes 그릇 · cup 잔을 놓음 · pots · shatter 깨짐 · tables 상을 엎음 · scroll 두루마리 · pen 붓으로 씀 · dust 땅에 손가락으로 씀 · tear 옷을 찢음 · veil 휘장이 찢어짐 · rope 밧줄로 묶음 · tie · chains 쇠사슬 · draw 칼을 뽑음 · blade 칼날 · clash 칼과 갑옷 · lash 채찍 · nails 멀리서 못 박음 · cross 십자가가 세워짐 · stone 큰 돌이 굴러감 · drop1 돌 하나가 떨어짐 · rubble 돌무너짐 · roof 지붕을 뜯음 · saw anvil chisel · mill 맷돌 · cart 수레 · bowl · bread 빵을 뗌 · shake 먼지를 떪 · sweep 비질 · snuff 등불이 꺼짐 · arrow
-들과 짐승: sow 씨를 뿌림 · wheat 이삭 · sickle 낫 · axe 도끼질 · snip 가지치기 · dig 땅을 팜 · branch 가지 · leaves 잎 · straw 짚 · gravel 자갈 · rooster rooster2 닭 울음 · hen · lambs 어린양들 · cow · dog · dove 비둘기 울음 · flutter 비둘기 날갯짓 · fly · flurry 새 떼가 날아오름 · wings · birds1 · owl 부엉이 · beast 먼 들짐승 · wolf · lion · howl 먼 울부짖음 · hooves 말발굽 · neigh · bees · locust · stampede 비탈을 내리닫는 떼
-하늘과 땅: thunder · storm1 · gale1 돌풍 한 번 · quake 땅이 흔들림 · crack · flame 불길이 확 · deep 바닥에서 밀려오는 낮은 울림(무거운 순간)
-음악: horn 양각 나팔 · pipe 슬픈 피리 · tamb 소고 · battle 먼 싸움터
+물: splash 첨벙 · rise 물에서 올라옴 · plunge 깊은 물에 떨어짐 · dive 사람이 물에 뛰어듦 · wave 큰 파도 한 번 · surge 물이 밀려듦 · pour 붓기 · drip 물방울 셋 · basin 대야에서 발 씻김 · well 두레박을 내려 물을 긷음 · stir 못의 물이 움직임 · gulp 물을 마심 · ooze 향유가 흐름 · fill 돌항아리에 물을 채움 · spring 솟는 샘물 · wade 물 위를 고요히 걸음 · soak 해면·천을 적심 · mud 흙을 이김 · wine 포도주 따름 · burst 가죽 부대가 터짐 · rain1 · net 그물 던짐 · oars 노 젓기 · boat1 배가 삐걱 · flop 물고기가 퍼덕임
+사람: steps 흙길의 걸음 · walk1 돌바닥을 걷는 한 사람 · tiptoe 살금살금 · run1 한 사람이 달려옴 · flee 여럿이 달아남 · march 무장한 무리의 행진 · pant 숨이 참 · breath 길게 내쉬는 숨 · sigh 탄식 · gasp 놀라 숨을 들이켬 · sob 흐느낌 · weep 여자가 욺 · coo 아기의 웃음 · baby 아기 울음 · kids 아이들 · cough 기침 · heart 심장 소리 · hush 수군거림 · scoff 비웃음 · cheer 환호 · shout 큰 함성 · hymn 남자들의 낮은 찬송 · eat 먹음 · share 여러 손이 빵을 떼어 나눔 · sit 여럿이 풀밭에 앉음 · sleep 잠든 사람들의 고른 숨 · wow 여럿이 놀라 술렁임 · rub 추워서 손을 비빔 · chest 가슴을 침 · climb 나무에 오름 · slap 뺨을 침 · scuffle 붙잡고 몸싸움 · fall 넘어짐 · drag 나무를 지고 끎 · robe 옷자락 · knock 문 두드림 · echo 넓은 돌 건물에 울리는 발소리
+물건: door 나무 문이 닫힘 · door2 빗장 걸린 무거운 문 · gate 성문 · bolt 빗장 · creak1 삐걱 · open1 나무 문이 조용히 열림 · coin 작은 동전 둘 · coin1 동전 하나 · coins 돈 · offer 헌금함에 동전이 굴러 들어감 · dice 제비뽑기 · dishes 그릇 · cup 잔을 놓음 · pots · shatter 깨짐 · flask 향유 담은 옥합의 목이 깨짐 · mat 자리(깔개)를 걷어 듦 · tables 상을 엎음 · scroll 두루마리 · pen 붓으로 씀 · dust 땅에 손가락으로 씀 · tear 옷을 찢음 · veil 휘장이 찢어짐 · rope 밧줄로 묶음 · tie 띠를 동여맴 · linen 베를 풀거나 쌈 · basket 바구니에 담음 · pick 돌을 집어 듦 · chains 쇠사슬 · draw 칼을 뽑음 · blade 칼날 · clash 칼과 갑옷 · lash 채찍 · nails 멀리서 못 박음 · cross 십자가가 세워짐 · stone 큰 돌이 굴러감 · drop1 돌 하나가 떨어짐 · rubble 돌무너짐 · roof 지붕을 뜯음 · saw anvil chisel · mill 맷돌 · cart 수레 · bowl · bread 빵을 뗌 · shake 먼지를 떪 · sweep 비질 · snuff 등불이 꺼짐 · hiss 숯불에 향을 뿌림 · arrow
+들과 짐승: sow 씨를 뿌림 · wheat 이삭 · sickle 낫 · axe 도끼질 · snip 가지치기 · dig 땅을 팜 · branch 가지 · leaves 잎 · straw 짚 · gravel 자갈 · rooster rooster2 닭 울음 · hen · lambs 어린양들 · cow · dog · dove 비둘기 울음 · flutter 비둘기 날갯짓 · fly · flurry 새 떼가 날아오름 · crow 까마귀 · wings · birds1 · owl 부엉이 · beast 먼 들짐승 · wolf · lion · howl 먼 울부짖음 · hooves 말발굽 · neigh · bees · locust · stampede 비탈을 내리닫는 떼
+하늘과 땅: thunder 먼 천둥 · crack 벼락이 가까이서 쩍 갈라짐 · storm1 비바람 천둥 · gale1 돌풍 한 번 · quake 땅이 흔들림 · flame 불길이 확 · deep 바닥에서 밀려오는 낮은 울림(무거운 순간)
+음악: choir 하늘의 찬양(여러 목소리의 화음) · horn 양각 나팔 · pipe 슬픈 피리 · tamb 소고 · battle 먼 싸움터
+
+## 본보기: 마가복음 4장
+```python
+S = [
+  ("4:1", "water", "lake:.65 crowd:.45@.5 boat1*13:-19 birds1*21:-20", "호수에 뜬 배, 뭍에 앉은 사람들"),
+  ("4:3", "sun", "breeze:.35 lake:.18", "흙 위로 흩어지는 씨"),
+  ("4:9", "water", "lake:.45", "호숫가 · 물결과 고요한 귀"),
+  ("4:10", "day", "breeze:.2", "무리가 물러간 뒤 · 낮은 목소리의 물음"),
+  ("4:14", "day", "breeze:.12", "길가, 돌밭, 가시덤불, 좋은 땅"),
+  ("4:21", "lamp", "wick:.5 #house", "등잔대 위의 불빛"),
+  ("4:24", "day", "", "되어 주는 되, 돌아오는 되"),
+  ("4:26", "sun", "breeze:.35 birds:.3", "보이지 않게 자라는 밭 · 흙냄새"),
+  ("4:30", "sun", "breeze:.4", "겨자씨 한 알 · 새들이 깃드는 그늘"),
+  ("4:33", "day", "lake:.2", "알아들을 만큼 들려주신 비유"),
+  ("4:35", "dusk", "lake:.7 crowd:.2@.6 birds1*19:-20", "저녁 · 호수 건너편으로"),
+  ("4:36", "dusk", "boat:.75 lake:.45 oars*9:-17", "흔들리는 배 · 멀어지는 뭍"),
+  ("4:37", "storm", "gale:1.1 surf:1.1 boat:.7 wave*7:-9 boat1*8:-12", "큰 돌풍 · 얼굴을 때리는 물, 발목까지 찬 배"),
+  ("4:38", "storm", "gale:.8 surf:.8 boat:.9 boat1*6:-12 drip*9:-16", "뱃고물의 베개 · 폭풍 속의 잠"),
+  ("4:40", "water", "lake:.4 boat:.25 drip*13:-18", "아주 잔잔해진 호수 · 젖은 옷, 떨리는 숨"),
+  ("4:41", "dusk", "lake:.3", "바람까지 순종하는 분"),
+]
+C = [
+  ("4:1", "배에", "boat1", -10, "l"),
+  ("4:3", "씨를", "sow", -9, "L>R"),
+  ("4:4", "새들이", "flurry", -9, "L>R mid"),
+  ("4:6", "말라", "leaves", -11, "r"),
+  ("4:7", "가시덤불", "branch", -12, "R"),
+  ("4:8", "열매를", "wheat", -9, "L>R"),
+  ("4:21", "됫박", "pots", -14, "r mid"),
+  ("4:29", "낫을 댄다", "sickle", -7, "L>R"),
+  ("4:31", "겨자씨", "sow", -15, "far r1.25"),
+  ("4:32", "새들이", "birds1", -8, "R mid"),
+  ("4:32", "깃들일", "flutter", -12, "R>L mid"),
+  ("4:36", "떠났습니다", "oars", -7, "l"),
+  ("4:36", "다른 배들도", "oars", -13, "RR>r far r.92"),
+  ("4:37", "큰 돌풍이", "gale1", -2, "LL>RR -350"),
+  ("4:37", "파도가", "wave", 0, "L>R"),
+  ("4:37", "들이쳐서", "splash", -3, "r near"),
+  ("4:37", "가득", "surge", -6, "C"),
+  ("4:38", "주무시고", "boat1", -9, "l"),
+  ("4:38", "우리가 죽게", "wave", -4, "R>L -200"),
+  ("4:39", "바람을", "gale1", -6, "RR>LL mid"),
+  ("4:39", "그러자 바람이>", "=calm", 0),
+  ("4:40", "왜 그렇게", "drip", -15, "r mid"),
+]
+B = [
+  ("4:9", "들어라>", .8),
+  ("4:34", "주셨습니다>", .8),
+  ("4:37", "찼습니다>", 1.2),
+  ("4:39", "잠잠하여라>", .9),
+  ("4:39", "잔잔해졌습니다>", 2.0),
+  ("4:40", "없느냐>", 1.2),
+]
+```

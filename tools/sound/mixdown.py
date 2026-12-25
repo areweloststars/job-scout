@@ -1,30 +1,33 @@
-# 장면 소리를 소희 목소리와 섞어 본다: 앱(tools/gospels/stage.js)과 같은 크기와 때로. 말소리와 배경의 크기 차이(dB)를 장면마다 재고, 섞은 소리를 wav로 남긴다
-#   python mixdown.py <plots.json> <저장소> <나올 폴더> 장 [크기 low|mid|high]     plots.json: 브라우저에서 뽑은 장마다의 연출 시각표
-import sys, json, numpy as np, soundfile as sf
-from scipy.signal import resample_poly
-P, R, O, ch = sys.argv[1:5]; VOL = {'low': .45, 'mid': 1, 'high': 2}[(sys.argv[5:] or ['mid'])[0]]; BED, HIT, SR = .35, 1, 32000
-T = json.load(open(P))[ch]; get = lambda f: (lambda x, r: resample_poly(x if x.ndim == 1 else x.mean(1), SR, r) if r != SR else (x if x.ndim == 1 else x.mean(1)))(*sf.read(f, dtype='float32'))
-v = get(f'{R}/voice/mrk-{int(ch):02d}.mp3'); n = len(v); y = np.zeros(n, 'float32'); E = {}
-for s in {b[0] for q in T['S'] for b in q['b']} | {c['s'] for c in T['C']}: E[s] = get(f'{R}/sound/{s}.mp3')
-S = T['S']; names = sorted({b[0] for q in S for b in q['b']}); step = 320
-for s in names:  # 0.01초마다 크기를 따라가게(setTargetAtTime과 같은 식)
-    env = np.zeros(n // step + 2); g = 0.; prev = 0; tgt = []; 
+# 장면 소리의 크기를 앱(tools/gospels/stage.js)과 같은 식으로 셈해 말소리와 견준다. 막대는 가운데(50)
+#   python mixdown.py <plots.json> <sound 폴더> [장…] [wav=나올 폴더 voice=목소리 파일]     plots.json: PLOTS=… node tools/voice/check/stage.js plan
+#   말소리는 -20dB(소희·클로드가 나오는 크기)로 보고, 장면마다 말하는 동안과 쉬는 동안 배경이 몇 dB 아래인지, 효과음마다 가장 큰 0.4초가 말소리보다 몇 dB 아래인지 적는다
+#   말하는 동안: 배경 14dB 안쪽, 효과음 4dB 안쪽이면 ‘!’
+import sys, json, subprocess, numpy as np
+from scipy.signal import iirpeak, lfilter, butter, sosfilt
+P, D = sys.argv[1:3]; A = [a for a in sys.argv[3:] if a.isdigit()]; O = dict(a.split('=', 1) for a in sys.argv[3:] if '=' in a); SR = 32000; BED, HIT, LV, VOICE = .35, .7, .32, -20
+ROOM = dict(house=(.45, .16), hall=(1.9, .3), cave=(2.6, .42), court=(.9, .2), hills=(1.8, .16)); PL = json.load(open(P)); got = {}
+def peq(x, f=2000, q=.6, g=-8):  # 말소리 자리를 비우는 거르개(peaking)
+    a = 10 ** (g / 40); w = 2 * np.pi * f / SR; al = np.sin(w) / 2 / q; b = np.array([1 + al * a, -2 * np.cos(w), 1 - al * a]); c = np.array([1 + al / a, -2 * np.cos(w), 1 - al / a]); return lfilter(b / c[0], c / c[0], x)
+def get(s):
+    if s not in got: got[s] = peq(np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{D}/{s}.mp3', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, '<f4').astype(float))
+    return got[s]
+db = lambda p: 10 * np.log10(p + 1e-12); pw = {}
+def power(s, L):  # 배경 하나의 평균 힘(귀에 맞춘 낮은 소리 덜기: 100Hz 아래)
+    if s not in pw: x = get(s)[int(.25 * SR):int((.25 + L) * SR)]; pw[s] = float(np.mean(sosfilt(butter(2, 100, 'high', fs=SR, output='sos'), x) ** 2))
+    return pw[s]
+bad = 0
+for ch in A or sorted(PL, key=int):
+    T = PL[ch]; S, V, E = T['S'], T['V'], T['V'][-1][1]; talk = lambda t: any(a - 190 <= t < z + 90 for a, z in V); out = []
     for i, q in enumerate(S):
-        w = next((b[1] for b in q['b'] if b[0] == s), 0); a = max(0, q['t']) / 1000
-        if w and not prev: tgt += [(a, w * 1.4, 2.6 / 3), (a + 3.2, w, 1.)]
-        elif w != prev: tgt.append((a, w, (q.get('cut') or 2.6) / 3))
-        prev = w
-    tgt.sort(); k = -1; cur = (0, 0, 1)
-    for j in range(len(env)):
-        t = j * .01
-        while k + 1 < len(tgt) and tgt[k + 1][0] <= t: k += 1; cur = tgt[k]
-        g += (cur[1] - g) * (1 - np.exp(-.01 / cur[2])); env[j] = g
-    L = int(T['loop'][s] * SR); a = int(.25 * SR); x = E[s][a:a + L]; y += np.resize(x, n) * np.interp(np.arange(n) / step, np.arange(len(env)), env).astype('float32') * BED * VOL
-hits = np.zeros(n, 'float32')
-for c in T['C']: x = E[c['s']] * c['g'] * HIT * VOL; a = int(c['t'] / 1000 * SR); z = min(n, a + len(x)); hits[a:z] += x[:z - a]
-B = y + hits; db = lambda x: 10 * np.log10(np.mean(x ** 2) + 1e-12); f = int(.05 * SR); V = np.array([db(v[i:i + f]) for i in range(0, n - f, f)]); act = V > np.percentile(V, 95) - 25
-sp = lambda a, z: 10 * np.log10(np.mean(10 ** (V[a:z][act[a:z]] / 10)) + 1e-12) if act[a:z].any() else -99
-for i, q in enumerate(S):
-    a = max(0, q['t']) / 1000; z = S[i + 1]['t'] / 1000 if i + 1 < len(S) else n / SR; A, Z = int(a * SR), int(z * SR)
-    if q['b'] and z - a > 1: print(f'{a:6.1f}초 {sp(int(a * 20), int(z * 20)) - db(y[A + (Z - A) // 3:Z]):5.1f}dB 작음  {" ".join(b[0] + ":" + str(b[1]) for b in q["b"]):36} {q["c"]}')
-print('한 번 나는 소리:', ' '.join(f'{c["s"]} {sp(max(0, int(c["t"] / 50) - 60), int(c["t"] / 50) + 60) - max(db(hits[int((c["t"] / 1000 + k * .1) * SR):int((c["t"] / 1000 + k * .1 + .4) * SR)]) for k in range(30)):.0f}' for c in T['C'])); m = v + B; print('꼭대기', round(float(np.abs(m).max()), 2)); sf.write(f'{O}/mix-{ch}.wav', m / max(1, np.abs(m).max()), SR); sf.write(f'{O}/voice-{ch}.wav', v, SR)
+        if not q['b']: continue
+        p = sum((g * BED * LV * (.72 if pn is None else .8)) ** 2 * power(s, T['loop'][s]) for s, g, pn in [(b + [None])[:3] if len(b) < 3 else b[:3] for b in q['b']]); d = VOICE - db(p); f = d < 14; bad += f
+        if f or O.get('all'): out.append(f"  {'!' if f else ' '} 배경 말할 때 {d:4.1f} 쉴 때 {d - 5.6:4.1f}  {' '.join(b[0] + ':' + format(b[1], '.2f') for b in q['b']):44} {q['c']}")
+    hits = []
+    for c in T['C']:
+        if c['s'][0] == '=': continue
+        o = c.get('o') or {}; x = get(c['s']); r = o.get('r') or 1; d = o.get('d') or 0
+        if d: a = 1 - np.exp(-2 * np.pi * 9500 * .13 ** d / SR); x = lfilter([a], [1, a - 1], lfilter([a], [1, a - 1], x))
+        w = int(.1 * SR); e = np.array([np.mean(x[k:k + 4 * w] ** 2) for k in range(0, max(1, len(x) - 4 * w), w)]); q = next((s for s in reversed(S) if s['t'] <= c['t']), S[0]).get('r'); g = (c['g'] * (1 - .25 * d) * HIT * LV) ** 2 * (1 + ROOM.get(q, (0, 0))[1]) * .6; pk = VOICE - db(e.max() * g); t = c['t'] + (int(e.argmax()) + 2) * 100 / r; on = talk(t); f = on and pk < 4; bad += f; hits.append((pk, on, c['s']))
+        if f or O.get('all') and pk < 8: out.append(f"  {'!' if f else ' '} 효과음 {c['s']:9} {pk:4.1f} {'말 위' if on else '쉴 때'} {c['t'] / 1000:.1f}초")
+    h = np.array([x[0] for x in hits]) if hits else np.array([99.]); print(f"{ch}장 효과음 {len(hits)}개: 말소리보다 {np.percentile(h, 10):.0f}…{np.percentile(h, 50):.0f}…{np.percentile(h, 90):.0f}dB 아래" + ('\n' + '\n'.join(out) if out else ''))
+print('살필 곳', bad)

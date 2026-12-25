@@ -11,7 +11,7 @@ V={}
 for l in t.split('\n'):
     k=re.match(r'(\d+:\d+) (.*)',l)
     if k: V[k[1]]=k[2]
-A=json.load(open(R+'/tools/sound/sounds.json')); LI='blackout dark dawn day dusk fire gold lamp night predawn stone storm sun water'.split(); n=0
+A=json.load(open(R+'/tools/sound/sounds.json')); A={**(json.load(open(os.environ['PLAN'])) if os.environ.get('PLAN') else {}),**A}; LI='blackout dark dawn day dusk fire gold lamp night predawn stone storm sun water'.split(); n=0
 order=list(V)
 for c in sorted(m.S):
     last=-1
