@@ -80,7 +80,7 @@ def points(b,n):
         for x in p['r'].split(','):  # ‘3:20–21, 31–35’처럼 떨어진 절들은 다시 시작하는 곳마다. 앞 장에서 이어지는 요점은 1절부터
             g=re.match(r'\s*(?:(\d+):)?(\d+)',x); c=int(g.group(1) or c); O.setdefault(f'{n}:{int(g.group(2)) if c==n else 1}',(p['t'],k))
     return O
-PAGE={'mrk'}  # 본문 안에서 듣는 책(12/22 밤 사용자 요청): 절 차례가 아니라 화면에 놓인 요점 차례로 읽는다(3:20–21은 뒤의 31–35절과 함께, 4:13–20은 9절 바로 뒤에, 9:1은 8장 끝에)
+PAGE={'mrk','jhn','rom'}  # 본문 안에서 듣는 책(12/22 밤 사용자 요청, 요한·로마서는 12/24): 절 차례가 아니라 화면에 놓인 요점 차례로 읽는다(3:20–21은 뒤의 31–35절과 함께, 4:13–20은 9절 바로 뒤에, 9:1은 8장 끝에)
 def part(I,z):  # 묶음이 절 z에서 시작하지 않고 가운데에 품고 있으면, 그 앞 문장 끝의 쉼 한가운데에서 둘로 나눈다
     for y in [y for y in I if y[0]==z[0] and y[1] and y<z]:
         u,w,al=I[y]; j=next((j for j,(k,_) in enumerate(u) if k==f'{z[0]}:{z[1]}'),0)
@@ -98,7 +98,8 @@ def paged(b,n,I):  # I: {(장, 절): (묶음, 소리, 시각)} 묶음의 첫 절
             assert last<=z and (not nx or nx[0]>z),(p['r'],last,nx[:1]); o+=q
         O[f'{o[0][0]}:{o[0][1]}']=(p['t'],k); it+=[I[y] for y in o]
     return it,O
-def mp3(y,p,rate=48):
+RATE={}  # kbps. 앱 한 버전의 한도가 256 MiB라서 모두 32로 줄인다(12/24. 네 복음서는 전에 48이었다)
+def mp3(y,p,rate=32):
     q=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','s16le','-ar','24000','-ac','1','-i','-','-af','acompressor=threshold=0.08:ratio=3:attack=6:release=160:knee=4:makeup=3.4,alimiter=limit=0.84:attack=4:release=60:level=false:latency=1','-ar','24000','-c:a','libmp3lame','-b:a',f'{rate}k','-write_xing','1','-id3v2_version','0','-map_metadata','-1',p],input=(np.clip(y,-1,1)*32767).astype('<i2').tobytes(),capture_output=True); assert q.returncode==0,q.stderr
 def main(b):
     os.makedirs('voice',exist_ok=True); os.makedirs('tl',exist_ok=True); A=book(b); best=json.load(open(f'bad/{b}-best.json')); O={}
@@ -106,6 +107,6 @@ def main(b):
         get=lambda x,u: (u,np.load(f'wav/{x}.{best[x]}.npy').astype('float32')/32767,json.load(open(f'al/{x}.json'))['w']); ch=lambda x: int(x.split('-')[1])
         if b in PAGE: it,st=paged(b,n,{(ch(x),int(u[0][0].split(':')[1]) if ':' in u[0][0] else 0): get(x,u) for x,t,u in A if ch(x) in (n,n+1)})
         else: it,st=[get(x,u) for x,t,u in A if ch(x)==n],points(b,n)
-        y,o=chapter(it,st); mp3(y,f'voice/{b}-{n:02d}.mp3'); O[n]=o
+        y,o=chapter(it,st); mp3(y,f'voice/{b}-{n:02d}.mp3',RATE.get(b,32)); O[n]=o
     json.dump(O,open(f'tl/{b}.json','w'),ensure_ascii=False,separators=(',',':')); d=sum(o['d'] for o in O.values())/60000; print(b,'장',len(O),'소리',round(d),'분','MP3',round(sum(os.path.getsize(f'voice/{b}-{n:02d}.mp3') for n in O)/1e6,1),'MB','시각표',os.path.getsize(f'tl/{b}.json')//1000,'KB','줄',sum(len(o['L']) for o in O.values()),flush=True)
 if __name__=='__main__': main(sys.argv[1])

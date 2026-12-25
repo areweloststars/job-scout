@@ -1,6 +1,6 @@
 # 쉬운 번역(TX)을 읽을 글로 다듬고, 문장이 끝나는 곳에서 두세 절씩 묶는다. 요점이 바뀌는 곳에서는 끊는다.
 import importlib.util,glob,re,sys
-R='/home/user/job-scout'; NCH={'mrk':16,'mat':28,'luk':24,'jhn':21}
+R='/home/user/job-scout'; NCH={'mrk':16,'mat':28,'luk':24,'jhn':21,'rom':16}
 FIX={ # 괄호가 있는 절은 소리 내어 읽기 좋게 하나씩 정한다(화면 글은 그대로)
  ('mrk','3:16'):'예수님께서 세우신 열두 사람은 이렇습니다. 시몬, 예수님께서 그에게 ‘베드로’라는 이름을 붙여 주셨습니다.',
  ('mrk','3:17'):'세베대의 아들 야고보와 야고보의 형제 요한, 예수님께서 이 두 사람에게 ‘우레의 아들들’이라는 뜻으로 ‘보아너게’라는 이름을 붙여 주셨습니다.',
@@ -36,7 +36,7 @@ if __name__=='__main__':
     for b in NCH:
         A=[u for n in range(1,NCH[b]+1) for u in units(b,n)]; l=[sum(syl(t) for _,t in u) for u in A]; print(b,'묶음',len(A),'평균',round(sum(l)/len(l)),'가장 긺',max(l),'짧은 것(<30)',sum(x<30 for x in l),'음절 합',sum(l))
     for u in units('mrk',1)[:6]: print([k for k,_ in u],' '.join(t for _,t in u))
-BN={'mrk':'마가복음','mat':'마태복음','luk':'누가복음','jhn':'요한복음'}
+BN={'mrk':'마가복음','mat':'마태복음','luk':'누가복음','jhn':'요한복음','rom':'로마서'}
 def num(n): d='일이삼사오육칠팔구'; t,o=divmod(n,10); return (('' if t<2 else d[t-1])+'십' if t else '')+(d[o-1] if o else '')
 def book(b):  # [(이름, 읽을 글, [(절, 글)…])]. 000은 책 이름과 장, 장 제목
     A=[]

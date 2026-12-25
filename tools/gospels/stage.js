@@ -1,0 +1,86 @@
+// 장면 연출(12/24 사용자 요청: “본문에 나온 배경을 너가 분석해서 필요한 상황을 사운드로 너가 연출해줘 … 청각과 시각 효과를 통해서 오감으로 생생하게 성경 구절을 경험하고”)
+// 듣는 동안 읽는 절에 맞춰 배경 소리, 낱말에서 한 번 나는 소리, 화면의 빛, 감각 한 줄을 바꾼다. 무엇을 언제 낼지는 content/{책}/scene.py가 정하고, 소리는 sound/에 있다(tools/sound/make.py가 만든다)
+//   get(책) 연출표 받기 · set(책, 장, 시각표) 장을 놓기 · step(때) 지금 읽는 자리(ms) · run(참/거짓) 소리 내기와 멈추기 · end() 걷기 · wake() 누른 순간에 소리 길 열기
+const STAGE = (() => {
+  const data = {}, AC = window.AudioContext || window.webkitAudioContext, VOL = { off: 0, low: .14, mid: .32, high: .7 }, sky = $("sky"), cap = $("lb-sc"), BED = .35, HIT = .7;  // BED·HIT: 연출표의 1과 0dB이 이 크기다. 처음에는 소희 목소리에 맞춰 보통을 1로 두었는데, 클로드 목소리가 묻힌다고 하셔서(12/24) 보통을 배경 10dB·한 번 나는 소리 13dB 줄이고, 말소리가 놓이는 높이(1–4kHz)를 더 비웠다
+  const own = store.get("gospels.listen.stage", null) || {}, set0 = { vol: own.vol in VOL ? own.vol : "mid", light: own.light !== false, sense: own.sense !== false, names: own.names !== false }, tag = $("lb-sp");
+  let cx = null, amp, vol, bed, hit, on = false, T = null, cur = -1, at = -1e9, nap = 0, side = 0, look = "", said = "", capT = 0, name = "", tagT = 0; const got = new Map(), live = new Map(), shots = new Set();
+  window.gospelScene = (b, d) => { data[b] = d; };
+  const has = b => !!(byId[b] && byId[b].stage), off = () => !AC || set0.vol === "off";
+  function get(b){  // 연출표. 받지 못해도 듣기는 그대로 된다
+    if (!has(b) || data[b]) return Promise.resolve(); const s = document.createElement("script"); s.src = `data/${b}/scene.js`;
+    return new Promise(r => { s.onload = s.onerror = () => { s.remove(); r(); }; setTimeout(r, 4000); document.head.append(s); });
+  }
+  // ── 때 ──
+  const bare = s => s.replace(/[^가-힣0-9A-Za-z]/g, ""), num = k => { const [c, v] = k.split(":"); return c * 1000 + +v; };
+  function plot(b, n, d){  // 연출표를 이 목소리의 시각표에 맞춘다. S: 장면 [{ t, l 빛, b 소리들, c 한 줄 }…], C: 한 번 나는 소리 [{ t, s, g }…]
+    const X = data[b] && data[b][n]; if (!X) return null; const L = d.L, S = [], C = [], at = new Map(); let k = null, last = -1;
+    const K = L.map(([v], i) => { if (v !== "") k = String(v).includes(":") ? String(v) : `${n}:${v}`; if (k){ if (!at.has(k)) at.set(k, []); at.get(k).push(i); } return k; }), V0 = X.s.map(x => num(x[0]));
+    L.forEach((x, i) => { const v = num(K[i] || K.find(Boolean)); let j = 0; V0.forEach((a, q) => { if (a <= v) j = q; }); if (j !== last){ const [, l, b, c] = X.s[j]; S.push({ t: i ? x[2][0] - 450 : -1, l, b: b.map(([s, g]) => [s, g ** .75]), c }); last = j; } });
+    for (const [v, w, s, g] of X.c){
+      const I = at.get(v); if (!I) continue; let all = ""; const M = []; for (const i of I) L[i][1].split(" ").forEach((x, j) => { for (const c of bare(x)){ all += c; M.push([i, j]); } });
+      const q = bare(w), f = all.indexOf(q), e = w.endsWith(">"); if (f < 0) continue; const [i, j] = M[e ? f + q.length - 1 : f], t = L[i][2][j + (e ? 1 : 0)];
+      if (s[0] !== "="){ C.push({ t, s, g: 10 ** ((g * .85 - 1.5) / 20) }); continue; }
+      const a = S.findLast(x => x.t <= t); S.splice(S.indexOf(a) + 1, 0, { ...a, t, b: [], cut: s === "=hush" ? 1.6 : .7 });  // 바람이 그치거나(=calm) 고요해지는(=hush) 때
+    }
+    // Q: 말하는 사람 [{ t, z, w: ‘이름|마음’ }…]. 화면 차례의 따옴표마다 하나씩(content/책/cast.py). 같은 사람의 말이 곧 이어지면 그대로 둔다
+    const Q = [], W = X.w || [], H = X.h || {}; let q = 0, o = null;
+    L.forEach((x, i) => { if (i < 2) return; const h = H[K[i]]; x[1].split(" ").forEach((w, j) => { if (w.includes("“") || (h && !o && w.includes("‘"))) o = { t: x[2][j], w: h && !w.includes("“") ? h : W[q++] }; if (o && /”/.test(w) || (o && h && /’[^’]*$/.test(w))){ o.z = x[2][j + 1]; const p = Q[Q.length - 1]; if (p && o.w && p.w === o.w && o.t - p.z < 2600) p.z = o.z; else if (o.w) Q.push(o); o = null; } }); });
+    return { S, C: C.sort((a, b) => a.t - b.t), Q, loop: data[b].loop };
+  }
+  // ── 소리 ──
+  const now = () => cx.currentTime, ramp = (p, v, sec, t = now()) => { p.cancelScheduledValues(t); p.setTargetAtTime(v, t, sec / 3); };
+  function wake(){  // 누른 순간에 불러야 휴대폰이 소리를 내준다
+    if (off()) return; if (!cx){ try { cx = new AC({ latencyHint: "playback" }); } catch (_) { return; }
+      const lim = cx.createDynamicsCompressor(); lim.threshold.value = -12; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .2;
+      let low; [amp, vol, bed, hit, low] = [0, VOL[set0.vol], BED, HIT, .535].map(v => { const g = cx.createGain(); g.gain.value = v; return g; }); bed.connect(vol); hit.connect(vol); const gap = cx.createBiquadFilter(); gap.type = "peaking"; gap.frequency.value = 2000; gap.Q.value = .6; gap.gain.value = -8; vol.connect(gap); gap.connect(amp); amp.connect(lim); lim.connect(low); low.connect(cx.destination); }  // low: 브라우저의 누르개가 스스로 5.4dB 키우는 것을 되돌린다
+    if (cx.state !== "running") cx.resume().catch(() => {});
+  }
+  function load(s){  // 풀어 둔 소리. 배경은 여덟, 한 번 나는 소리는 스물넷까지만 갖고 있는다
+    let p = got.get(s); if (p){ got.delete(s); got.set(s, p); return p; }
+    p = fetch(`sound/${s}.mp3`).then(r => { if (!r.ok) throw new Error("http " + r.status); return r.arrayBuffer(); }).then(x => cx.decodeAudioData(x)); got.set(s, p); p.catch(() => got.delete(s));
+    for (const [loops, most] of [[true, 8], [false, 24]]){ const k = [...got.keys()].filter(x => !!(T && T.loop[x]) === loops); for (const x of k.slice(0, Math.max(0, k.length - most))) if (!live.has(x)) got.delete(x); } return p;
+  }
+  function lay(s, g, sec){  // 배경 하나를 이 크기로. 새 장면의 처음에는 조금 크게 들려주고 곧 말 아래로 물러난다
+    let x = live.get(s); if (x && Math.abs(x.v - g) < .01) return; const first = !x;
+    if (first){ live.set(s, x = { g: cx.createGain() }); x.g.gain.value = 0; x.g.connect(bed);
+      load(s).then(b => { if (live.get(s) !== x) return; const n = x.n = cx.createBufferSource(), L = T ? T.loop[s] || b.duration - .5 : b.duration - .5; n.buffer = b; n.loop = true; n.loopStart = .25; n.loopEnd = .25 + L; n.connect(x.g); n.start(0, .25 + Math.random() * L); rise(); }, () => { if (live.get(s) === x) live.delete(s); }); }
+    const rise = () => { ramp(x.g.gain, x.v * (first ? 1.15 : 1), sec); if (first) x.g.gain.setTargetAtTime(x.v, now() + sec + .6, 1); }; x.v = g; if (!first) rise();
+  }
+  function drop(s, sec){ const x = live.get(s); if (!x) return; live.delete(s); ramp(x.g.gain, 0, sec); setTimeout(() => { try { if (x.n) x.n.stop(); } catch (_) {} x.g.disconnect(); }, sec * 1700 + 200); }
+  function mix(sec = 2.6){  // 지금 장면의 배경들로 바꾼다
+    if (!cx || off()) return; const q = T && T.S[cur], B = q ? q.b : [], out = q && q.cut || sec; for (const s of [...live.keys()]) if (!B.some(b => b[0] === s)) drop(s, out); if (on) for (const [s, g] of B) lay(s, g, sec);
+    if (q && q.cut > 1) for (const n of shots) ramp(n.gain, 0, 1.2);
+  }
+  function ready(){  // 이 장면과 다음 장면의 소리를 미리 풀어 둔다
+    if (!cx || !T || off()) return; const a = T.S[cur], z = T.S[cur + 2]; for (const q of [a, T.S[cur + 1]]) if (q) for (const [s] of q.b) load(s).catch(() => {}); for (const c of T.C) if (c.t >= a.t && (!z || c.t < z.t)) load(c.s).catch(() => {});
+  }
+  function shot(c){  // 낱말에서 한 번
+    if (!cx || off()) return; const t0 = performance.now(); load(c.s).then(b => { if (!on || performance.now() - t0 > 700) return; const n = cx.createBufferSource(), g = cx.createGain(); g.gain.value = c.g; n.buffer = b; n.connect(g); g.connect(hit); shots.add(g); n.onended = () => { shots.delete(g); g.disconnect(); }; n.start(); }, () => {});
+  }
+  // ── 빛과 한 줄 ──
+  const DIM = ["lamp", "fire", "night", "storm", "dark", "blackout"];
+  function shine(l){ l = set0.light && l && l !== "day" ? l : ""; if (l === look) return; look = l; document.documentElement.toggleAttribute("data-dim", DIM.includes(l)); const E = [sky, $("veil")].map(x => x.children); for (const x of E) x[side].style.opacity = 0; if (!l) return; side = 1 - side; for (const x of E){ x[side].dataset.l = l; x[side].style.opacity = 1; } }  // 요점을 넘길 때 덮는 종이(#veil)에도 같은 빛을 입힌다
+  function tell(c){ c = set0.sense && c || ""; if (c === said) return; const was = said; said = c; clearTimeout(capT); cap.style.opacity = 0; capT = setTimeout(() => { cap.textContent = c; cap.hidden = !c; if (c) requestAnimationFrame(() => { cap.style.opacity = 1; }); }, was ? 420 : 0); }
+  function call(w){  // 말하는 사람: 말이 끝나고 잠깐 뒤에 거둔다
+    w = set0.names && w || ""; if (w === name) return; const was = name; name = w; clearTimeout(tagT); const put = () => { tag.replaceChildren(); if (!w){ tag.hidden = true; return; } const [n, m] = w.split("|"), b = document.createElement("b"); b.textContent = n; tag.append(b, m || ""); tag.hidden = false; requestAnimationFrame(() => { tag.style.opacity = 1; }); };
+    if (was){ tag.style.opacity = 0; tagT = setTimeout(put, w ? 180 : 320); } else put();
+  }
+  const paint = () => { const q = T && T.S[cur]; shine(q && q.l); tell(q && q.c); };
+  // ── 듣기에서 부르는 것 ──
+  function set(b, n, d){ T = plot(b, n, d); cur = -1; at = -1e9; call(""); if (!T){ mix(1); paint(); } }
+  function step(t){
+    if (!T) return; let i = T.S.length - 1; while (i > 0 && T.S[i].t > t) i--;
+    if (i !== cur){ cur = i; paint(); mix(); ready(); }
+    const w = T.Q.find(x => x.t - 120 <= t && t < x.z + 250); call(w && w.w);
+    if (on && t > at && t - at < 1600) for (const c of T.C) if (c.t > at && c.t <= t) shot(c);  // 옮겨 갔으면 그 사이의 소리는 내지 않는다
+    if (t > at || at - t > 1200) at = t;
+  }
+  function run(v){
+    v = !!v && !!T; if (v === on) return; on = v; clearTimeout(nap); if (!cx) return;
+    if (v){ wake(); ramp(amp.gain, 1, .6); mix(1.6); ready(); } else { ramp(amp.gain, 0, .45); nap = setTimeout(() => { if (!on && cx.state === "running") cx.suspend().catch(() => {}); }, 1400); }
+  }
+  function end(){ run(false); T = null; cur = -1; at = -1e9; for (const s of [...live.keys()]) drop(s, .5); paint(); call(""); }
+  function pick(k, v){ set0[k] = v; store.set("gospels.listen.stage", set0); if (k === "vol"){ if (off()){ for (const s of [...live.keys()]) drop(s, .5); } else { const w = cx; wake(); if (!w && cx && on) ramp(amp.gain, 1, .6); if (cx){ ramp(vol.gain, VOL[v], .5); if (!on) nap = setTimeout(() => { if (!on) cx.suspend().catch(() => {}); }, 1400); mix(.8); ready(); } } } else { paint(); if (!v && k === "names") call(""); } }
+  return { has, get, set, step, run, end, wake, pick, now: set0, peek: () => ({ T, cur, on, at, live: [...live.keys()], cx, vol }) };
+})();
