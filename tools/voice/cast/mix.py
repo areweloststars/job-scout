@@ -2,7 +2,7 @@
 #   python mix.py mrk [장…] · python mix.py mrk join → content/책/cast.json
 # 영화처럼(12/26): 해설자는 가운데 가까이서 울림 없이, 인물의 말에는 그 장면의 울림(연출표의 #house·#hall…)을 엷게, 여럿이 외치는 말은 겹쳐서 넓게. 연출표의 B(쉼)만큼 말을 더 쉰다
 import sys; H='/home/user/job-scout/'; sys.path[:0]=['.',H+'tools/voice/cast',H+'tools/gospels']; A_,sys.argv=sys.argv,['','mrk','0']
-from voices import *; import parts as P, subprocess, scene_opt; from align import load as al_load,align; from fit import fit,hush
+from voices import *; import parts as P, subprocess, zlib, scene_opt; from align import load as al_load,align; from fit import fit,hush
 import importlib.util as iu; q_=iu.spec_from_file_location('vmix',H+'tools/voice/mix.py'); M=iu.module_from_spec(q_); q_.loader.exec_module(M); sys.argv=A_
 SR=24000; TEMPO={('nar',''):.92,('nar','tense'):.95,('nar','grave'):.92,('nar','warm'):.92,('nar','bright'):.92,('nar','hush'):.88}  # 해설은 사용자가 고른 ‘새 다1’의 빠르기
 LOUD={'nar':.105,'jes':.107}; NARL={'tense':.112,'grave':.098,'warm':.097,'bright':.107,'hush':.086}
@@ -59,6 +59,11 @@ def rests(B,S,n):  # 쉼: {(토막, 어절): 초} 그 어절 뒤에
     return o
 def aac(y,p):  # 다른 목소리(M.mp3)와 같은 크기로 고르되, 감정의 세고 여림은 조금 더 남긴다
     q=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','f32le','-ar','24000','-ac','2','-i','-','-af','acompressor=threshold=0.08:ratio=2.4:attack=6:release=160:knee=4:makeup=3.0,alimiter=limit=0.84:attack=4:release=60:level=false:latency=1','-c:a','aac','-b:a','64k','-movflags','+faststart','-map_metadata','-1',p],input=np.clip(y,-1.5,1.5).astype('<f4').tobytes(),capture_output=True); assert q.returncode==0,q.stderr[-400:]
+QUICK=set('cmd scream beg shout panic wow eager vow huh mock angry rage demand protest curse deny coy cheer order'.split()); DEEP=set('sad ang cry solemn grave shame fear awe hope long thought grim love soft believe low plot lure'.split()); NARG={'tense':.72,'hush':1.25,'grave':1.3,'warm':1.08,'bright':.9}
+def beat(q,p,g):  # 말과 말 사이의 쉼을 마음에 맞춘다: 놀람·다급함·호통은 바로 받아치고, 슬픔·두려움·엄숙함은 앞뒤로 머문다. 늘 같은 길이로 들리지 않게 토막마다 조금씩 다르게
+    f=NARG.get(p['mind'],1) if p['who']=='nar' else .6 if p['mind'] in QUICK else 1.45 if p['mind'] in DEEP else 1
+    if q['who']!='nar': f*=1.35 if q['mind'] in DEEP else .9 if q['mind'] in QUICK else 1
+    return max(.16,min(1.5,g*f*(.9+.2*(zlib.crc32(p['id'].encode())%1000)/1000)))
 def chapter(b,n,pick,m,at,B):
     L0=json.load(open(f'{H}content/{b}/voice.json'))[str(n)]; S=P.parts(b,n); W=[]; Q=rests(B,S,n); D={}
     for p in S:
@@ -73,7 +78,7 @@ def chapter(b,n,pick,m,at,B):
         al=fit(w,al); w=hush(w,al)[0]; w,al=M.tighten(w,al); a,z=M.trim(w); nar=p['who']=='nar'; x=M.level(w[a:z],NARL.get(p['mind'],LOUD['nar']) if nar else MINDL.get(p['mind'],LOUD.get(p['who'],.105))).astype('float32'); q=S[i-1] if i else None
         if i:
             j=p['T'][0][2]; end=re.search(r'[.?!…]$',q['txt']); nq=q['who']=='nar'
-            gap=1.3 if q['st']==0 and i==1 else 1.25 if p['st'] else .1 if j else ((.6 if end else .3) if nq and nar else .42 if nq and end else .22 if nq else .55 if nar else .5)
+            gap=1.3 if q['st']==0 and i==1 else 1.25 if p['st'] else .1 if j else beat(q,p,(.6 if end else .3) if nq and nar else .42 if nq and end else .22 if nq else .55 if nar else .5)
             pos+=int((gap+Q.get((i-1,len(q['T'])-1),0))*SR)
         # 토막 안의 쉼에서는 소리를 나눠 놓는다(앞 토막의 울림이 쉼 위로 이어지게)
         C=[(int(round((al[j][2]+al[j+1][1])/2*24))-a,int(Q[i,j]*SR),j) for j in range(len(al)-1) if i and (i,j) in Q]; ends=[0]+[c[0] for c in C]+[len(x)]; r=at(n,p['T'][0][0]) if not nar else None
