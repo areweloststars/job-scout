@@ -70,6 +70,7 @@ WHO = {  # 이름, 성별, 높이, 나이, 목소리의 결, 사람됨
     'rob': ('뉘우친 죄수', 'Male', 'Medium-low', 'In his thirties', 'Hoarse, in pain, breathless', 'Repentant, humble'),
     'ro2': ('죄수', 'Male', 'Medium', 'In his forties', 'Rough, hoarse, bitter', 'Angry, mocking in his pain'),
     'an2': ('빛나는 옷의 두 사람', 'Male', 'Medium', 'About 20 years old', 'Bright, pure, clear as a bell', 'Serene, radiant, gentle'),
+    'an3': ('두 천사', 'Male', 'Medium', 'About 20 years old', 'Bright, pure, clear as a bell', 'Serene, radiant, gentle'),
     'clo': ('글로바', 'Male', 'Medium-low', 'In his forties', 'Warm, weary, sorrowful', 'Honest, disappointed'),
     'emm': ('두 제자', 'Male', 'Medium', 'In his thirties', 'Warm, sincere', 'Earnest, hospitable'),
     'lev': ('제사장들과 레위 사람들', 'Male', 'Medium-low', 'In his fifties', 'Official, dry, formal', 'Stiff, interrogating'),
@@ -97,7 +98,7 @@ WHO = {  # 이름, 성별, 높이, 나이, 목소리의 결, 사람됨
     'wrd': ('성경 말씀', 'Male', 'Low', 'Elderly, about 70 years old', 'Weathered, slightly gravelly, resonant', 'Solemn prophet'),
 }
 # 이름은 다르지만 같은 목소리로 둘 사람(책이 달라도 같은 사람은 같은 목소리)
-SAME = {'bl2': 'bar', 'cai': 'hig', 'wrd': 'isa', 'an2': 'ang'}
+SAME = {'bl2': 'bar', 'cai': 'hig', 'wrd': 'isa', 'an2': 'ang', 'an3': 'ang'}
 MIND = {  # 마음: 보일 말, 감정, 말투, 빠르기, 크기
     'calm': ('차분하게', 'Calm, composed, kind', 'Natural conversation, sincere', 'Moderate, unhurried', 'Moderate'),
     'teach': ('찬찬히 가르치며', 'Calm, earnest, thoughtful', 'A wise teacher explaining to people sitting close by', 'Moderately slow, with thoughtful pauses', 'Moderate'),

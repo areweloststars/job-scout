@@ -20,6 +20,10 @@ def verses(b,n):  # 화면 차례의 (절, 글, 요점의 차례 또는 0)
                 K+=[v for v in M[q].TX if a<=tuple(map(int,v.split(':')))<=z]
             for v in K: o.append((v,clean(b,v,M[int(v.split(':')[0])].TX[v]),k if first else 0)); first=False
     return o,M[n]
+def read(s,T):  # 읽을 글
+    x=''.join(('' if j else ' ')+w for _,w,j in T).strip(); x=re.sub('[“”]','',x)
+    if s['who']!='nar': x=re.sub(r'^‘|’$','',x) if s['mind'] in ('thought','long') else x
+    return x if re.search(r'[.?!…,][’]*$',x) else x+(',' if s['who']=='nar' else '.')
 def parts(b,n,hi=150):
     C=cast(b); mood=moods(C); V,m=verses(b,n); it=iter(C.CAST[n]); S=[]; cur=None; who=('nar','','')
     def role(s):
@@ -51,11 +55,16 @@ def parts(b,n,hi=150):
             if g and n_(g[-1][0],a)+n_(a,z)/2<=want*1.02: g[-1][1]=z
             else: g.append([a,z])
         for j,(a,z) in enumerate(g):
-            T=s['T'][a:z]; x=''.join(('' if j_ else ' ')+w for _,w,j_ in T).strip(); x=re.sub('[“”]','',x)
-            if s['who']!='nar': x=re.sub(r'^‘|’$','',x) if s['mind'] in ('thought','long') else x
-            if not re.search(r'[.?!…,][’]*$',x): x+=',' if s['who']=='nar' else '.'
-            out.append({**{y:s[y] for y in ('who','mind','label','q')},'st':s['st'] if j==0 else 0,'T':T,'txt':x})
+            T=s['T'][a:z]; out.append({**{y:s[y] for y in ('who','mind','label','q')},'st':s['st'] if j==0 else 0,'T':T,'txt':read(s,T)})
     for i,s in enumerate(out): s['id']=f'{b}-{n:02d}-{i:03d}'
+    for k,m in getattr(C,'FIX',{}).items():  # 토막 하나의 마음만 바꾼다. '장-토막': 마음, '장-토막@장:절': 그 절부터를 새 토막(번호 뒤에 b)으로 나누어 바꾼다. 다른 토막의 번호는 그대로다
+        k,_,at=k.partition('@')
+        if int(k[:2])!=n: continue
+        i=next(i for i,s in enumerate(out) if s['id']==f'{b}-{k}'); s=out[i]; assert m in C.MIND or s['who']=='nar',(k,m)
+        if at:
+            j=next(j for j,(v,_,_) in enumerate(s['T']) if v==at); assert j and not s['T'][j][2] and re.search(r'[.?!…,][”’]*$',s['T'][j-1][1]),(k,at)
+            T=s['T']; s['T']=T[:j]; s['txt']=read(s,T[:j]); s={**s,'id':s['id']+'b','mind':m,'st':0,'T':T[j:]}; s['txt']=read(s,T[j:]); out.insert(i+1,s)
+        else: s['mind']='' if m=='-' else m
     return out
 if __name__=='__main__':
     import collections; b=sys.argv[1]; Z=collections.Counter(); N=collections.Counter()
