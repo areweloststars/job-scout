@@ -523,7 +523,7 @@ html[data-up~="ask"]{background:var(--paper)}
 .lb-more[open] .lb-seg{margin-top:4px}
 .lb-more summary:focus-visible{outline:2px solid var(--lake);outline-offset:2px;border-radius:6px}
 .lb-keys kbd{font:inherit;font-weight:600;color:var(--ink)}
-.lb-seg + p,.lb-tip + p,.lb-tip + div,#lb-stage + p{margin-top:12px}
+.lb-seg + p,.lb-sl + p,.lb-tip + p,.lb-tip + div,#lb-stage + p{margin-top:12px}
 .lb-cap{position:fixed;z-index:43;left:14px;right:14px;bottom:calc(70px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
 .lb-sc,.lb-sp{box-sizing:border-box;max-width:100%;margin:0;padding:5px 14px 6px;border-radius:16px;background:var(--paper);background:color-mix(in srgb,var(--paper) 90%,transparent);color:var(--ink);font-family:var(--scripture);font-size:.9375rem;line-height:1.5;text-align:center;text-wrap:balance;opacity:0;transition:opacity .6s ease}  /* 감각 한 줄: 장면이 바뀔 때만 조용히 바뀐다 */
 .lb-sp{padding:3px 12px 4px;font-size:.875rem;color:var(--ink-2);transition-duration:.3s}  /* 말하는 사람과 그 마음 */
@@ -591,6 +591,16 @@ html[data-mic] .ask-row{grid-template-columns:minmax(0,1fr) auto auto}
 .lb-set .lb-tip{margin:6px 0 0}
 .lb .lb-seg button{flex:1;width:auto;height:42px;border:1px solid var(--rule);border-radius:10px;color:var(--ink);font-size:.9375rem;white-space:nowrap}
 .lb .lb-seg button[aria-pressed="true"]{border-color:var(--lake);background:var(--lake-t)}
+/* 배경 소리와 효과음의 크기 막대(12/26 사용자 요청: “배경음효과 음향 조절가능하게”). 0이면 끔 */
+.lb-sl label{display:grid;grid-template-columns:4.4em minmax(0,1fr) 2.9em;align-items:center;gap:8px;min-height:42px;font-size:.9375rem;color:var(--ink)}
+.lb-sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:.875rem}
+.lb-sl input{--v:50%;-webkit-appearance:none;appearance:none;box-sizing:border-box;width:100%;height:42px;margin:0;background:none;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.lb-sl input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--lake) var(--v),var(--rule) var(--v))}
+.lb-sl input::-moz-range-track{height:6px;border-radius:3px;background:var(--rule)}
+.lb-sl input::-moz-range-progress{height:6px;border-radius:3px;background:var(--lake)}
+.lb-sl input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border:3px solid var(--paper);border-radius:50%;background:var(--lake);box-shadow:0 0 0 1px var(--lake)}
+.lb-sl input::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px;border:3px solid var(--paper);border-radius:50%;background:var(--lake);box-shadow:0 0 0 1px var(--lake)}
+.lb-sl input:focus-visible{outline:2px solid var(--lake);outline-offset:-6px;border-radius:12px}
 .lb-seg i{position:relative;padding:0 1px 3px;font-family:var(--scripture);font-style:normal;font-size:1.0625rem;line-height:1.35}
 .lb:has(.lb-set:not([hidden])) .lb-now{display:none}
 .lb button:focus-visible{outline:2px solid var(--lake);outline-offset:-2px}
@@ -693,8 +703,12 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
     <div class="lb-seg" id="lb-who" role="group" aria-labelledby="lb-h0"><button type="button" data-k="cl">클로드</button><button type="button" data-k="so">소희</button><button type="button" data-k="ca" hidden>영화처럼</button></div>
     <p class="lb-tip" id="lb-tip"></p>
     <div id="lb-stage" hidden>
-    <p id="lb-h4">배경 소리</p>
-    <div class="lb-seg" id="lb-vol" role="group" aria-labelledby="lb-h4"><button type="button" data-k="off">끔</button><button type="button" data-k="low">작게</button><button type="button" data-k="mid">보통</button><button type="button" data-k="high">크게</button></div>
+    <p id="lb-h4">소리 크기</p>
+    <div class="lb-sl" id="lb-vol" role="group" aria-labelledby="lb-h4">
+      <label><span>배경 소리</span><input type="range" min="0" max="100" step="5" data-k="bed"><output></output></label>
+      <label><span>효과음</span><input type="range" min="0" max="100" step="5" data-k="hit"><output></output></label>
+      <label id="lb-mus" hidden><span>음악</span><input type="range" min="0" max="100" step="5" data-k="mus"><output></output></label>
+    </div>
     <p id="lb-h5">장면 따라 바뀌는 것</p>
     <div class="lb-seg" id="lb-see" role="group" aria-labelledby="lb-h5"><button type="button" data-k="light">화면의 빛</button><button type="button" data-k="sense">감각 한 줄</button><button type="button" data-k="names">말하는 사람</button></div>
     <p class="lb-tip">본문에 나오는 곳과 때, 사물을 바탕으로 앱이 연출한 것이에요. 소리는 직접 만들었거나 누구나 쓸 수 있게 풀린 녹음이에요(미국 국립공원청, CC0).</p>
@@ -3362,7 +3376,7 @@ if (!route()) {
     if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "Escape" && !lbSet.hidden){ e.preventDefault(); e.stopImmediatePropagation(); setOpen(false); lbWay.focus(); return; }
     if (!lb.hidden){  // 본문을 듣는 동안(12/24 사용자 요청: “이거 키보드로도 움직일 수 있게 해주고”). 글자 단추는 e.code로 보아 한글 자판에서도 된다
-      const T = e.target instanceof Element ? e.target : document.body, c = e.code; if (!$("ask").hidden || !$("vw").hidden || !$("tk").hidden || T.closest("input, textarea, select")) return;
+      const T = e.target instanceof Element ? e.target : document.body, c = e.code; if (!$("ask").hidden || !$("vw").hidden || !$("tk").hidden) return; const bar = T.matches("input[type=range]"); if (bar ? /^(Arrow|Page|Home|End)/.test(e.key) : T.closest("input, textarea, select")) return;  // 크기 막대에서는 화살표만 막대가 쓴다
       if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End)$/.test(e.key)){ if (V) moved(); return; }
       const f = c === "Space" ? !T.closest("button, a, summary") && (() => { if (!e.repeat) toggle(); }) : c === "ArrowLeft" || c === "ArrowRight" ? () => skip(c === "ArrowLeft" ? -1 : 1) : c === "Comma" || c === "Period" ? () => stepRate(c === "Comma" ? -1 : 1) : c === "KeyG" ? () => { if (!e.repeat) setOpen(lbSet.hidden); }
         : c === "KeyQ" && root.hasAttribute("data-talk") ? () => { if (!e.repeat) EAR.talk(); } : e.key === "Escape" && $("ask-menu").hidden ? () => { quit(); } : null;
@@ -3588,8 +3602,11 @@ if (!route()) {
     const k = e.target.closest("button"); if (!k || k.dataset.k === voice() || (k.dataset.k === "cl" && tts.known && !tts.ok)) return; who = k.dataset.k; store.set("gospels.listen.voice", who); setFace(); if (!V){ if (st === "load" && req) load(req.b, req.n, req.at, want, req.k); return; }
     const { b, n } = V, t = home(pos()), run = want || !au.paused; if (who !== "cl") unlock(); keep(); load(b, n, t, run);
   });
-  const seeStage = () => { $("lb-stage").hidden = !STAGE.has(book.id); for (const e of $("lb-vol").children) e.setAttribute("aria-pressed", e.dataset.k === STAGE.now.vol); for (const e of $("lb-see").children) e.setAttribute("aria-pressed", STAGE.now[e.dataset.k]); }; seeStage();  // 배경 소리의 크기, 장면의 빛과 한 줄
-  for (const i of ["lb-vol", "lb-see"]) $(i).addEventListener("click", e => { const k = e.target.closest("button"); if (!k) return; if (i === "lb-vol") STAGE.pick("vol", k.dataset.k); else STAGE.pick(k.dataset.k, !STAGE.now[k.dataset.k]); seeStage(); });
+  const level = (e, v) => { e.style.setProperty("--v", `calc(12px + (100% - 24px) * ${v / 100})`); e.nextElementSibling.textContent = v ? v + "%" : "끔"; e.setAttribute("aria-valuetext", v ? v + "퍼센트" : "끔"); };
+  const seeStage = () => { $("lb-stage").hidden = !STAGE.has(book.id); $("lb-mus").hidden = !STAGE.music(book.id); for (const e of $("lb-vol").querySelectorAll("input")){ const v = STAGE.now[e.dataset.k]; e.value = v; level(e, v); } for (const e of $("lb-see").children) e.setAttribute("aria-pressed", STAGE.now[e.dataset.k]); }; seeStage();  // 배경 소리의 크기, 장면의 빛과 한 줄
+  $("lb-see").addEventListener("click", e => { const k = e.target.closest("button"); if (!k) return; STAGE.pick(k.dataset.k, !STAGE.now[k.dataset.k]); seeStage(); });
+  $("lb-vol").addEventListener("input", e => { const k = e.target.dataset.k, v = +e.target.value; STAGE.pick(k, v); level(e.target, v); if (k === "bed" && au.paused) STAGE.taste(k); });  // 배경은 움직이는 대로 들리고
+  $("lb-vol").addEventListener("change", e => { const k = e.target.dataset.k; if (k !== "bed") STAGE.taste(k); });  // 효과음은 손을 떼면 그 크기로 하나 들려준다
   $("lb-ways").addEventListener("click", e => { const k = e.target.closest("button"); if (!k || k.dataset.k === way) return; clean(); way = k.dataset.k; keepLine(); setFace(); relay(); });
   if (HL) $("lb-tones").addEventListener("click", e => { const k = e.target.closest("button"); if (!k || k.dataset.k === tint) return; tint = k.dataset.k; keepLine(); setFace(); relay(); });
   $("lb-leads").addEventListener("click", e => { const k = e.target.closest("button"); if (!k) return; lead = +k.dataset.k; keepLine(); setFace(); if (au.paused){ guide().ahead(); relay(); } else { plan = null; kick(); } });
