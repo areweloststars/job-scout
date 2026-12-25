@@ -7,7 +7,7 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspa
 from roles import WHO, MIND
 THINK = {'2:7': 'scr thought', '5:28': 'bld long'}  # 작은따옴표로 적힌 속생각
 CAST = {
-    1: ['isa solemn', 'bap preach', 'god love', 'jes call', 'jes call/부르시며', 'dem scream', 'jes cmd', 'wo1 wow', 'pet eager', 'jes calm', 'lep plead', 'jes warm', 'jes firm'],
+    1: ['isa solemn', 'bap preach', 'god love', 'jes call', 'jes call/부르시며', 'dem scream', 'jes cmd', 'wo1 wow', 'pet eager', 'jes calm', 'lep plead', 'jes firm', 'jes firm'],
     2: ['jes warm', 'jes firm', 'jes firm', 'ma1 wow', 'jes call/부르시며', 'scr cold', 'jes calm', 'ma2 ask', 'jes teach', 'pha cold', 'jes firm', 'jes teach'],
     3: ['jes firm', 'jes rebuke', 'jes warm', 'dem scream', '-', 'jes teach', '-', '-', 'ma1 tell', 'jes teach', 'jes warm'],
     4: ['jes teach', 'jes call', 'jes teach', 'jes grave', 'jes teach', 'jes grave', 'jes warm/따뜻하게', 'jes warm/따뜻하게', 'jes calm', 'dis panic', 'jes cmd/꾸짖으시며', 'jes sad', 'dis awe'],
@@ -15,13 +15,13 @@ CAST = {
     6: ['ma2 scorn', 'jes sad', 'jes teach', 'jes teach', 'wo1 fear/수군거리며', 'ma1 tell', 'ma2 tell', 'her fear', 'bap preach/굽히지 않고', 'her merry', 'her merry', 'gir coy', 'hdy cold', 'gir demand', 'jes warm', 'dis worry', 'jes calm', 'dis huh', 'jes calm', 'dis tell', 'jes warm/안심시키시며'],
     7: ['pha cold', 'jes rebuke', 'jes rebuke', 'jes call', 'jes sad', 'jes grave', 'jes calm', 'wom wit', 'jes warm', 'jes sad/깊이 탄식하시며', 'jes warm', 'wo1 wow'],
     8: ['jes warm', 'dis huh', 'jes calm', 'dis tell', 'jes sad/깊이 탄식하시며', 'jes grave', 'jes sad', 'dis tell', 'jes calm', 'dis shame', 'jes sad', 'jes soft', 'old wow', 'jes calm', 'jes calm', 'dis tell', 'jes grave', 'pet believe', 'jes rebuke', 'jes grave', 'jes grave'],
-    9: ['pet eager', 'god love', 'dis ask', 'jes grave', 'jes calm', 'dad plead', 'jes sad', 'jes calm', 'dad plead', 'jes firm', 'dad shout/울부짖으며', 'jes cmd', '-', 'dis ask', 'jes calm', 'jes grave', 'jes calm', 'jes teach', 'jes warm', 'jhn eager', 'jes teach', 'jes grave'],
+    9: ['pet awe', 'god love', 'dis ask', 'jes grave', 'jes calm', 'dad plead', 'jes sad', 'jes calm', 'dad plead', 'jes firm', 'dad shout/울부짖으며', 'jes cmd', '-', 'dis ask', 'jes calm', 'jes grave', 'jes calm', 'jes teach', 'jes warm', 'jhn eager', 'jes teach', 'jes grave'],
     10: ['pha sly', 'jes calm', 'pha tell', 'jes teach', 'jes grave', 'jes rebuke', 'ric eager', 'jes calm', 'ric proud', 'jes warm', 'jes sad', 'jes sad', 'dis huh', 'jes warm', 'pet eager', 'jes call', 'jes grave', 'jam eager', 'jes calm', 'jam eager', 'jes sad', 'jam proud', 'jes grave', 'jes teach', 'bar shout', 'bar shout', 'jes calm', 'ma1 cheer', 'jes warm', 'bar hope', 'jes warm'],
     11: ['jes calm', 'ma2 doubt', 'mob joy', 'jes grave', 'jes rebuke', 'pet wow', 'jes teach', 'eld order', 'jes firm', 'eld plot', 'eld shame', 'jes firm'],
     12: ['jes grave', 'jes firm', 'pha sly', 'jes firm', 'jes calm', 'pha tell', 'jes firm', 'sad smug', 'jes firm', 'sch ask', 'jes solemn', 'sch glad', 'jes warm', 'jes teach', 'jes rebuke', 'jes warm'],
     13: ['dis wow', 'jes grave', 'dis worry', 'jes grave', 'jes grave', 'jes grave', 'jes solemn', 'jes teach', 'jes firm'],
-    14: ['eld plot', 'ma2 angry', 'jes firm', 'dis ask', 'jes calm', 'jes sad', 'dis worry', 'jes sad', 'jes solemn', 'jes solemn', 'jes sad', 'pet vow', 'jes sad', 'pet vow', 'jes sad', 'jes ang', 'jes ang', 'jes sad', 'jes grave', 'jud low', 'jud tell', 'jes firm', 'ma2 cold', 'hig order', 'hig order', 'jes solemn', 'hig rage', 'sol mock', 'mai doubt', 'pet deny', 'mai doubt', 'ma1 doubt', 'pet curse', 'jes sad/떠오르는 말씀'],
-    15: ['pil cool', 'jes calm', 'pil cool', 'pil sneer', 'pil sneer', 'mob rage', 'pil protest', 'mob rage', 'sol mock', 'ma2 mock', 'eld mock', 'jes cry', 'jes ang', 'ma1 doubt', 'sol mock', 'cen awe'],
+    14: ['eld plot', 'ma2 angry', 'jes firm', 'dis ask', 'jes calm', 'jes sad', 'dis worry', 'jes sad', 'jes solemn', 'jes solemn', 'jes sad', 'pet vow', 'jes sad', 'pet vow', 'jes sad', 'jes ang', 'jes ang', 'jes sad', 'jes grave', 'jud low', 'jud sly/반가운 척하며', 'jes firm', 'ma2 cold', 'hig order', 'hig order', 'jes solemn', 'hig rage', 'ma2 mock', 'mai doubt', 'pet deny', 'mai doubt', 'ma1 doubt', 'pet curse', 'jes sad/떠오르는 말씀'],
+    15: ['pil cool', 'jes calm', 'pil cool', 'pil sneer', 'pil sneer', 'mob rage', 'pil protest', 'mob rage', 'sol mock', 'ma2 mock', 'eld mock', 'jes cry', 'jes ang', 'ma1 doubt', 'ma2 mock', 'cen awe'],
     16: ['may worry', 'ang glad', 'jes call'],
 }
 NAR = {
@@ -42,3 +42,4 @@ NAR = {
     15: '1 grave 6 - 11 tense 15 grave 33 hush 34 grave 38 tense 39 hush 40 grave 42 hush',
     16: '1 hush 5 tense 8 tense 9 bright 11 - 12 hush 14 - 19 bright',
 }
+FIX = {'01-034': 'grave', '03-009': 'bright', '03-023@3:28': 'grave', '04-025': 'tense', '06-031': 'tense'}  # 토막 하나의 마음만 바꾸기(parts.py). ‘@절’은 그 절부터 나누어 바꾼다
