@@ -26,6 +26,18 @@ def design(J,seed,out,maxr=6,B=32,T=700):
     m=Design(MD+'VoiceDesign',B=min(B,len(J)),T=T,seed=seed); n=[0,0]
     def on(k,c,ok): np.save(f'{out}/{k}.npy',c.numpy().astype('int16')); n[0]+=1; n[1]+=not ok
     t,d=m.many(J,on=on,maxr=maxr); print(f'만듦 {n[0]}개 {d:.0f}초 분량 / {t:.0f}초, 안 끝난 것 {n[1]}',flush=True); del m
+def shape(y,r=24000):  # 말이 든 길이, 가장 긴 가운데 쉼과 그 자리, 끝에 붙은 쉿 소리의 길이(초)
+    w=r//50; k=range(0,max(1,len(y)-w),w); e=np.array([np.sqrt((y[i:i+w]**2).mean()) for i in k])+1e-7; on=e>.06*np.percentile(e,95); i=np.where(on)[0]; a,z=i[0],i[-1]+1; q=m=at=h=0
+    for j in range(a,z):
+        q=0 if on[j] else q+1
+        if q>m: m,at=q,j
+    zc=np.array([np.mean(np.abs(np.diff(np.sign(y[i:i+w])))>0) for i in k])
+    for j in range(z-1,a,-1):
+        if on[j] and zc[j]<.22: break
+        h+=1
+    return (z-a)/50,m/50,at/50,h/50
+def odd(y,syl):  # 길이가 이상한 토막의 벌점: 끝에 숨소리·쉿 소리가 길게 붙거나, 가운데서 오래 멈추거나, 너무 느리거나 빠르거나
+    d,m,_,h=shape(y); v=syl/max(.3,d-max(0,m-.5)); return .6*(m>1.6)+.9*(h>.7)+.5*(syl>8 and not 3<=v<=8.8)
 def wavs(out,names):
     g=None; W={}
     for n in names:

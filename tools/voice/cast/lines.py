@@ -14,15 +14,15 @@ elif __name__=='__main__':
     I=items(); N={p['id']:sorted(f[:-4] for f in os.listdir(D) if f.endswith('.npy') and f.startswith(p['id']+'.')) for p in I}; names=[n for v in N.values() for n in v]; T={n:p['txt'] for p in I for n in N[p['id']]}
     f=f'cast/lines-{b}-f.json'; O=json.load(open(f)) if os.path.exists(f) else {}; new=[n for n in names if n not in O]
     if new: O|=feats(wavs(D,new),{n:T[n] for n in new}); json.dump(O,open(f,'w'),ensure_ascii=False)
-    X=dict(zip(names,xvec_many([w for w in wavs(D,names).values()]))); G=collections.defaultdict(list); S={}
+    W=wavs(D,names); BD={n:odd(W[n],P.syl(T[n])) for n in names}; X=dict(zip(names,xvec_many(list(W.values())))); G=collections.defaultdict(list); S={}
     for p in I: G[SAME.get(p['who'],p['who'])].append(p)
     for w,L in G.items():  # 한 사람의 대사들끼리 닮게: 가운데 벡터를 정하고 고르기를 되풀이
         good=lambda n: O[n]['err']<=.12 and O[n]['run']<=3; sx=C.WHO[w][1]; q={}
-        base={n:-3*O[n]['err']-.5*max(0,O[n]['run']-2)+.12*O[n]['mos'] for p in L for n in N[p['id']]}
+        base={n:-3*O[n]['err']-.5*max(0,O[n]['run']-2)+.12*O[n]['mos']-BD[n] for p in L for n in N[p['id']]}
         a=AN.get(w); c=np.mean([X[n] for p in L for n in N[p['id']]],0) if a is None else a
         for _ in range(6):
             q={p['id']:max(N[p['id']],key=lambda n: base[n]+1.2*float(X[n]@c)/np.linalg.norm(c)*(len(L)>1 or a is not None)) for p in L}; c=np.mean([X[n] for n in q.values()],0); c=c if a is None else .7*a+.3*c/np.linalg.norm(c)
         if a is None: AN[w]=c/np.linalg.norm(c)
         for p in L:
-            n=q[p['id']]; o=O[n]; S[p['id']]=n; print(w,p['mind'],n,f"닮음 {float(X[n]@c)/np.linalg.norm(c):.2f} 자연 {o['mos']:.1f} 어긋남 {o['err']:.2f} 높이 {o['hz']:.0f} 폭 {o['st']:.0f} {o['sec']:.1f}초",'|',p['txt'][:26],'' if good(n) else '★ '+o['asr'][:60])
+            n=q[p['id']]; o=O[n]; S[p['id']]=n; print(w,p['mind'],n,f"닮음 {float(X[n]@c)/np.linalg.norm(c):.2f} 자연 {o['mos']:.1f} 어긋남 {o['err']:.2f} 높이 {o['hz']:.0f} 폭 {o['st']:.0f} {o['sec']:.1f}초",'|',p['txt'][:26],('' if good(n) else '★ '+o['asr'][:60])+(' ★ 길이가 이상함' if BD[n] else ''))
     json.dump(S,open(f'cast/lines-{b}.json','w'),ensure_ascii=False,indent=0); json.dump({k:[round(float(x),5) for x in v] for k,v in AN.items()},open('cast/anchor.json','w'))

@@ -19,9 +19,9 @@ def pan(y,p): return y*np.array([min(1,1-p*.8),min(1,1+p*.8)],'float32') if y.nd
 def same(y,n): return np.concatenate((y,np.zeros(max(0,n-len(y)),'float32')))[:n]
 late=lambda y,d,n: same(np.concatenate((np.zeros(int(d*SR),'float32'),y)),n)
 def crowd(x,others,V,wet,sec):  # 여럿이 함께: 높이와 때를 조금씩 달리한 겹을 좌우로 벌린다
-    n=len(x)+int(.12*SR); y=pan(same(x,n),0)*.9
-    for k,(st,d,g,p) in enumerate(V): s=librosa.effects.time_stretch(librosa.effects.pitch_shift(x,sr=SR,n_steps=st),rate=1+.015*(k-2)); y=y+pan(g*late(s,d,n),p)
-    for k,o in enumerate(others): y=y+pan(.5*late(librosa.effects.time_stretch(o,rate=max(.8,min(1.25,len(o)/len(x)))),.03*k,n),(-.6,.6,.2)[k%3])
+    n=len(x)+int(.12*SR); y=pan(same(x,n),0)*1.15; f=min(1,2.4*SR/len(x))  # 앞에 선 한 목소리는 또렷하게 두어 말이 들리게. 긴 외침일수록 겹의 때를 바짝 맞춘다(f). 어긋남이 쌓이면 끝말이 뭉개진다
+    for k,(st,d,g,p) in enumerate(V): s=librosa.effects.time_stretch(librosa.effects.pitch_shift(x,sr=SR,n_steps=st),rate=1+.015*(k-2)*f); y=y+pan(g*late(s,d*(.45+.55*f),n),p)
+    for k,o in enumerate(others): y=y+pan((.32 if f==1 else .13)*late(librosa.effects.time_stretch(o,rate=max(.8,min(1.25,len(o)/len(x)))),.03*k,n),(-.6,.6,.2)[k%3])
     e=np.sqrt((y**2).mean()); return room(y/e*np.sqrt((x**2).mean())*1.05,sec,wet)
 def effect(p,x,others,r,side):  # 토막 하나에 거는 효과. 길이가 늘어날 수 있다(울림의 꼬리)
     w,m=p['who'],p['mind']
@@ -35,7 +35,7 @@ def effect(p,x,others,r,side):  # 토막 하나에 거는 효과. 길이가 늘�
     if w=='dev': n=len(x); a=np.concatenate(([0],np.diff(x)))*1.6; y=two(.86*x)+pan(.3*late(librosa.effects.pitch_shift(x,sr=SR,n_steps=-4),.02,n),-.6)+pan(.22*late(a.astype('float32'),.035,n),.6); return room(y,1.4,.16,.03,3000)
     if m in ('thought','long'): return room(ff(x,'highpass=f=180,lowpass=f=6500'),1.1,.3,.01)
     if w=='mob': return crowd(x,others,((-3,.03,.5,-.7),(2.5,.055,.42,.7),(5,.02,.3,-.35),(-6,.07,.34,.4),(1,.09,.36,-.9)),.2,.9)
-    if w=='hos': return crowd(x,others,((3,.03,.42,-.7),(-4,.05,.42,.7),(7,.06,.28,.3),(12,.04,.16,-.4)),.36,2.4)
+    if w=='hos': return crowd(x,others,((3,.03,.42,-.7),(-4,.05,.42,.7),(7,.06,.28,.3),(12,.04,.16,-.4)),.2,1.8)
     y=pan(x,side); q=1.5 if m in ('cry','shout','scream','preach','cmd','call') else 1
     if w in ('ang','agl','gab'): return room(y,1.6,.17,.03,5200)
     return room(y,r[0],r[1]*q,r[2],r[3]) if r else y
@@ -64,10 +64,10 @@ def chapter(b,n,pick,m,at,B):
     for p in S:
         k=pick[p['id']]; d='cast/ln' if p['who'] not in ('nar','jes') else 'cast/sy'; w=wavs(d,[k])[k]; t=TEMPO.get((p['who'],p['mind']),.97 if p['who']=='jes' else 1); W.append(ff(w,f'atempo={t}') if t!=1 else w)
         if p['who'] in ('mob','hos'): o=[f[:-4] for f in sorted(os.listdir(d)) if f.startswith(p['id']+'.') and f.endswith('.npy') and f[:-4]!=k][:3]; D[p['id']]=list(wavs(d,o).values())
-    AL=[None]*len(S); o=sorted(range(len(S)),key=lambda i:-len(W[i]))
+    os.makedirs('cast/al',exist_ok=True); ap=lambda j: f"cast/al/{pick[S[j]['id']]}.json"; AL=[json.load(open(ap(j))) if os.path.exists(ap(j)) else None for j in range(len(S))]; o=sorted((j for j in range(len(S)) if AL[j] is None),key=lambda i:-len(W[i]))  # 어절의 때는 토막마다 적어 두어 다시 섞을 때 쓴다
     for i in range(0,len(o),12):
         k=o[i:i+12]
-        for j,a in zip(k,align(m,[W[j] for j in k],[S[j]['txt'] for j in k])): AL[j]=a
+        for j,a in zip(k,align(m,[W[j] for j in k],[S[j]['txt'] for j in k])): AL[j]=a; json.dump(a,open(ap(j),'w'),default=float,ensure_ascii=False)
     pos=int(.35*SR); X=[]; T=[]; side={}
     for i,(p,w,al) in enumerate(zip(S,W,AL)):
         al=fit(w,al); w=hush(w,al)[0]; w,al=M.tighten(w,al); a,z=M.trim(w); nar=p['who']=='nar'; x=M.level(w[a:z],NARL.get(p['mind'],LOUD['nar']) if nar else MINDL.get(p['mind'],LOUD.get(p['who'],.105))).astype('float32'); q=S[i-1] if i else None
@@ -91,7 +91,7 @@ def chapter(b,n,pick,m,at,B):
     c=0; O=[]
     for v,t,w in L0['L']: k=len(w)-1; assert len(t.split())==k; q=T[c:c+k]; O.append([a[1] for a in q]+[q[-1][2]]); c+=k
     assert c==len(T),(n,c,len(T)); flat=[t for w in O for t in w]; assert all(a<=b_ for a,b_ in zip(flat,flat[1:])),n
-    f=f'cast/voice/{b}c-{n:02d}.mp4'; aac(y,f); json.dump({'d':len(y)*1000//SR,'T':O},open(f'cast/tl/{b}/{n}.json','w'),separators=(',',':')); json.dump([[S[i]['id'],S[i]['who'],s*1000//SR,len(x)*1000//SR] for s,x,i in X],open(f'cast/tl/{b}/{n}-s.json','w')); print(b,n,'장',round(len(y)/SR/60,1),'분',len(S),'토막 쉼',len(Q),round(os.path.getsize(f)/1e6,2),'MB',flush=True)
+    f=f'cast/voice/{b}c-{n:02d}.mp4'; aac(y,f); json.dump({'d':len(y)*1000//SR,'T':O},open(f'cast/tl/{b}/{n}.json','w'),separators=(',',':'),default=int); json.dump([[S[i]['id'],S[i]['who'],s*1000//SR,len(x)*1000//SR] for s,x,i in X],open(f'cast/tl/{b}/{n}-s.json','w'),default=int); print(b,n,'장',round(len(y)/SR/60,1),'분',len(S),'토막 쉼',len(Q),round(os.path.getsize(f)/1e6,2),'MB',flush=True)
 if __name__=='__main__':
     b=sys.argv[1]; os.makedirs('cast/voice',exist_ok=True); os.makedirs(f'cast/tl/{b}',exist_ok=True)
     if sys.argv[2:]==['join']: json.dump({str(n):json.load(open(f'cast/tl/{b}/{n}.json')) for n in range(1,P.NCH[b]+1)},open(f'{H}content/{b}/cast.json','w'),separators=(',',':'))

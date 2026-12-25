@@ -443,6 +443,8 @@ html[data-up~="ask-back"] .toast{bottom:calc(76px + env(safe-area-inset-bottom))
 @media (hover:hover){.listen:hover{border-color:var(--lake)}}
 .pt-ls{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;padding:8px 15px 8px 11px;border-radius:999px;border:1px solid var(--rule);color:var(--ink-2);font-family:var(--ui);font-size:.9375rem;line-height:1.45;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}  /* 요점마다: 그 요점부터 듣기. 색 없이 테두리만(읽을 때 눈에 덜 띄게) */
 .pt-ls svg{width:15px;height:15px;flex:none;color:var(--lake)}
+.ls-alt{margin:10px 0 0 4px}
+.ls-alt b{font-weight:600;color:var(--ink)}
 .bible[open] .pt-ls{padding:6px 13px 6px 9px}
 .pt-ls:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
 @media (hover:hover){.pt-ls:hover{border-color:var(--lake);color:var(--ink)}}
@@ -1016,7 +1018,7 @@ const PAUSE_IC = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true
 function canListen(n){ return !!(book.voice && book.voice[n]) && location.protocol !== "file:" && !/\.github\.io$/.test(location.hostname); }  // 소리 파일은 아티팩트에만 있다(내려받은 파일이나 GitHub에는 없다)
 function listenCard(n){
   if (!canListen(n)) return "";
-  return `<button type="button" class="listen" id="listen"><span class="ls-ic">${LS_IC}</span><span class="ls-t"><span class="ls-k">듣기</span><span class="ls-s">쉬운 번역 · 약 ${Math.max(1, Math.round(book.voice[n] / 60))}분</span></span></button>`;
+  return `<button type="button" class="listen" id="listen"><span class="ls-ic">${LS_IC}</span><span class="ls-t"><span class="ls-k">듣기</span><span class="ls-s">쉬운 번역 · 약 ${Math.max(1, Math.round(book.voice[n] / 60))}분</span></span></button>${book.cast ? `<button type="button" class="pt-ls ls-alt" id="ls-alt">${LS_IC}<span></span></button>` : ""}`;  // ls-alt: 등장인물마다 다른 목소리가 있는 책에서 다른 목소리로 바로 듣는 단추(글은 card()가 쓴다)
 }
 
 function render(n, e){
@@ -3260,6 +3262,7 @@ if (!route()) {
     const live = V && V.b === book.id && V.n === cur && st !== "load", run = live && st === "play", k = live ? voice() : mine(book.id), t = live ? pos() : spot(book.id, cur, k), s = (k === "ca" ? book.cast : book.voice)[cur], more = t > 8, by = NAME[k];
     { const ic = el.querySelector(".ls-ic"), x = run ? "play" : ""; if ((ic.dataset.s || "") !== x){ ic.dataset.s = x; ic.innerHTML = run ? PAUSE_IC : LS_IC; } }
     el.querySelector(".ls-k").textContent = run ? "멈추기" : more ? "이어 듣기" : k === "cl" && !tts.known ? "듣기" : by + "로 듣기";
+    const al = document.getElementById("ls-alt"); if (al){ const o = k !== "ca" ? "ca" : tts.known && !tts.ok ? "so" : "cl"; if (al.dataset.k !== o){ al.dataset.k = o; const x = al.lastElementChild, h = document.createElement("b"); h.textContent = o === "ca" ? "영화처럼 듣기" : NAME[o] + "로 듣기"; x.replaceChildren(h, o === "ca" ? " · 등장인물마다 다른 목소리" : ""); } }
     el.querySelector(".ls-s").textContent = run ? by + "로 읽는 중" : more ? `${mmss(t)}부터 · ${by}` : `쉬운 번역 · 약 ${Math.max(1, Math.round(s / 60))}분`;
   }
 
@@ -3274,7 +3277,7 @@ if (!route()) {
       const d0 = all ? all[n] : reckon(b, n), d = ca ? recast(d0, ca[n]) : d0; if (ca && at) at = shift(d0, d, at);
       if (au !== (cl ? tts : file)){ if (au === tts) tts.drop(); au = cl ? tts : file; rateT(); }
       if (who === "cl" && !cl && !told){ told = true; say("지금 보는 화면에서는 클로드 목소리가 나오지 않아서 소희 목소리로 읽어요.", 6000, true); }
-      map(b, n, d); types(); STAGE.set(b, n, d, cl ? 1 : ca ? 2.5 : 1.6); V.w = cl ? "cl" : ca ? "ca" : "so"; if (cl) for (const [i, sec] of STAGE.rests()){ const g = V.G[V.K[i] + 1]; if (g && !g.top && sec >= 1) g.rest = Math.min(1500, Math.round(sec * 800)); } V.base = ca && d0;
+      map(b, n, d); types(); STAGE.set(b, n, d, cl ? 1 : ca ? 3.2 : 1.6); V.w = cl ? "cl" : ca ? "ca" : "so"; if (cl) for (const [i, sec] of STAGE.rests()){ const g = V.G[V.K[i] + 1]; if (g && !g.top && sec >= 1) g.rest = Math.min(1500, Math.round(sec * 800)); } V.base = ca && d0;
       const p = k > 0 && d.P.find(x => x[2] === k); if (p) at = Math.max(0, d.L[p[0]][2][0] / 1000 - .3);
       else if (at) at = Math.max(0, d.L[Math.max(0, d.L.findLastIndex(x => x[2][0] <= at * 1000 + 100))][2][0] / 1000 - .04);  // 멈춘 자리가 든 마디의 처음부터
       if (cl) at = tts.snap(at);
@@ -3371,6 +3374,7 @@ if (!route()) {
   file.addEventListener("error", () => { if (au === file && V && au.src === V.url) broken(); });
   document.addEventListener("click", e => {
     const l = e.target instanceof Element && e.target.closest("#listen, .pt-ls, .pt-l0"); if (!l) return;
+    if (l.id === "ls-alt"){ e.preventDefault(); if (face(l.dataset.k, true) && (V ? V.b === book.id && V.n === cur : st === "load" && req && req.b === book.id && req.n === cur)) return; }  // 듣던 장이면 듣던 자리에서 목소리만 바꾼다
     e.preventDefault(); open(+l.dataset.ls || 0, !!l.dataset.new);  // 요약 줄 안의 단추라 본문이 펼쳐지지 않게
   });
   document.addEventListener("keydown", e => {
@@ -3599,10 +3603,11 @@ if (!route()) {
     lb.dataset.way = way; $("lb-lead-now").textContent = lead / 1000 + "초"; $("lb-tip3").textContent = tint === "now" ? "지금 읽는 문장만 짙고 나머지는 옅어요." : tint === "read" ? "읽는 만큼 글자가 짙어져요." : ""; for (const e of lbSet.querySelectorAll("#lb-ways button, #lb-tones button, #lb-leads button")){ e.setAttribute("aria-pressed", e.dataset.k === way || e.dataset.k === tint || +e.dataset.k === lead); if (e.firstElementChild) mark(e.firstElementChild, e.dataset.k); } mark(lbWay.firstElementChild, way); };
   const setOpen = x => { lbSet.hidden = !x; lbWay.setAttribute("aria-expanded", x); if (x){ setFace(); seeStage(); $("toast").hidden = true; } }; setFace();
   lbWay.addEventListener("click", () => setOpen(lbSet.hidden));
-  $("lb-who").addEventListener("click", e => {  // 목소리 바꾸기: 듣던 자리에서 이어서
-    const k = e.target.closest("button"); if (!k || k.dataset.k === voice() || (k.dataset.k === "cl" && tts.known && !tts.ok)) return; who = k.dataset.k; store.set("gospels.listen.voice", who); setFace(); if (!V){ if (st === "load" && req) load(req.b, req.n, req.at, want, req.k); return; }
-    const { b, n } = V, t = home(pos()), run = want || !au.paused; if (who !== "cl") unlock(); keep(); load(b, n, t, run);
-  });
+  function face(k, go){  // 목소리 바꾸기: 듣던 자리에서 이어서
+    if (k === "cl" && tts.known && !tts.ok) return false; const same = k === voice(); who = k; store.set("gospels.listen.voice", who); setFace(); card(); if (same) return false; if (!V){ if (st === "load" && req) load(req.b, req.n, req.at, want, req.k); return true; }
+    const { b, n } = V, t = home(pos()), run = go || want || !au.paused; if (who !== "cl") unlock(); keep(); load(b, n, t, run); return true;
+  }
+  $("lb-who").addEventListener("click", e => { const k = e.target.closest("button"); if (k) face(k.dataset.k); });
   const level = (e, v) => { e.style.setProperty("--v", `calc(12px + (100% - 24px) * ${v / 100})`); e.nextElementSibling.textContent = v ? v + "%" : "끔"; e.setAttribute("aria-valuetext", v ? v + "퍼센트" : "끔"); };
   const seeStage = () => { $("lb-stage").hidden = !STAGE.has(book.id); $("lb-mus").hidden = !STAGE.music(book.id); for (const e of $("lb-vol").querySelectorAll("input")){ const v = STAGE.now[e.dataset.k]; e.value = v; level(e, v); } for (const e of $("lb-see").children) e.setAttribute("aria-pressed", STAGE.now[e.dataset.k]); }; seeStage();  // 배경 소리의 크기, 장면의 빛과 한 줄
   $("lb-see").addEventListener("click", e => { const k = e.target.closest("button"); if (!k) return; STAGE.pick(k.dataset.k, !STAGE.now[k.dataset.k]); seeStage(); });
