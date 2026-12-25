@@ -18,5 +18,5 @@ change = [p for p in local if p in live and sha(open(os.path.join(ROOT, p), 'rb'
 new = [p for p in local if p not in live]
 gone = [p for p in live if p != 'index.html' and not os.path.exists(os.path.join(ROOT, p))]
 bundled = {os.path.dirname(p) for p in local if p.endswith('/all.js')}
-new = [p for p in new if os.path.dirname(p) not in bundled or p.endswith(('/all.js', '/voice.js', '/scene.js'))]  # 장 파일은 all.js로 묶어 올린다
+new = [p for p in new if os.path.dirname(p) not in bundled or p.endswith(('/all.js', '/voice.js', '/scene.js', '/cast.js'))]  # 장 파일은 all.js로 묶어 올린다
 print('라이브', len(live), '| 바뀐 파일', sorted(change)); print('새 파일', sorted(new)); print('작업 폴더에 없는 파일', gone[:20])
