@@ -20,7 +20,7 @@ const STAGE = (() => {
   function plot(b, n, d){  // 연출표를 이 목소리의 시각표에 맞춘다. S: 장면 [{ t, l 빛, b 소리들, c 한 줄 }…], C: 한 번 나는 소리 [{ t, s, g }…]
     const X = data[b] && data[b][n]; if (!X) return null; const L = d.L, S = [], C = [], at = new Map(); let k = null, last = -1;
     const K = L.map(([v], i) => { if (v !== "") k = String(v).includes(":") ? String(v) : `${n}:${v}`; if (k){ if (!at.has(k)) at.set(k, []); at.get(k).push(i); } return k; }), V0 = X.s.map(x => num(x[0]));
-    L.forEach((x, i) => { const v = num(K[i] || K.find(Boolean)); let j = 0; V0.forEach((a, q) => { if (a <= v) j = q; }); if (j !== last){ const [, l, b, c] = X.s[j]; S.push({ t: i ? x[2][0] - 450 : -1, l, b: b.map(([s, g, p]) => [s, g ** .75, p]), c, ...X.s[j][4] }); last = j; } });
+    L.forEach((x, i) => { const v = num(K[i] || K.find(Boolean)); let j = 0; V0.forEach((a, q) => { if (a <= v) j = q; }); if (j !== last){ const [, l, b, c] = X.s[j]; S.push({ t: i ? Math.max(L[i - 1][2].at(-1) + 150, x[2][0] - 2400) : -1, l, b: b.map(([s, g, p]) => [s, g ** .75, p]), c, ...X.s[j][4] }); last = j; } });
     for (const [v, w, s, g, o] of X.c){
       const I = at.get(v); if (!I) continue; let all = ""; const M = []; for (const i of I) L[i][1].split(" ").forEach((x, j) => { for (const c of bare(x)){ all += c; M.push([i, j]); } });
       const q = bare(w), f = all.indexOf(q), e = w.endsWith(">"); if (f < 0) continue; const [i, j] = M[e ? f + q.length - 1 : f], t = L[i][2][j + (e ? 1 : 0)];

@@ -106,15 +106,15 @@ def many():  # 바깥의 사람들: 여러 녹음을 겹친다
     a = loop(even(flt(raw(199340), 160, 6000), 1.5), 20); b = loop(even(flt(raw(23640), 180, 5000), 1.5), 13); c = loop(even(flt(raw(244947), 180, 5000), 1.5), 14); return a, np.resize(b, 20 * SR), np.resize(c, 20 * SR)
 @bed
 def crowd(): a, b, c = many(); return level(a + around(a, 8.3) * .7, -20) + level(loopy(b), -23) + level(loopy(c), -23)
-def hall(): a = loop(even(flt(raw(17123), 200, 4200), 1.2), 14); b = loop(even(flt(raw(267251), 200, 4200), 1.2, .8), 14); c = loop(even(flt(raw(333395), 200, 4200), 1.2), 14); return level(a, -20) + level(around(b, 4), -22) + level(around(c, 7), -21) + level(around(a, 6.1), -23)
+def murmur(): a = loop(even(flt(raw(17123), 200, 4200), 1.2), 14); b = loop(even(flt(raw(267251), 200, 4200), 1.2, .8), 14); c = loop(even(flt(raw(333395), 200, 4200), 1.2), 14); return level(a, -20) + level(around(b, 4), -22) + level(around(c, 7), -21) + level(around(a, 6.1), -23)
 @bed
-def people(): return flt(room(hall(), .5, .4, wrap=True), 180, 3200)  # 집 안의 사람들
+def people(): return flt(room(murmur(), .5, .4, wrap=True), 180, 3200)  # 집 안의 사람들
 @bed
 def temple():  # 돌로 된 넓은 뜰: 사람들과 비둘기
     a, b, c = many(); y = room(level(a + around(a, 7) * .8, -20) + level(loopy(c), -22), 1.7, .4, .03, 4200, wrap=True); d = loop(flt(raw(319512), 250, 2500), 10); return y + level(room(np.resize(d, len(y)), 1.5, .5, wrap=True), -30)
 @bed
 def feast():  # 왕의 잔치: 사람들, 뜯는 줄, 손북
-    L = 16; h = room(hall(), 1.1, .4, wrap=True); h = np.resize(h, int(L * SR)); S = [146.8, 164.8, 174.6, 196, 220, 233.1, 261.6, 293.7]; M = [0, 4, 3, 4, 5, 4, 3, 2, 1, 3, 2, 1, 0, 2, 1, 0, 4, 7, 6, 5, 4, 5, 3, 4, 2, 3, 1, 2, 0, 1, 0, 0]; b = L / 32
+    L = 16; h = room(murmur(), 1.1, .4, wrap=True); h = np.resize(h, int(L * SR)); S = [146.8, 164.8, 174.6, 196, 220, 233.1, 261.6, 293.7]; M = [0, 4, 3, 4, 5, 4, 3, 2, 1, 3, 2, 1, 0, 2, 1, 0, 4, 7, 6, 5, 4, 5, 3, 4, 2, 3, 1, 2, 0, 1, 0, 0]; b = L / 32
     y = np.zeros(int((L + 3) * SR))
     for i, m in enumerate(M):
         for f, g in ((S[m] * 2, 1), (S[0] if i % 8 == 0 else S[4] if i % 8 == 4 else 0, .7)):
@@ -405,6 +405,102 @@ def drip():  # 물방울 셋
     P = []
     for a, f, g in ((.05, 980, 0), (.95, 860, -3), (2.0, 1040, -5)): n = int(.16 * SR); t = np.arange(n) / SR; P.append((np.sin(2 * np.pi * np.cumsum(f * (1 + 1.1 * t / .16)) / SR) * np.exp(-t * 34) * np.minimum(1, t / .002), a, g))
     return room(mix(2.6, *P), 1.3, .45, .02)
+
+# ── 영화관처럼(12/26 사용자 요청): 더 다양하고 정교한 소리 ──
+def made(k):  # 앞서 만든 소리를 재료로(고리의 덧댄 앞뒤 0.25초는 떼어 낸다)
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{os.path.dirname(os.path.abspath(__file__))}/../../sound/{k}.mp3', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, '<f4').astype(float); M = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/sounds.json'))[k]; USED.update(M['src'])
+    return x[int(.25 * SR):int((.25 + M['loop']) * SR)] if M['loop'] else x
+fit = lambda x, L: np.resize(x, int(L * SR))
+def clicks(L, T, F, D=.02, s=0, hp=0):  # 때(초)마다 짧은 두드림. T: [(때, 크기 dB, 높이 배)…], F: 울리는 높이들
+    r = np.random.default_rng(s); y = np.zeros(int(L * SR))
+    for t, g, k in T: n = int(D * 6 * SR); x = ring(n, [f * k * (1 + .02 * r.standard_normal()) for f in F], [D * (1 - .12 * i) for i in range(len(F))]) + .5 * r.standard_normal(n) * np.exp(-np.arange(n) / SR / .0018); a = int(t * SR); m = min(n, len(y) - a); y[a:a + m] += (x * db(g))[:max(0, m)]
+    return flt(y, hp) if hp else y
+def shift(x, k):  # 빠르기와 높이를 함께(k배)
+    n = int(len(x) / k); return np.interp(np.arange(n) * k, np.arange(len(x)), x)
+def flutter(L, f=9, c=(140, 800), s=0):  # 바람을 받아 푸르르 떠는 불길
+    n = int(L * SR); r = np.random.default_rng(s); e = np.clip(lfo(n, f, 0, 1) ** 2 * lfo(n, .7, .4, 1), 0, 1); return flt(r.standard_normal(n), *c, o=2) * e
+@bed
+def coals():  # 숯불: 낮은 불기운과 이따금 튀는 숯
+    L = 20; a = flt(made('fire'), 60, 900); T = [(t, -g, k) for t, g, k in zip(np.sort(rng.random(34)) * (L - .3), rng.random(34) * 14, .7 + rng.random(34) * .9)]; return level(fit(a, L), -24) + level(clicks(L, T, [2400, 3900, 5600], .004, 3), -27, 'max') + level(flt(rng.standard_normal(int(L * SR)), 3000, 8000) * lfo(int(L * SR), .5, .3, 1), -40)
+@bed
+def grill(): L = 18; x = loop(tame(even(flt(raw(417995)[int(1.6 * SR):int(7 * SR)], 900, 9500), 1, .5), 5), 3.2, 1.2); return level(fit(loopy(x), L) * lfo(L * SR, .4, .6, 1.1), -24) + level(fit(made('fire'), L) * swell(L * SR, .4, .4), -27)  # 숯불 위에서 생선이 지글거린다
+@bed
+def noon(): x = even(flt(raw(268955), 1800, 9500), 3, .6); y = loop(x, 18); return level(y * lfo(18 * SR, .25, .55, 1), -21) + level(fit(made('flies'), 18), -36)  # 한낮의 매미
+@bed
+def brook(): return loop(even(flt(raw(412748), 160, 7500), 3, .6), 20, 3)  # 골짜기의 시내
+@bed
+def tomb():  # 굴 안: 낮은 공기와 먼 물방울
+    L = 20; n = L * SR; a = fit(made('dark'), L); P = []
+    for t, f, g in ((2.2, 940, 0), (7.9, 800, -5), (12.1, 1010, -3), (16.8, 870, -7)): m = int(.14 * SR); u = np.arange(m) / SR; P.append((np.sin(2 * np.pi * np.cumsum(f * (1 + u / .14)) / SR) * np.exp(-u * 36) * np.minimum(1, u / .002), t, g))
+    return level(a, -23) + level(flt(room(mix(L, *P), 2.8, .7, .03, 2600, wrap=True), 200), -27, 'max') + level(flt(rng.standard_normal(n), 40, 170) * lfo(n, .2, .5, 1), -27)
+@bed
+def hall(): return level(flt(room(made('people'), 1.9, .62, .03, 2600, wrap=True), 160, 2600), -20)  # 회당·공회: 돌방에 울리는 낮은 술렁임
+@bed
+def torch():  # 횃불을 든 무리: 펄럭이는 불길, 많은 발소리, 이따금 쇠붙이
+    L = 18; n = L * SR; a = flutter(L, 9, (110, 700), 1) + .8 * flutter(L, 7, (160, 1000), 2); f = fit(made('fire'), L); w = flt(made('march'), 90, 2600); w = loop(np.r_[w, w, w, w], L, 1); c = flt(made('chains'), 1800); return level(a, -23) + level(f, -28) + level(w, -25) + level(mix(L, (c, 1.4, 0), (shift(c, 1.15), 7.2, -4), (shift(c, .9), 12.6, -2)), -26, 'max')
+@bed
+def pool(): L = 20; a = fit(made('lake'), L); return level(room(flt(a, 250, 5200), 1.8, .5, .03, 3800, wrap=True), -21) + level(fit(room(flt(made('drip'), 300), 1.6, .6, wrap=True), L), -27, 'max')  # 돌로 둘러싼 못
+@bed
+def wick(): L = 16; return level(flutter(L, 6, (180, 900), 5), -27) + level(clicks(L, [(t, -g, 1) for t, g in zip(np.sort(rng.random(9)) * 15, rng.random(9) * 10)], [3100, 4700], .003, 2), -34, 'max')  # 등잔불
+@bed
+def bells():  # 양 떼의 방울: 저마다 높이가 다른 작은 쇠방울이 걸음마다 댕그랑
+    L = 18; y = np.zeros(int((L + 1) * SR)); r = np.random.default_rng(12)
+    for f, gap, g in ((610, 1.9, -3), (742, 1.5, -5), (905, 2.3, -7), (1130, 1.7, -10), (520, 2.9, -6)):
+        t = r.random() * gap
+        while t < L:
+            for j in range(r.integers(1, 4)):
+                m = int(.5 * SR); q = ring(m, [f, f * 1.47, f * 2.09, f * 2.56, f * 3.9], [.17, .11, .07, .05, .03]) * db(g - 4 * j - 4 * r.random()); a = int((t + j * (.13 + .08 * r.random())) * SR)
+                if a + m < len(y): y[a:a + m] += q
+            t += gap * (.6 + .9 * r.random())
+    y[:SR] += y[L * SR:]; return level(room(flt(y[:L * SR], 380, 6500), .5, .18, wrap=True), -21) + level(fit(made('flock'), L) * swell(L * SR, .3, .3), -31)
+@bed
+def street():  # 돌로 된 좁은 거리: 사람들, 발소리, 나귀 발굽, 닭
+    L = 20; a = room(flt(made('crowd'), 170, 5200), .8, .34, .02, 4200, wrap=True); h = shift(flt(made('hooves'), 200, 5000), 1.25); return level(a, -21) + level(mix(L, (h, 2.5, 0), (shift(h, 1.1), 12.4, -4)), -23, 'max') + level(mix(L, (made('steps'), 6, 0), (made('steps'), 15.2, -3)), -24, 'max') + level(mix(L, (made('hen'), 9.5, 0)), -27, 'max')
+@bed
+def olive():  # 밤의 올리브 나무 사이: 작고 단단한 잎이 바람에 사각거린다
+    L = 20; n = L * SR; e = lfo(n, .3, .1, 1) ** 1.6; g = np.clip(lfo(n, 23, -.5, 1), 0, 1) ** 2; return level(flt(rng.standard_normal(n), 2300, 7800, 2) * e * (.35 + g), -23) + level(fit(made('wind'), L) * (.3 + e), -28) + level(fit(made('night'), L) * swell(n, .3, .3), -33)
+@bed
+def dread():  # 조여 오는 낮은 울림(긴장)
+    L = 24; n = L * SR; t = np.arange(n) / SR; y = sum(a * np.sin(2 * np.pi * round(f * L) / L * t + 1.7 * i) for i, (f, a) in enumerate(((41.2, 1), (43.6, .8), (61.7, .55), (82.5, .4), (87.3, .3), (123.6, .16), (174.8, .07)))); return level(y * (.7 + .3 * np.sin(2 * np.pi * t / 12)) + 1.2 * flt(rng.standard_normal(n), 45, 210) * lfo(n, .25, .2, 1), -21)
+@bed
+def sick():  # 행각에 누운 병자들: 신음과 기침이 멀고 가깝게
+    L = 22; G = [cut(218894, a, b, 90, 5200, .03, .2) for a, b in ((0, .9), (1.6, 2.6), (3.7, 4.6), (6.2, 7.0), (7.4, 8.1))] + [cut(166124, .3, 4.0, 90, 5000, .1, .4)]; r = np.random.default_rng(4); P = []; t = .3
+    while t < L - 3.4: P.append((shift(G[r.integers(0, len(G))], r.uniform(.72, 1.05)), t, -9 * r.random())); t += r.uniform(.9, 2.3)
+    P += [(shift(cut(432380, 0, 1.4, 120, 6000), .93), 5.1, -7), (shift(cut(432380, 0, 1.4, 120, 6000), 1.07), 15.7, -9)]; return level(room(flt(mix(L, *P), 100, 4200), 1.0, .42, .02, 3400, wrap=True), -21) + level(fit(made('people'), L) * swell(L * SR, .4, .4), -30)
+@hit
+def dice():  # 제비: 뼈 조각을 흔들다가 돌바닥에 던진다
+    a = cut(249319, 0, 1.0, 700, 9000, .02, .1); T = [(1.12, 0, 1), (1.19, -3, 1.12), (1.27, -4, .94), (1.33, -7, 1.2), (1.42, -8, 1.05), (1.5, -12, 1.15), (1.62, -15, 1.0)]; return room(mix(2.3, (a, 0, -7)) + clicks(2.3, T, [1850, 3150, 4900], .011, 6) * .8, .5, .18)
+@hit
+def basin(): x = tame(cut(347915, 1.6, 8.4, 150, 7500, .2, .6), 5); return room(mix(7.2, (x, 0, 0), (made('drip'), 5.2, -10)), .5, .2)  # 대야의 물에 발을 씻긴다
+@hit
+def well():  # 우물: 줄이 삐걱거리고 두레박이 돌벽에 부딪히며 물에 잠긴다
+    b = cut(388014, 1.0, 5.0, 120, 5200, .1, .7); return room(mix(6, (creak(1.7, 20, 34, 3), 0, -9), (clicks(.6, [(.0, 0, 1), (.22, -6, 1.1)], [240, 410, 690], .03, 2), 1.5, -6), (b, 1.9, -2), (creak(1.2, 24, 40, 5), 4.4, -13)), 1.5, .42, .02, 3600)
+@hit
+def draw():  # 칼을 뽑는다
+    n = int(1.1 * SR); t = np.arange(n) / SR; r = np.random.default_rng(3); f = 2100 * (1 + 1.1 * t / .5); s_ = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-((t - .28) / .16) ** 2); return room(flt(r.standard_normal(n), 2600, 11000) * np.exp(-((t - .25) / .15) ** 2) * (.6 + .4 * lfo(n, 60)) + .22 * s_ + .5 * np.r_[np.zeros(int(.42 * SR)), ring(n, [3120, 4710, 6890, 8300], [.4, .28, .16, .1])][:n], .7, .25)
+@hit
+def sow():  # 손으로 씨를 흩뿌린다: 휙, 그리고 흙에 떨어지는 낟알
+    P = np.zeros(int(2.4 * SR))
+    for a, s in ((0, 1), (1.15, 2)):
+        r = np.random.default_rng(s); T = [(a + .2 + .45 * x ** .8, -6 - 12 * r.random(), .7 + .8 * r.random()) for x in np.sort(r.random(46))]; n = int(.32 * SR); P += clicks(2.4, T, [900, 1700, 3300], .004, s) * .5; i = int(a * SR); P[i:i + n] += flt(r.standard_normal(n), 700, 5000) * np.sin(np.pi * np.linspace(0, 1, n)) ** 2 * .22
+    return P
+@hit
+def drop1():  # 돌 하나를 흙바닥에 떨어뜨린다
+    n = int(.9 * SR); t = np.arange(n) / SR; r = np.random.default_rng(8); return room(drum(74, .9, 2)[:n] * .8 + .5 * flt(r.standard_normal(n), 200, 2600) * np.exp(-t * 55) + clicks(.9, [(.0, -4, 1), (.17, -13, 1.2), (.27, -18, 1.3)], [620, 1180, 2100], .012, 4), .35, .12)
+@hit
+def flop():  # 배 바닥에서 물고기가 퍼덕인다
+    y = np.zeros(int(3.4 * SR)); r = np.random.default_rng(21); t = .05
+    while t < 3.0:
+        n = int(.09 * SR); u = np.arange(n) / SR; x = flt(r.standard_normal(n), 250, 3800) * np.exp(-u * 60) + .8 * np.sin(2 * np.pi * 135 * u) * np.exp(-u * 45); a = int(t * SR); y[a:a + n] += x * db(-9 * r.random()); t += r.choice([.06, .07, .09, .3, .45], p=[.3, .25, .2, .15, .1])
+    return room(y, .3, .1)
+@hit
+def rope():  # 밧줄을 죄어 묶는다
+    return mix(1.9, (creak(.8, 55, 95, 7), 0, -4), (creak(.7, 62, 110, 9), .95, -3), (flt(rng.standard_normal(int(.5 * SR)), 900, 5000) * swell(int(.5 * SR), .1, .3), .1, -20), (flt(rng.standard_normal(int(.45 * SR)), 900, 5000) * swell(int(.45 * SR), .1, .3), 1.0, -19))
+@hit
+def deep():  # 바닥에서 밀려오는 낮은 울림
+    n = int(6 * SR); t = np.arange(n) / SR; e = np.where(t < 1.3, np.sin(np.pi / 2 * np.clip(t / 1.3, 0, 1)) ** 3, np.exp(-(t - 1.3) / 1.5)); return room((np.sin(2 * np.pi * (46 * t - 2.2 * t ** 1.5 / 1.5)) + .5 * np.sin(2 * np.pi * 69 * t) + .35 * np.sin(2 * np.pi * 92.4 * t)) * e + .7 * flt(rng.standard_normal(n), 40, 260) * e, 2.2, .35, .03, 900)
+@hit
+def tie(): return room(mix(1.4, (creak(.5, 70, 120, 11), 0, -6), (cut(280205, .2, 1.1, 300, 7000), .3, -8)), .3, .1)
 
 def save(k, x, to, how, br):
     x = level(np.nan_to_num(x), to, how); p = np.abs(x).max(); x = x * max(.45, min(1, .8 / p)); q = np.abs(x).max(); x = x if q < .82 else np.where(np.abs(x) < .6, x, np.sign(x) * (.6 + .28 * np.tanh((np.abs(x) - .6) / .28)))  # 꼭대기가 넘치면 조금 줄이고, 그래도 넘치는 것만 둥글린다

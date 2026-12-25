@@ -1,5 +1,5 @@
 # content/{책}/chNN.py → data/{책}/NN.js(장별 데이터)와 data/meta.js(책 목록, 그림 출처)
-import runpy, glob, html, importlib.util, json, os, re, sys
+import scene_opt, runpy, glob, html, importlib.util, json, os, re, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
@@ -120,9 +120,14 @@ for b in BOOKS:
     sp = f'{REPO}/content/{b["id"]}/scene.py'  # 장면 연출(12/24): 절마다 배경 소리·빛·감각 한 줄. 소리는 아티팩트의 sound/이름.mp3
     if os.path.exists(sp):
         m = runpy.run_path(sp); SND = json.load(open(f'{REPO}/tools/sound/sounds.json', encoding='utf-8')); used = set()
-        def bed(x): k, _, g = x.partition(':'); assert SND[k]['loop'], f'{sp}: 이어지는 소리가 아님 {k}'; used.add(k); return [k, float(g or 1)]
-        def cue(c): assert c[2][0] == '=' or not SND[c[2]]['loop'], f'{sp}: 한 번 나는 소리가 아님 {c}'; used.add(c[2]); return list(c)
-        X = {ch: {'s': [[v, l, [bed(x) for x in q.split()], t] for v, l, q, t in m['S'][ch]], 'c': [cue(c) for c in m['C'].get(ch, [])]} for ch in m['S']}
+        def bed(q):
+            B, o = scene_opt.bed(q)
+            for x in B: assert SND[x[0]]['loop'], f'{sp}: 이어지는 소리가 아님 {x}'; used.add(x[0])
+            for x in o.get('x', []): assert not SND[x[0]]['loop'], f'{sp}: 한 번 나는 소리가 아님 {x}'; used.add(x[0])
+            return B, o
+        def row(v, l, q, t): B, o = bed(q); return [v, l, B, t] + ([o] if o else [])
+        def cue(c): assert c[2][0] == '=' or not SND[c[2]]['loop'], f'{sp}: 한 번 나는 소리가 아님 {c}'; used.add(c[2]); return list(c[:4]) + ([scene_opt.opt(c[4])] if len(c) > 4 else [])
+        X = {ch: {'s': [row(*x) for x in m['S'][ch]], 'c': [cue(c) for c in m['C'].get(ch, [])]} | ({'b': [list(x) for x in m['B'][ch]]} if m.get('B', {}).get(ch) else {}) for ch in m['S']}
         cp = f'{REPO}/content/{b["id"]}/cast.py'  # 배역표(12/24): 화면 차례의 따옴표마다 누가 어떤 마음으로 말하는지. w: ['이름|마음' 또는 0…], h: 작은따옴표 안의 속말 {절: '이름|마음'}
         if os.path.exists(cp):
             c = runpy.run_path(cp); tag = lambda s: 0 if s == '-' else (lambda a, l: f"{c['WHO'][a[0]][0]}|{l or c['MIND'][a[1]][0]}")(s.split('/')[0].split(), s.partition('/')[2])

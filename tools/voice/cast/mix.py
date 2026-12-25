@@ -55,5 +55,5 @@ if __name__=='__main__':
     b=sys.argv[1]; os.makedirs('cast/voice',exist_ok=True); os.makedirs('cast/tl',exist_ok=True)
     if sys.argv[2:]==['join']: json.dump({str(n):json.load(open(f'cast/tl/{n}.json')) for n in range(1,P.NCH[b]+1)},open(f'{H}content/{b}/cast.json','w'),separators=(',',':'))
     else:
-        pick={}; [pick.update(json.load(open(f'cast/{f}.json'))) for f in ('nar','jes','lines')]; m=al_load()
+        pick={}; [pick.update(json.load(open(f'cast/{f}-{b}.json'))) for f in ('nar','jes','lines')]; m=al_load()
         for n in list(map(int,sys.argv[2:])) or range(1,P.NCH[b]+1): chapter(b,n,pick,m)

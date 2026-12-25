@@ -1,4 +1,4 @@
-# 해설(새 다1)과 예수님의 대사를 본보기 목소리로 따라 읽힌다(Qwen3-TTS Base). 예수님은 마음마다 다른 본보기(jesus.py에서 고른 것)를 쓰되 화자 벡터는 하나로 둔다.
+# 해설(새 다1, 마음은 narrator.py)과 예수님의 대사를 본보기 목소리로 따라 읽힌다(Qwen3-TTS Base). 예수님은 마음마다 다른 본보기(jesus.py에서 고른 것)를 쓰되 화자 벡터는 하나로 둔다.
 #   python say.py mrk nar|jes 씨앗 몇번 [장…] → cast/sy/토막.씨앗-번호.npy
 import sys; H='/home/user/job-scout/'; sys.path[:0]=['.',H+'tools/voice/cast']
 from voices import *; import parts as P
@@ -9,7 +9,10 @@ def codes(y):
     with torch.inference_mode(): return t.encode([y],sr=24000).audio_codes[0].cpu().numpy().astype('int16')
 def refs(who):  # {마음: (글, 부호, 화자 벡터)}
     if who=='nar':
-        y=librosa.load(NAR[0],sr=24000)[0]; e=np.sqrt(np.convolve(y**2,np.ones(480)/480,'same')); on=np.nonzero(e>.01*max(.3,np.abs(y).max()))[0]; y=y[max(0,on[0]-1200):on[-1]+3600]; y=(y/np.abs(y).max()*.8).astype('float32'); return {'':(NAR[1],codes(y),xvec(MD+'Base',y).float())}
+        y=librosa.load(NAR[0],sr=24000)[0]; e=np.sqrt(np.convolve(y**2,np.ones(480)/480,'same')); on=np.nonzero(e>.01*max(.3,np.abs(y).max()))[0]; y=y[max(0,on[0]-1200):on[-1]+3600]; y=(y/np.abs(y).max()*.8).astype('float32'); xv=xvec(MD+'Base',y).float(); R={'':(NAR[1],codes(y),xv)}
+        if os.path.exists('cast/nar-ref.json'):  # 해설자의 마음마다의 본보기(narrator.py). 화자 벡터는 하나로 둔다
+            from narrator import REF; R|={m:(REF[m],np.load(f'cast/nar/{n}.npy'),xv) for m,n in json.load(open('cast/nar-ref.json')).items()}
+        return R
     from jesus import REF; S=json.load(open('cast/jes-ref.json')); xv=xvec(MD+'Base',librosa.load('cast/jes1/b0.wav',sr=24000)[0]).float()
     return {m:(REF[m],np.load(f'cast/jes2/{n}.npy'),xv) for m,n in S.items()}
 if __name__=='__main__':
