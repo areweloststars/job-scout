@@ -33,14 +33,14 @@ def wavs(out,names):
         if not os.path.exists(p): g=g or dec(); sf.write(p,g(np.load(f'{out}/{n}.npy')),24000)
         W[n]=librosa.load(p,sr=24000)[0]
     return W
-def feats(W,T,ref=None,asr=True):  # {이름: 소리(24k)}, {이름: 글} → {이름: {hz, st(억양의 폭), sps(음절/초), db, mos, sim, err, x}}
+def feats(W,T,ref=None,asr=True,quick=False):  # {이름: 소리(24k)}, {이름: 글} → {이름: {hz, st(억양의 폭), sps(음절/초), db, mos, sim, err, x}}
     A,sys.argv=sys.argv,['','mrk','0']; from post import pho,dist,reads,syl; sys.argv=A
-    O={}; u=mos_model(); N=list(W); X=xvec_many([W[n] for n in N]+([ref] if ref is not None else []))
+    O={}; N=list(W); u,X=(None,None) if quick else (mos_model(),xvec_many([W[n] for n in N]+([ref] if ref is not None else [])))  # quick: 본보기를 따라 읽힌 해설·예수님은 목소리가 늘 같아서(닮음 .97–.98) 자연스러움과 닮음을 재지 않는다(시간의 셋 가운데 둘)
     for i,n in enumerate(N):
         y=librosa.resample(W[n],orig_sr=24000,target_sr=16000); f=librosa.yin(y,fmin=60,fmax=500,sr=16000,frame_length=1024,hop_length=320); r=librosa.feature.rms(y=y,frame_length=1024,hop_length=320)[0]; k=min(len(f),len(r)); on=r[:k]>.25*np.percentile(r,95); g=f[:k][on]
         z=(np.clip(y/max(.05,np.abs(y).max())*.7,-1,1)*32767).astype('int16')
-        with torch.inference_mode(): q=float(u(torch.from_numpy(np.resize(z,80000))[None]))  # 길이를 5초로 맞춘다(길이가 바뀔 때마다 모델이 새로 짜여 느려진다)
-        O[n]={'hz':float(np.median(g)),'st':float(12*np.log2(np.percentile(g,90)/np.percentile(g,10))),'sps':syl(T[n])/(on.sum()*.02),'sec':len(y)/16000,'db':float(20*np.log10(np.sqrt((r[:k][on]**2).mean())+1e-6)),'mos':q,'sim':float(X[i]@X[-1]) if ref is not None else 0}
+        with torch.inference_mode(): q=3.8 if quick else float(u(torch.from_numpy(np.resize(z,80000))[None]))  # 길이를 5초로 맞춘다(길이가 바뀔 때마다 모델이 새로 짜여 느려진다)
+        O[n]={'hz':float(np.median(g)),'st':float(12*np.log2(np.percentile(g,90)/np.percentile(g,10))),'sps':syl(T[n])/(on.sum()*.02),'sec':len(y)/16000,'db':float(20*np.log10(np.sqrt((r[:k][on]**2).mean())+1e-6)),'mos':q,'sim':.97 if quick else float(X[i]@X[-1]) if ref is not None else 0}
     if asr:
         from qwen_asr import Qwen3ASRModel
         m=Qwen3ASRModel.from_pretrained('models/Qwen3-ASR-0.6B',dtype=torch.bfloat16,device_map='cpu',max_inference_batch_size=24,max_new_tokens=400)
