@@ -77,7 +77,8 @@ const STAGE = (() => {
     q.x.forEach(([s, sec, g], i) => { const go = u => { bits[i] = setTimeout(() => { shot({ s, g: dB(g + Math.random() * 4 - 3), o: { p: Math.random() * 1.7 - .85, d: .25 + Math.random() * .45, r: .93 + Math.random() * .14 } }); go(.5 + Math.random()); }, sec * 1000 * u); }; go(.12 + Math.random() * .5); });
   }
   function breathe(t){  // 말이 쉬는 틈에 배경과 효과음을 살리고(말소리 자리도 열어 준다), 말이 시작되기 직전에 물린다
-    const H = T.V; while (hi < H.length && H[hi][1] + 90 <= t) hi++; while (hi && H[hi - 1][1] + 90 > t) hi--; const q = !(H[hi] && t >= H[hi][0] - 190); if (q === rest || !cx) return; rest = q; ramp(duck.gain, q ? 1.9 : 1, q ? .6 : .18); ramp(hduck.gain, q ? 1.6 : 1, q ? .3 : .18); ramp(gap.gain, q ? -2 : -8, q ? .5 : .18); ramp(mdip.gain, q ? 1.5 : 1, q ? .9 : .3);
+    const H = T.V; while (hi < H.length && H[hi][1] + 90 <= t) hi++; while (hi && H[hi - 1][1] + 90 > t) hi--; const w = H[hi] ? H[hi][0] - t : 1e9, q = w > 190, far = w > 900; if (q === rest || !cx) return; rest = q;  // far: 길게 쉬는 곳(장면이 바뀌거나 숨을 고르는 곳)에서는 크게 살아나고, 문장 사이의 짧은 틈에서는 조금만(들썩이지 않게)
+    ramp(duck.gain, !q ? 1 : far ? 2.6 : 1.6, q ? .6 : .18); ramp(hduck.gain, !q ? 1 : far ? 2.2 : 1.4, q ? .3 : .18); ramp(gap.gain, !q ? -8 : far ? -1 : -4, q ? .5 : .18); ramp(mdip.gain, q ? 1.5 : 1, q ? .9 : .3);
   }
   function ready(){  // 이 장면과 다음 장면의 소리를 미리 풀어 둔다
     if (!cx || !T || off()) return; const a = T.S[cur], z = T.S[cur + 2]; for (const q of [a, T.S[cur + 1]]) if (q) for (const [s] of [...q.b, ...(q.x || [])]) load(s).catch(() => {}); for (const c of T.C) if (c.s[0] !== "=" && c.t >= a.t && (!z || c.t < z.t)) load(c.s).catch(() => {});
