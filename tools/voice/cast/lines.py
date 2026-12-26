@@ -17,6 +17,7 @@ elif __name__=='__main__':
     I=items(); N={p['id']:sorted(f[:-4] for f in os.listdir(D) if f.endswith('.npy') and f.startswith(p['id']+'.')) for p in I}
     for p in I:
         if key(p['who']) in AN: N[p['id']]=[n for n in N[p['id']] if '.k' in n] or N[p['id']]
+    from cut import capped; CUT=capped(b); N={i:[n for n in v if n not in CUT] or v for i,v in N.items()}; print('길이에서 잘린 것',len(CUT),'다 잘린 대사',[i for i,v in N.items() if v and all(n in CUT for n in v)],flush=True)
     names=[n for v in N.values() for n in v]; T={n:p['txt'] for p in I for n in N[p['id']]}; f=f'cast/lines-{b}-f.json'; O=json.load(open(f)) if os.path.exists(f) else {}; new=[n for n in names if n not in O]
     for i in range(0,len(new),200): k=new[i:i+200]; O|=feats(wavs(D,k),{n:T[n] for n in k}); json.dump(O,open(f,'w'),ensure_ascii=False); print(i+len(k),'/',len(new),flush=True)
     W=wavs(D,names); BD={n:odd(W[n],P.syl(T[n])) for n in names}; X=vecs(D,names); CH=collections.defaultdict(set); S={}; R=collections.defaultdict(list); [CH[p['id'][:6]].add(key(p['who'])) for p in I]

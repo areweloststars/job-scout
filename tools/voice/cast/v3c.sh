@@ -13,6 +13,7 @@ for b in ('luk','mrk'):
 os.makedirs('cast/old_ln',exist_ok=True)
 for f in glob.glob('cast/ln/*.k8*'): os.rename(f,'cast/old_ln/'+os.path.basename(f))" && for b in luk mrk; do cp cast/jes-$b.json cast/lines-$b.json cast/old_sy/; rm -f cast/jes-$b-f.json; done; cp cast/lines-jhn.json cast/old_sy/; cp cast/cen3.json cast/old_sy/; rm -f cast/cen3.json; }
 mkdir -p v3 cast/old_sy
+while pgrep -f "cast/(keep|say|pick|lines|pool|mix|check|odd)\.py" > /dev/null; do sleep 3; done
 st pool python $C/pool.py make 90
 st poolpick python $C/pool.py pick
 st mv1 mv1
@@ -22,5 +23,8 @@ st keep2 python $C/keep.py make 91 6 luk mrk jhn
 st jes-luk python $C/say.py luk jes 48 1
 st jes-mrk python $C/say.py mrk jes 49 1
 for b in luk mrk jhn; do [ $b = jhn ] || st redo-$b jespick $b; st pick2-$b env GRP=old python $C/lines.py $b pick; done
+st long python $C/keep.py long 92 8 luk-01-031
+st pick3-luk env GRP=old python $C/lines.py luk pick
+st cut python $C/cut.py luk mrk jhn
 for b in luk mrk jhn; do st mix2-$b python -u $C/mix.py $b; st join2-$b python $C/mix.py $b join; st odd2-$b python $C/odd.py $b; st check2-$b python -u $C/check.py $b; done
 echo "$(date -u +%T) 세 책 다 끝남" >> $L
