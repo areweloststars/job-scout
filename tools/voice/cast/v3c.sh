@@ -16,6 +16,8 @@ mkdir -p v3 cast/old_sy
 st pool python $C/pool.py make 90
 st poolpick python $C/pool.py pick
 st mv1 mv1
+st real python $C/pool.py real 96
+st pick2 python $C/pool.py pick2
 st keep2 python $C/keep.py make 91 6 luk mrk jhn
 st jes-luk python $C/say.py luk jes 48 1
 st jes-mrk python $C/say.py mrk jes 49 1

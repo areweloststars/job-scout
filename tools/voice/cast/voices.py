@@ -47,7 +47,7 @@ def wavs(out,names):
     return W
 def feats(W,T,ref=None,asr=True,quick=False):  # {이름: 소리(24k)}, {이름: 글} → {이름: {hz, st(억양의 폭), sps(음절/초), db, mos, sim, err, x}}
     A,sys.argv=sys.argv,['','mrk','0']; from post import pho,dist,reads,syl; sys.argv=A
-    O={}; N=list(W); u,X=(None,None) if quick else (mos_model(),xvec_many([W[n] for n in N]+([ref] if ref is not None else [])))  # quick: 본보기를 따라 읽힌 해설·예수님은 목소리가 늘 같아서(닮음 .97–.98) 자연스러움과 닮음을 재지 않는다(시간의 셋 가운데 둘)
+    O={}; N=list(W); u,X=(None,None) if quick else (mos_model(),xvec_many([W[n] for n in N]+[ref]) if ref is not None else None)  # quick: 본보기를 따라 읽힌 해설·예수님은 목소리가 늘 같아서(닮음 .97–.98) 자연스러움과 닮음을 재지 않는다(시간의 셋 가운데 둘)
     for i,n in enumerate(N):
         y=librosa.resample(W[n],orig_sr=24000,target_sr=16000); f=librosa.yin(y,fmin=60,fmax=500,sr=16000,frame_length=1024,hop_length=320); r=librosa.feature.rms(y=y,frame_length=1024,hop_length=320)[0]; k=min(len(f),len(r)); on=r[:k]>.25*np.percentile(r,95); g=f[:k][on]
         z=(np.clip(y/max(.05,np.abs(y).max())*.7,-1,1)*32767).astype('int16')
