@@ -33,7 +33,7 @@ elif __name__=='__main__':
         def sc(n):
             o=O[n]; s=-3*o['err']-.5*max(0,o['run']-2)+.12*o['mos']-BD[n]; far=max(float(X[n]@v) for v in near)
             if k not in AN: return s-.6*max(0,far-.35)
-            up=12*np.log2(o['hz']/Q[k]['hz']); off=abs(12*np.log2(o['hz']/want(C.WHO[p['who']]))); return s+(1.2 if mi in HOT else 1.6 if mi in LOW else 2)*float(X[n]@AN[k])-.4*max(0,far-.45)+(.25*float(np.clip(up/5,-.6,1)) if mi in HOT else -.05*max(0,abs(up)-4)-.04*max(0,off-4))
+            up=12*np.log2(o['hz']/Q[k]['hz']); off=abs(12*np.log2(o['hz']/want(C.WHO[p['who']]))); return s+(1.2 if mi in HOT else 1.6 if mi in LOW else 2)*float(X[n]@AN[k])-.4*max(0,far-.45)-.12*max(0,12*np.log2(o['hz']/(215 if C.WHO[p['who']][1][0]=='M' else 330)))+(.25*float(np.clip(up/5,-.6,1)) if mi in HOT else -.05*max(0,abs(up)-4)-.04*max(0,off-4))
         n=max(N[p['id']],key=sc); o=O[n]; S[p['id']]=n; a=float(X[n]@AN[k]) if k in AN else 0; R[k].append(a); far=max(float(X[n]@v) for v in near); print(k,mi,n,f"본목소리와 {a:.2f} 남과 {far:.2f} 자연 {o['mos']:.1f} 어긋남 {o['err']:.2f} 높이 {o['hz']:.0f} 폭 {o['st']:.0f} {o['sec']:.1f}초",'|',p['txt'][:26],'' if o['err']<=.12 and o['run']<=3 else '★ '+o['asr'][:60],'★ 길이가 이상함' if BD[n] else '','★ 목소리가 멀다' if k in AN and a<.6 else '')
     json.dump(S,open(f'cast/lines-{b}.json','w'),ensure_ascii=False,indent=0)
     for k,v in sorted(R.items(),key=lambda t:-len(t[1])):

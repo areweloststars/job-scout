@@ -51,7 +51,7 @@ if __name__=='__main__':
             D={}
             for w in R:
                 for c in K[w]:
-                    g=[f'{w}~{c}~{l[0]}' for l in R[w]]; Y=np.array([X[n] for n in g]); H=Y@Y.T; cal=[F[f'{w}~{c}~{l[0]}']['hz'] for l in R[w] if l[3] not in HOT] or [F[n]['hz'] for n in g]; hz=float(np.median(cal)); own=float((H.sum()-len(g))/(len(g)*(len(g)-1))); mos=float(np.mean([F[n]['mos'] for n in g])); h=12*np.log2(hz/want(W[w])); D[w,c]=dict(v=u(Y.mean(0)),own=own,hz=hz,mos=mos,q=.45*mos+1.6*own-.1*max(0,abs(h)-3)-(.2*max(0,12*np.log2(hz/172)) if W[w][1][0]=='M' else 0)-(.1 if '+' in c else 0))
+                    g=[f'{w}~{c}~{l[0]}' for l in R[w]]; Y=np.array([X[n] for n in g]); H=Y@Y.T; cal=[F[f'{w}~{c}~{l[0]}']['hz'] for l in R[w] if l[3] not in HOT] or [F[n]['hz'] for n in g]; hz=float(np.median(cal)); own=float((H.sum()-len(g))/(len(g)*(len(g)-1))) if len(g)>1 else .65; mos=float(np.mean([F[n]['mos'] for n in g])); h=12*np.log2(hz/want(W[w])); D[w,c]=dict(v=u(Y.mean(0)),own=own,hz=hz,mos=mos,q=.7*mos-1.2*max(0,3.2-mos)*(1+.3*np.log(NL[w]))+1.6*own-(.16 if h>0 else .08)*max(0,abs(h)-2.5)-(.2*max(0,12*np.log2(hz/172)) if W[w][1][0]=='M' else 0)-(.1 if '+' in c else 0))
             fixv={w:u(z[f'pool/{w}~{c}']) for w,c in S0.items() if w not in R}; pen=lambda s:max(0,s-.5)+2*max(0,s-.7)
             def wt(a,b): k=tuple(sorted((a,b))); return 0 if set(k)=={'jhn','jam'} else .1 if set(k)=={'mar','mam'} else (2.5 if near2[k] else 1. if CH[a]&CH[b] else .45)*(1+.4*np.log(max(1,min(NL[a],NL[b]))))
             wj=lambda w: 5 if w=='pet' else 3 if near2[tuple(sorted((w,'jes')))]>2 else 1.2; best=None; M=list(R); vec=lambda S,b: D[b,S[b]]['v'] if b in S else fixv[b]
