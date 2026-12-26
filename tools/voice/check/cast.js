@@ -1,5 +1,5 @@
 // ‘영화처럼’(등장인물마다 다른 목소리): 장 첫머리의 단추로 켜고 끄기, 목소리를 바꿔도 읽던 줄이 이어지는지, 밑줄이 그 목소리의 때를 따르는지
-//   BOOK=mrk VOICE=목소리 폴더 OUT=사진 폴더 node cast.js [장]   data/책/cast.js가 CAST=local로 만들어져 있어야 한다
+//   BOOK=mrk VOICE=목소리 폴더 OUT=사진 폴더 node cast.js [장]   소리는 VOICE에서 찾는다(CAST=local이 아니어도 srv.js가 저장소 자리를 VOICE의 파일로 잇는다)
 const { chromium } = require('playwright'), { serve, BOOK } = require('./srv.js'), { fake } = require('./mock.js'), O = process.env.OUT || require('os').tmpdir(), ch = +process.argv[2] || 4;
 (async () => { const srv = serve(), b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), bad = [], errs = [], ok = (c, m) => { console.log(c ? '맞음' : '틀림', m); c || bad.push(m); }; setTimeout(() => { console.error('시간 넘음'); process.exit(1); }, 100000).unref();
   const pg = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage(); pg.on('pageerror', e => errs.push(String(e).slice(0, 200))); await pg.addInitScript(fake, {});

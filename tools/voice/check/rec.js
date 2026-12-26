@@ -1,5 +1,5 @@
 // 앱의 장면 소리(배경·효과음)를 브라우저에서 나오는 그대로 녹음하고, 읽는 목소리와 섞어 파일로 남긴다(귀 대신 받아쓰기와 분류기로 살필 때 쓴다)
-//   BOOK=mrk VOICE=목소리 폴더 OUT=나올 폴더 node rec.js 장 요점 초 [막대 0–100]    data/책/cast.js가 CAST=local로 만들어져 있어야 한다(‘영화처럼’ 목소리)
+//   BOOK=mrk VOICE=목소리 폴더 OUT=나올 폴더 node rec.js 장 요점 초 [막대 0–100]    소리는 VOICE에서 찾는다(CAST=local이 아니어도 srv.js가 저장소 자리를 VOICE의 파일로 잇는다)(‘영화처럼’ 목소리)
 //   → rec-책-장-요점.webm(장면 소리만), -s.wav(장면 소리), -v.wav(목소리만), -m.wav(둘을 섞은 것)
 const { chromium } = require('playwright'), { serve, BOOK } = require('./srv.js'), { execFileSync } = require('child_process'), fs = require('fs'), O = process.env.OUT || require('os').tmpdir();
 const hook = () => { const C = AudioNode.prototype.connect; AudioNode.prototype.connect = function(d, ...a){ if (d instanceof AudioDestinationNode){ const c = d.context; if (!c.__rec){ c.__rec = c.createMediaStreamDestination(); window.__cx = c; } C.call(this, c.__rec); } return C.call(this, d, ...a); }; };
