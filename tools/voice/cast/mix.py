@@ -64,6 +64,10 @@ def beat(q,p,g):  # 말과 말 사이의 쉼을 마음에 맞춘다: 놀람·다
     f=NARG.get(p['mind'],1) if p['who']=='nar' else .6 if p['mind'] in QUICK else 1.45 if p['mind'] in DEEP else 1
     if q['who']!='nar': f*=1.35 if q['mind'] in DEEP else .9 if q['mind'] in QUICK else 1
     return max(.16,min(1.5,g*f*(.9+.2*(zlib.crc32(p['id'].encode())%1000)/1000)))
+def ride(w,al):  # 긴 말의 뒤로 갈수록 목소리가 잦아드는 것을 바로잡는다: 어절마다 크기를 재어, 큰 데보다 3dB 넘게 작은 만큼의 9할을 올린다(22dB까지). 전체 크기도 -17dB로 맞추어 뒤의 쉼 줄이기·잡음 지우기가 작은 말을 쉼으로 잘못 보지 않게 한다
+    e=np.convolve(w**2,np.ones(480)/480,'same')[::240]; c=np.array([(s+z)/2 for _,s,z in al]); d=np.array([max(40,z-s) for _,s,z in al]); P_=[np.sort(e[int(s//10):max(int(s//10)+4,int(z//10))]) for _,s,z in al]
+    l=np.array([10*np.log10(max(1e-9,float(q[len(q)//3:].mean()) if len(q) else 1e-9)) for q in P_]); K=d*np.exp(-.5*((c[:,None]-c)/700)**2); L=(K*l).sum(1)/K.sum(1); R=float(np.percentile(L,80)); g=np.clip((R-L-3)*.9,0,22)-17-R
+    x=np.interp(np.arange(0,len(w)+240,240)/24,c,g); f=np.hanning(27); x=np.convolve(np.pad(x,13,'edge'),f/f.sum(),'valid'); return (w*10**(np.interp(np.arange(len(w)),np.arange(len(x))*240,x)/20)).astype('float32')
 def chapter(b,n,pick,m,at,B):
     L0=json.load(open(f'{H}content/{b}/voice.json'))[str(n)]; S=P.parts(b,n); W=[]; Q=rests(B,S,n); D={}
     for p in S:
@@ -75,7 +79,7 @@ def chapter(b,n,pick,m,at,B):
         for j,a in zip(k,align(m,[W[j] for j in k],[S[j]['txt'] for j in k])): AL[j]=a; json.dump(a,open(ap(j),'w'),default=float,ensure_ascii=False)
     pos=int(.35*SR); X=[]; T=[]; side={}
     for i,(p,w,al) in enumerate(zip(S,W,AL)):
-        al=fit(w,al); w=hush(w,al)[0]; w,al=M.tighten(w,al); a,z=M.trim(w); nar=p['who']=='nar'; x=M.level(w[a:z],NARL.get(p['mind'],LOUD['nar']) if nar else MINDL.get(p['mind'],LOUD.get(p['who'],.105))).astype('float32'); q=S[i-1] if i else None
+        w=ride(w,al); al=fit(w,al); w=hush(w,al)[0]; w,al=M.tighten(w,al); a,z=M.trim(w); nar=p['who']=='nar'; x=M.level(w[a:z],NARL.get(p['mind'],LOUD['nar']) if nar else MINDL.get(p['mind'],LOUD.get(p['who'],.105))).astype('float32'); q=S[i-1] if i else None
         if i:
             j=p['T'][0][2]; end=re.search(r'[.?!…]$',q['txt']); nq=q['who']=='nar'
             gap=1.3 if q['st']==0 and i==1 else 1.25 if p['st'] else .1 if j else beat(q,p,(.6 if end else .3) if nq and nar else .42 if nq and end else .22 if nq else .55 if nar else .5)
