@@ -25,6 +25,8 @@ st jes-mrk python $C/say.py mrk jes 49 1
 for b in luk mrk jhn; do [ $b = jhn ] || st redo-$b jespick $b; st pick2-$b env GRP=old python $C/lines.py $b pick; done
 st long python $C/keep.py long 92 8 luk-01-031
 st pick3-luk env GRP=old python $C/lines.py luk pick
+st more python $C/keep.py long 93 12 mrk-14-049 mrk-14-073 jhn-01-021 jhn-01-055 jhn-18-026 jhn-18-037 jhn-18-063 jhn-19-007 jhn-19-023 jhn-19-035 jhn-21-013
+for b in mrk jhn; do st pick3-$b env GRP=old python $C/lines.py $b pick; done
 st cut python $C/cut.py luk mrk jhn
 for b in luk mrk jhn; do st mix2-$b python -u $C/mix.py $b; st join2-$b python $C/mix.py $b join; st odd2-$b python $C/odd.py $b; st check2-$b python -u $C/check.py $b; done
 echo "$(date -u +%T) 세 책 다 끝남" >> $L
