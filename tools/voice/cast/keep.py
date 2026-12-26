@@ -22,6 +22,29 @@ if __name__=='__main__':  # python keep.py make 씨앗 몇개 jes|책…   pytho
         sd,k=int(A[1]),int(A[2]); S=json.load(open('cast/voices3.json')) if os.path.exists('cast/voices3.json') else {}; w=wavs('cast/an',list(S.values())); X=xvec_many([librosa.load('cast/jes1/b0.wav',sr=24000)[0]]+[w[n] for n in S.values()],unit=False); X=[torch.from_numpy(np.asarray(x)).float() for x in X]; V=dict(zip(S,X[1:]))
         m=Keep(MD+'CustomVoice',B=32,T=700,seed=sd)
         for b in A[3:]: save(m,[(f'{e}.{sd}-{i}',Q.REF[e],(desc(Q.C.WHO['jes'],Q.MIND[e]),X[0])) for e in Q.REF for i in range(2*k)],'cast/jes3') if b=='jes' else save(m,jobs(b,V,sd,k),'cast/ln')
+    elif A[0]=='try':  # python keep.py try 씨앗 책 사람=이름,이름… : 높이가 어긋난 사람의 본목소리를 후보들로 짧게 만들어 보고 바꾼 뒤, 그 책의 대사를 다시 만든다
+        import parts as P; from anchor import key,want; from sv import vecs; sd,b=int(A[1]),A[2]; S=json.load(open('cast/voices3.json')); m=Keep(MD+'CustomVoice',B=32,T=700,seed=sd); J=[]; U={}; u=lambda v:v/np.linalg.norm(v); HOT={'wow','order','scream','shout','vow','sneer','rage','angry','mock','protest','joy','panic'}
+        for a in A[3:]:
+            w,c=a.split('='); L={}; C=P.cast(b)
+            for n in range(1,P.NCH[b]+1):
+                for p in P.parts(b,n):
+                    if key(p['who'])==w and 6<=P.syl(p['txt'])<=40: L.setdefault(p['mind'],p)
+            U[w]=(want(C.WHO[p_['who']]) if (p_:=next(iter(L.values()))) else 0,c.split(',')); wv=wavs('cast/an',U[w][1]); X=xvec_many(list(wv.values()),unit=False)
+            for n,x in zip(wv,X): J+=[(f"{n}.{p['id']}-{i}",p['txt'],(desc(C.WHO[p['who']],C.MIND[p['mind']]),torch.from_numpy(np.asarray(x)).float())) for p in list(L.values())[:4] for i in range(2)]
+        save(m,J,'cast/try'); O=vecs('cast/try',[j[0] for j in J]); Z=wavs('cast/try',[j[0] for j in J]); F=feats(Z,{j[0]:j[1] for j in J},asr=False,quick=True); mind={p['id']:p['mind'] for n in range(1,P.NCH[b]+1) for p in P.parts(b,n)}; z=np.load('cast/sv.npz'); who={p['id']:key(p['who']) for n in range(1,P.NCH[b]+1) for p in P.parts(b,n)}; cen={'jes':u(np.mean([z[k] for k in z.files if k.startswith('jes3/')],0))}
+        for k in z.files:
+            if '.k81-' in k and who.get(k.split('.')[0]) not in (None,*U): cen.setdefault('_'+who[k.split('.')[0]],[]).append(z[k])
+        cen={k.strip('_'):v if k=='jes' else u(np.mean(v,0)) for k,v in cen.items()}
+        for w,(hz,c) in U.items():
+            best=None
+            for n in c:
+                g=[j[0] for j in J if j[0].startswith(n+'.')]; q=[k for k in g if mind[k[len(n)+1:].split('-')[0] if k[len(n)+1:] in mind else k[len(n)+1:].rsplit('-',1)[0]] not in HOT] or g; h=float(np.median([F[k]['hz'] for k in q])); Y=np.array([O[k] for k in g]); G=Y@Y.T; own=float((G.sum()-len(g))/(len(g)*(len(g)-1))); v=u(Y.mean(0)); far=sorted(((float(v@x),o) for o,x in cen.items() if o in ('jes','pet','isa','mai','ang','adr','bli')),reverse=True)[:2]; s=.6*own-.07*max(0,abs(12*np.log2(h/hz))-2)-1.1*max(0,far[0][0]-.35)
+                print(f'{w} {n} 높이 {h:.0f}({hz}) 저희끼리 {own:.2f} 닮은 이',' '.join(f'{o} {x:.2f}' for x,o in far),f'점수 {s:.2f}'); best=max(best or (-9,''),(s,n))
+            S[w]=best[1]; print(w,'→',best[1],flush=True)
+        json.dump(S,open('cast/voices3.json','w'),indent=0); os.makedirs('cast/old_ln',exist_ok=True)
+        for f in os.listdir('cast/ln'):
+            if '.k' in f and who.get(f.split('.')[0]) in U: os.rename('cast/ln/'+f,'cast/old_ln/'+f)
+        w=wavs('cast/an',[S[k] for k in U]); X=xvec_many([w[S[k]] for k in U],unit=False); save(m,jobs(b,{k:torch.from_numpy(np.asarray(x)).float() for k,x in zip(U,X)},sd,6),'cast/ln')
     else:  # 예수님의 마음마다의 본보기: 본목소리와, 그리고 서로 닮은 것으로
         from sv import vecs,emb; N={e:sorted(f[:-4] for f in os.listdir('cast/jes3') if f.endswith('.npy') and f.startswith(e+'.')) for e in Q.REF}; al=[n for v in N.values() for n in v]; Z=wavs('cast/jes3',al); F=feats(Z,{n:Q.REF[n.split('.')[0]] for n in al}); X=vecs('cast/jes3',al); a=emb(librosa.load('cast/jes1/b0.wav',sr=24000)[0]); syl=lambda s: len(re.findall('[가-힣]',s))
         q=lambda e,n: .2*F[n]['mos']-4*F[n]['err']-.4*max(0,F[n]['run']-2)-odd(Z[n],syl(Q.REF[e]))-.07*max(0,abs(12*np.log2(F[n]['hz']/HZJ[e]))-1.5)+1.2*float(X[n]@a)-.5*(F[n]['sec']<4)
