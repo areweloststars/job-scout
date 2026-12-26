@@ -34,8 +34,8 @@ elif __name__=='__main__':
         for n in range(1,P.NCH[b]+1):
             q_=[key(p['who']) for p in P.parts(b,n) if p['who']!='nar']; near2.update(tuple(sorted((u,v))) for i,u in enumerate(q_) for v in q_[i+1:i+3] if u!=v)
     X=vecs('cast/an',al); fix={'nar':emb(librosa.load(H+'tools/voice/pick/ref/d2.flac',sr=24000)[0]),'jes':emb(librosa.load('cast/jes1/b0.wav',sr=24000)[0])}
-    def q(w,n): o=F[n]; return .25*o['mos']-4*o['err']-.4*max(0,o['run']-2)-o['odd']-.09*max(0,abs(12*np.log2(o['hz']/want(W[w])))-1.5)
-    wt=lambda a,b: 0 if {a,b}=={'jhn','jam'} else 5 if 'jes' in (a,b) and near2[tuple(sorted((a,b)))]>3 else 2.5 if near2[tuple(sorted((a,b)))] else 1. if CH[a]&CH[b] else .2; best=None
+    def q(w,n): o=F[n]; return .25*o['mos']-4*o['err']-.4*max(0,o['run']-2)-o['odd']-.14*max(0,abs(12*np.log2(o['hz']/want(W[w])))-1.5)-(.12*max(0,12*np.log2(o['hz']/172)) if W[w][1][0]=='M' else 0)
+    wt=lambda a,b: 0 if {a,b}=={'jhn','jam'} else 18 if {a,b}=={'jes','pet'} else 6 if 'jes' in (a,b) and near2[tuple(sorted((a,b)))]>3 else 2.5 if near2[tuple(sorted((a,b)))] else 1. if CH[a]&CH[b] else .2; best=None
     for st in range(60):
         r=np.random.default_rng(st); S={w:N[w][r.integers(len(N[w]))] for w in IND}
         for _ in range(8):
