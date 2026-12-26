@@ -20,7 +20,9 @@ elif __name__=='__main__':
     names=[n for v in N.values() for n in v]; T={n:p['txt'] for p in I for n in N[p['id']]}; f=f'cast/lines-{b}-f.json'; O=json.load(open(f)) if os.path.exists(f) else {}; new=[n for n in names if n not in O]
     for i in range(0,len(new),200): k=new[i:i+200]; O|=feats(wavs(D,k),{n:T[n] for n in k}); json.dump(O,open(f,'w'),ensure_ascii=False); print(i+len(k),'/',len(new),flush=True)
     W=wavs(D,names); BD={n:odd(W[n],P.syl(T[n])) for n in names}; X=vecs(D,names); CH=collections.defaultdict(set); S={}; R=collections.defaultdict(list); [CH[p['id'][:6]].add(key(p['who'])) for p in I]
+    was=json.load(open(f'cast/lines-{b}.json')) if os.environ.get('GRP')=='old' else {}  # GRP=old: 무리와 한 번만 말하는 사람은 전에 고른 것 그대로 둔다
     for p in I:
+        if key(p['who']) not in AN and p['id'] in was: S[p['id']]=was[p['id']]; continue
         k,mi=key(p['who']),p['mind']; near=[JV]+[AN[u] for u in CH[p['id'][:6]] if u in AN and u!=k]
         def sc(n):
             o=O[n]; s=-3*o['err']-.5*max(0,o['run']-2)+.12*o['mos']-BD[n]; far=max(float(X[n]@v) for v in near)
