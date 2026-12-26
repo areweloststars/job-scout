@@ -71,11 +71,11 @@ def mos_model():  # 자연스러움 점수(UTMOS). 저장된 장치 이름(cuda)
                     if 'value' in n.attributeNames() and n.kindOf('value')=='s' and str(n.s('value')).startswith('cuda'): n.s_('value','cpu')
     return _u
 _e=None
-def xvec_many(L):  # 화자 벡터(길이 1로)
+def xvec_many(L,unit=True):  # Qwen의 화자 벡터(unit: 길이 1로). 본보기로 넣는 데 쓴다. 사람을 가리는 데는 sv.py를 쓴다
     global _e
     from qwen_tts.core.models import modeling_qwen3_tts as M; from qwen_tts.core.models.configuration_qwen3_tts import Qwen3TTSConfig
     if _e is None:
         p=MD+'Base'; c=Qwen3TTSConfig.from_pretrained(p); _e=M.Qwen3TTSSpeakerEncoder(c.speaker_encoder_config).eval(); _e.load_state_dict({k[len('speaker_encoder.'):]:v.float() for k,v in load_file(p+'/model.safetensors').items() if k.startswith('speaker_encoder.')})
     class Q: speaker_encoder=_e; speaker_encoder_sample_rate=24000; device=torch.device('cpu'); dtype=torch.float32
     with torch.inference_mode(): X=np.stack([np.asarray(M.Qwen3TTSForConditionalGeneration.extract_speaker_embedding(Q,np.asarray(w,dtype='float32'),24000).float()).reshape(-1) for w in L])
-    return X/np.linalg.norm(X,axis=1,keepdims=True)
+    return X/np.linalg.norm(X,axis=1,keepdims=True) if unit else X

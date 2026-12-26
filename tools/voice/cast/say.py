@@ -1,4 +1,4 @@
-# 해설(새 다1, 마음은 narrator.py)과 예수님의 대사를 본보기 목소리로 따라 읽힌다(Qwen3-TTS Base). 예수님은 마음마다 다른 본보기(jesus.py에서 고른 것)를 쓰되 화자 벡터는 하나로 둔다.
+# 해설(새 다1, 마음은 narrator.py)과 예수님의 대사를 본보기 목소리로 따라 읽힌다(Qwen3-TTS Base). 예수님은 마음마다 다른 본보기(keep.py jespick이 고른 것. 본목소리 하나에서 나와 서로 닮았다)를 쓰되 화자 벡터는 하나로 둔다.
 #   python say.py mrk nar|jes 씨앗 몇번 [장…] → cast/sy/토막.씨앗-번호.npy (ONLY=@cast/nar-mrk-bad.json 이면 그 토막만)
 import sys; H='/home/user/job-scout/'; sys.path[:0]=['.',H+'tools/voice/cast']
 from voices import *; import parts as P
@@ -13,8 +13,8 @@ def refs(who):  # {마음: (글, 부호, 화자 벡터)}
         if os.path.exists('cast/nar-ref.json'):  # 해설자의 마음마다의 본보기(narrator.py). 화자 벡터는 하나로 둔다
             from narrator import REF; R|={m:(REF[m],np.load(f'cast/nar/{n}.npy'),xv) for m,n in json.load(open('cast/nar-ref.json')).items()}
         return R
-    from jesus import REF; S=json.load(open('cast/jes-ref.json')); xv=xvec(MD+'Base',librosa.load('cast/jes1/b0.wav',sr=24000)[0]).float()
-    return {m:(REF[m],np.load(f'cast/jes2/{n}.npy'),xv) for m,n in S.items()}
+    from jesus import REF; S=json.load(open('cast/jes-ref3.json')); xv=xvec(MD+'Base',librosa.load('cast/jes1/b0.wav',sr=24000)[0]).float()
+    return {m:(REF[m],np.load(f'cast/jes3/{n}.npy'),xv) for m,n in S.items()}
 if __name__=='__main__':
     b,who,sd,k=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]); N=list(map(int,sys.argv[5:])) or range(1,P.NCH[b]+1); os.makedirs(D,exist_ok=True); R=refs(who)
     ON=os.environ.get('ONLY','')  # ONLY=토막,토막… 또는 @파일(pick.py가 적은 다시 만들 것): 그 토막만
