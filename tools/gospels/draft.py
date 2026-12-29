@@ -101,6 +101,7 @@ def read(b, c):
             else: err.append(f'! {n}줄: mission scene | 글')
         elif k in ('title', 'fun', 'plot') and not P: E[k] = v
         elif k in ('d', 'me') and P: P[-1][k] = v
+        elif k == 'pic' and P: P[-1]['pic'] = v  # 그림 찾을 낱말(앱에는 나오지 않는다. rijks.py가 이것으로 장마다 후보 시트를 미리 만든다)
         else: err.append(f'! {n}줄: 모르는 머리말 {k!r}')
     heb = lambda s: re.sub(r'⟦([^|⟧]+)\|(\d+:\d+)⟧', rf'⟦\1|{OSIS[b]} \2⟧', s)
     q1 = lambda s: s.replace('“', '‘').replace('”', '’')  # 요점과 줄거리의 인용은 모두 ‘ ’로
