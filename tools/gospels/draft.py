@@ -186,6 +186,27 @@ def pics(b, c):  # NN.pic: ‘요점 번호 | 그림 파일 | 소장품 번호 |
     for l in open(f, encoding='utf-8') if os.path.exists(f) else []:
         if l.strip(): i, img, no, cap, alt = (x.strip() for x in l.split('|')); out[int(i)] = (img, no, cap, alt)
     return out
+def look_pics(b, c, P):  # 그림 줄: 파일·번호·캡션의 꼴과 인용, 다른 곳에 이미 쓴 작품인지
+    err = []; h = verses(b, c); G = pics(b, c); used = {}
+    for f in glob.glob(f'{REPO}/content/*/ch*.py') + glob.glob(f'{REPO}/content/*/plate.txt'):
+        if f != f'{REPO}/content/{b}/ch{c:02d}.py':
+            for no in re.findall(r'collection/([^"\s]+)|\| ([A-Z]{2}-[A-Z0-9][^ |]*) \|', open(f, encoding='utf-8').read()): used[no[0] or no[1]] = os.path.relpath(f, REPO)
+    for i, (img, no, cap, alt) in G.items():
+        t = f'그림 {i}'
+        if not 1 <= i <= len(P): err.append(f'! {t}: 없는 요점'); continue
+        if not os.path.exists(f'{REPO}/{img}'): err.append(f'! {t}: 파일 없음 {img}')
+        if not re.fullmatch(rf'images/{b}/{c:02d}-{i}\.jpg', img): err.append(f'! {t}: 파일 이름은 images/{b}/{c:02d}-{i}.jpg')
+        if no in used: err.append(f'! {t}: {no}는 이미 {used[no]}에 쓴 작품')
+        m = re.fullmatch(r'([^〈]+), 〈[^〉]+〉\([^)]+\)\. (.+[다요])\. (\d+):(\d+)(은|는) ‘([^’]+)’(이라고|라고|고) 합니다\.', cap)
+        if not m: err.append(f'! {t}: 캡션의 꼴 ‘만든 이, 〈이름〉(때, 기법). 보이는 것. {c}:절은 ‘인용’이라고 합니다.’ ⟶ {cap[:80]}'); continue
+        if '. ' in m[1]: err.append(f'! {t}: 만든 이에 마침표와 빈칸이 있음')
+        v = int(m[4])
+        if int(m[3]) != c or v not in h: err.append(f'! {t}: 없는 절 {m[3]}:{v}')
+        elif norm(m[6]) not in norm(h[v]): err.append(f'! {t}: 인용이 개역한글 {c}:{v}와 다름 ‘{m[6]}’')
+        elif not P[i - 1]['a'] <= v <= P[i - 1]['z']: err.append(f'? {t}: {c}:{v}는 이 요점의 절이 아님')
+        if not 12 <= len(alt) <= 70: err.append(f'! {t}: 설명(alt)의 길이 {len(alt)}')
+    if len({x[1] for x in G.values()}) < len(G): err.append('! 그림: 같은 작품을 두 번 씀')
+    return err
 def write(b, c, E, P, TX):
     q = lambda s: json.dumps(s, ensure_ascii=False); G = pics(b, c); L = [f'# content/{b}/src/{c:02d}.txt(글)와 {c:02d}.pic(그림)에서 tools/gospels/draft.py가 만든다. 고칠 때는 그 파일을 고친다']
     L += ['EP = dict('] + [f'  {k}={q(E[k])},' if k != 'verse' else f'  verse=({q(E[k][0])}, {q(E[k][1])}),' for k in ('title', 'verse', 'fun', 'plot', 'm', 'mission')] + [')', 'PTS = [']
@@ -219,7 +240,7 @@ if __name__ == '__main__':
     b = a[0]; bad = 0; os.makedirs(f'{REPO}/content/{b}/src', exist_ok=True)
     if not os.path.exists(f'{REPO}/content/{b}/scene.py'): open(f'{REPO}/content/{b}/scene.py', 'w', encoding='utf-8').write(f'# 장면 연출은 content/{b}/src/NN.txt의 ‘= 장면’에 적는다(소리·빛·감각 한 줄. 원칙은 docs/OT-GUIDE.md)\nimport draft\nS, C = draft.scenes("{b}")\n')
     for c in [int(x) for x in a[1:]] or sorted(int(re.search(r'(\d+)\.txt$', f)[1]) for f in glob.glob(f'{REPO}/content/{b}/src/[0-9]*.txt')):
-        E, P, TX, S, C, err = read(b, c); look(b, c, E, P, TX, S, C, err); hard = [x for x in err if x[0] == '!']; bad += len(hard)
+        E, P, TX, S, C, err = read(b, c); look(b, c, E, P, TX, S, C, err); err += look_pics(b, c, P); hard = [x for x in err if x[0] == '!']; bad += len(hard)
         if all(E.get(k) for k in ('title', 'verse', 'fun', 'plot', 'm', 'mission')) and P and all(p.get(k) for p in P for k in ('q', 'd', 'me')): write(b, c, E, P, TX)
         print(f'{b} {c}장 요점 {len(P)} 절 {len(TX)} 장면 {len(S)} 소리 {len(C)} | 틀린 곳 {len(hard)} 살필 곳 {len(err) - len(hard)}'); [print('  ', x) for x in err]
     print('틀린 곳 모두', bad)
