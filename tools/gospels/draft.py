@@ -140,9 +140,9 @@ def look(b, c, E, P, TX, S, C, err):
             if cons(h[1]) not in cons(o): err.append(f'! {w}: 히브리어 {h[1]}가 {h[2]}:{h[3]}에 없음')
         for x in particles(t): err.append(f'! {w}: 조사 {x}')
     for v, t in TX.items():
-        o, k = orig.get(v, ''), han.get(v, ''); yh = len(re.findall('יהוה|יהוֹה|יְהוָה|יהוִה', cons(o) if False else o)) or cons(o).count('יהוה')
+        o, k = orig.get(v, ''), han.get(v, ''); yh = sum('יהוה' in cons(w) for w in re.split(r'[\s־׀]+', o))
         if yh and '여호와' not in t and '할렐루야' not in t: err.append(f'! {v}절: 히브리어에 하나님 이름(יהוה)이 있는데 번역에 ‘여호와’가 없음')
-        if '여호와' in t and not cons(o).count('יהוה') and '여호와' not in k: err.append(f'? {v}절: 히브리어에 이름이 없는데 ‘여호와’라 함: {t[:70]}')
+        if '여호와' in t and not yh and '여호와' not in k: err.append(f'? {v}절: 히브리어에 이름이 없는데 ‘여호와’라 함: {t[:70]}')
         if '주님' in t and not re.search('אדנ', cons(o)) and not re.search(r'(?<![가-힣])주(?![가-힣])|주[께의를는여와]|주님', k): err.append(f'? {v}절: ‘주님’은 하나님께 직접 말할 때나 아도나이에만: {t[:70]}')
         a, z = nums(k), nums(t)
         for x, s in a.items():

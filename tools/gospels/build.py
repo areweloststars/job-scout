@@ -1,5 +1,5 @@
 # content/{책}/chNN.py → data/{책}/NN.js(장별 데이터)와 data/meta.js(책 목록, 그림 출처)
-import scene_opt, runpy, glob, html, importlib.util, json, os, re, sys
+import gloss, scene_opt, runpy, glob, html, importlib.util, json, os, re, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
@@ -63,15 +63,15 @@ def build_book(b, warn):
     unit = b.get('unit', '장'); bundle = []
     os.makedirs(f'{REPO}/data/{b["id"]}', exist_ok=True); credits = []; titles = {}; covered = set(); secs = {}
     for n, m in sorted(mods.items()):
-        e = m.EP; pts = []
-        for p in m.PTS:
+        e = m.EP; pts = []; *D, fun, plot = gloss.add([p['d'] for p in m.PTS] + [e['fun'], e['plot']], b['id'])  # 어려운 말의 짧은 풀이(12/29). 끄려면 gloss.add(…)를 그 안의 목록으로 바꾼다
+        for p, d in zip(m.PTS, D):
             lab, c, v = ref_label(b['name'], p['r'], unit)
             links = [{'t': lab, 'u': han_url(b['id'], c, v)}]
             if p.get('also'):
                 ob, oc, ov, ol = p['also']; links.append({'t': f'그림 속 장면: {NAMES[ob]} {ol}', 'u': han_url(ob, oc, ov)})
             bt, miss = passage(p['r'], tx, lastv, b.get('lines', False))
             for sc, vs in segs(p['r'], lastv): covered.update(f'{sc}:{x}' for x in vs)
-            rec = {'r': p['r'], 't': p['t'], 'd': mark(p['d']), 'me': p['me']}
+            rec = {'r': p['r'], 't': p['t'], 'd': mark(d), 'me': p['me']}
             if p.get('q'): rec['q'] = list(p['q'])
             if p.get('img'):
                 w, h = Image.open(f'{REPO}/{p["img"]}').size; cm = re.search(r'〈([^〉]+)〉', p['cap'])
@@ -82,8 +82,8 @@ def build_book(b, warn):
                     credits.append(f'<li>{html.escape(p["cap"].split(". ")[0].rstrip("."))} · <a href="{html.escape(u)}" target="_blank" rel="noopener">출처</a> · {html.escape(lic)}</li>')
             rec['links'] = links; rec['bt'] = bt; pts.append(rec)
             if not re.search(r'\?( \([^()]*절\))?$', p['me']): warn.append(f'{b["id"]} {p["r"]}: 나에게가 질문이 아님')
-        ep = {'n': n, 'v': lastv.get(n, 0), 'title': e['title'], 'verse': list(e['verse']), 'fun': mark(e['fun'])}
-        ep['plot'] = mark(e['plot'])  # 줄거리: 10/28부터 모든 장이 예전 ‘저자의 의도’ 칸 대신 쓴다
+        ep = {'n': n, 'v': lastv.get(n, 0), 'title': e['title'], 'verse': list(e['verse']), 'fun': mark(fun)}
+        ep['plot'] = mark(plot)  # 줄거리: 10/28부터 모든 장이 예전 ‘저자의 의도’ 칸 대신 쓴다
         ep.update(m=e['m'], mission=mark(e['mission']), points=pts)
         call = f'gospelChapter({json.dumps(b["id"])}, {n}, ' + json.dumps(ep, ensure_ascii=False, indent=0) + ');\n'
         if b.get('bundle'): bundle.append(call)
