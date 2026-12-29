@@ -1,0 +1,3 @@
+# 장면 연출은 content/1sa/src/NN.txt의 ‘= 장면’에 적는다(소리·빛·감각 한 줄. 원칙은 docs/OT-GUIDE.md)
+import draft
+S, C = draft.scenes("1sa")
