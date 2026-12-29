@@ -17,6 +17,11 @@ RIJKS = 'https://www.rijksmuseum.nl/en/collection/'
 LIGHT = 'blackout dark dawn day dusk fire gold lamp night predawn stone storm sun water'.split()
 SND = json.load(open(f'{REPO}/tools/sound/sounds.json', encoding='utf-8'))
 
+TIME = dict(dusk='저녁|해가? ?(지|질|졌|저물|기울)|날이 저|저물|어스름|노을', night='밤|잠|꿈|누워|누웠|눕|달빛|별', dawn='새벽|아침|동틀|동이 트|날이 밝|해가 (뜨|돋|떠|솟)|일찍', predawn='새벽|동틀|밤|일찍',
+            lamp='집|방|등잔|등불|성전|성막|회막|장막|천막|궁|안에|안으로|상|식탁|침대|침상|잔치|다락|문|먹|마시|등')
+OKW = '가운데 앞에 위에 아래 사이 소리 냄새 향기 사람 손길 손에 얼굴 눈앞 발걸 걸음 말씀 목소 이름 모습 모인 자리 하늘 땅에 땅을 들판 골짜 산비 산길 광야 무리 백성 온통 가득 멀리 가까 높은 낮은 뜨거 차가 묵직 부드 거친 쓰디 달콤 매캐 울리 퍼지 흔들 번지 스치 늘어 내려 올라 나란 둘러 들려 이어 향한 향해 끝에 끝없 하나 모든 속에 속의 속으 안에 안의 안으 밖에 밖으 옆에 곁에 너머 둘레 줄지 두루 다시 천천 조용 아침 저녁 한낮 새벽 어둠 고요 온기 마음 숨결 숨소 걸음 발소 말들 이들 것들 때의 뒤에 뒤의 뒤로 앞의 앞으 위의 위로 끝의 부르 외치 묻는 듣는 읽는 세는 적힌 새긴 빛나 반짝 어두 밝은 붉은 하얀 푸른 검은 젖은 마른'.split()
+EAR = [(r'(?<![가-힣])이 년', "‘두 해’로(‘이 년’은 욕처럼 들린다)"), (r'(달|살) (?:된|이|을)? ?(?:넘|지난)', '‘이상’으로(ומעלה)'), (r'(?<![가-힣“‘])(그는|그들은|그 사람은|사람은|제사장은)(?:(?![.“”‘’!?]).){2,60}(하여라|마라|두어라|드려라)\.', '3인칭 주어에 명령 끝말'), (r'죽겠습니다', '푸념으로 들림'), (r'무기를 데리고|큰 아들 [셋둘넷]', '귀로 헷갈림')]
+
 def bible(b, _c={}):
     if b not in _c:
         js = open(f'{REPO}/data/ref/bible-{GROUP[b]}.js', encoding='utf-8').read(); i = js.index('gospelBible('); _c.update(json.JSONDecoder().raw_decode(js[js.index('{', i):])[0])
@@ -173,6 +178,15 @@ def look(b, c, E, P, TX, S, C, err):
             if q[0] not in SND or SND[q[0]]['loop']: err.append(f'! 장면 {v}: 드문드문 소리가 아님 {q[0]}')
             if q[1] < 4 or not -26 <= q[2] <= -8: err.append(f'! 장면 {v}: 드문드문 소리의 때(4초 넘게)·크기(-26…-8) {q}')
         if sum(q[1] for q in B) > (3.1 if li == 'storm' else 1.75) or len(B) > 4: err.append(f'! 장면 {v}: 배경이 많다 {bed}')
+    for i, (v, li, bed, x) in enumerate(S):  # 빛과 감각 줄이 그 절들의 글과 맞는지(12/29 살피기에서 가장 많이 나온 잘못)
+        z = S[i + 1][0] if i + 1 < len(S) else max(TX) + 1; cov = ' '.join(t for k, t in TX.items() if v <= k < z)
+        if li in TIME and not re.search(TIME[li], ' '.join(t for k, t in TX.items() if v - 7 <= k < z)): err.append(f'? 장면 {v}: {v}–{z - 1}절과 앞의 일곱 절에 때나 자리를 말하는 글이 없는데 빛이 {li}(때를 말하지 않으면 day)')
+        no = [w for w in re.findall('[가-힣]{2,}', re.sub('“[^”]*”', '', x)) if (ord(w[-1]) - 0xAC00) % 28 not in (4, 20) and w[-1] not in '고며서어아게지면채려여듯러' and w[:2] not in cov and not any(w.startswith(o) for o in OKW)]  # 움직임말(…ㄴ, …고)은 꼴이 바뀌어 견줄 수 없으므로 이름말만 본다
+        if no: err.append(f'? 장면 {v}: {v}–{z - 1}절의 번역에 없는 말 {" ".join(no)} ⟵ {x}')
+    for v, t in TX.items():  # 귀로 들으면 다른 말이 되거나 규칙과 다른 꼴
+        for pat, why in EAR:
+            m = re.search(pat, t)
+            if m: err.append(f'? {v}절: {why}: {t[max(0, m.start() - 14):m.end() + 14]}')
     for v, w, k, g in C:
         if v not in TX: err.append(f'! 소리: 없는 절 {v}'); continue
         if w.rstrip('>') not in TX[v]: err.append(f'! 소리 {v}: 낱말 ‘{w}’이 번역에 없음 ⟶ {TX[v][:140]}')
