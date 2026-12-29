@@ -155,7 +155,7 @@ def take(work, out, items):
         json.dump(log, open(lp, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     sheet(tiles, out, W=300, cols=4); print('검토 시트', out)
 
-def auto(work, book, chs, per=7, most=44):
+def auto(work, book, chs, per=6, most=45):
     """원고의 ‘pic’ 줄(요점마다 그림 찾을 낱말)로 장마다 후보 시트를 미리 만든다(12/29). 시트 <작업폴더>/<책>-NN.jpg, 목록 <작업폴더>/<책>-NN.txt.
     이미 쓴 작품, 퍼블릭 도메인·CC0가 아닌 것, 1930년 뒤의 것은 뺀다. 작은 그림은 폴더에 두어 다시 받지 않는다."""
     os.makedirs(f'{work}/th', exist_ok=True); cp, qp = f'{work}/cache.json', f'{work}/search.json'
@@ -170,8 +170,9 @@ def auto(work, book, chs, per=7, most=44):
             if m: n += 1; P.append([n, m[1], m[2].strip(), []])
             elif l.startswith('pic ') and P: P[-1][3] = [x.strip() for x in l[4:].split(',') if x.strip()]
         used, seen, tiles, rows = used_numbers(), set(), [], []
+        room = max(5, most // max(1, len(P)))  # 요점마다 몇 점
         for n, vs, t, terms in P:
-            rows.append(f'== {n} ({vs}) {t} ⟵ {", ".join(terms)}'); k = 0
+            rows.append(f'== {n} ({vs}) {t} ⟵ {", ".join(terms)}'); L = []
             for term in terms:
                 if term not in found:
                     try: r = get('https://data.rijksmuseum.nl/search/collection?' + urllib.parse.urlencode({'title': term, 'imageAvailable': 'true'}))
@@ -189,14 +190,16 @@ def auto(work, book, chs, per=7, most=44):
                         if not os.path.exists(f): thumb(x['iiif'], 200).save(f, quality=70)
                         return x, Image.open(f).convert('RGB')
                     except Exception: return None
-                with ThreadPoolExecutor(3) as ex: got = [g for g in ex.map(one, ids) if g]
-                for x, im in got:
-                    k += 1; rows.append(f'   {n}-{k} {x["no"]} | {x["title"][:80]} | {x["who"][:60]} | {x["when"]} | {term}'); tiles.append((f'{n}-{k} {x["no"]}'[:27], im))
+                got = []
+                with ThreadPoolExecutor(3) as ex:
+                    for g in ex.map(one, ids):  # 같은 판화의 다른 인쇄본(제목이 같은 것)은 한 점만
+                        key = g and re.sub(r'\W', '', g[0]['title'].lower())[:60]
+                        if g and key not in seen: seen.add(key); got.append((g, term))
+                L.append(got)
+            mix = [q for r in range(per) for g in L for q in g[r:r + 1]][:room]  # 낱말마다 번갈아
+            for k, ((x, im), term) in enumerate(mix, 1):
+                rows.append(f'   {n}-{k} {x["no"]} | {x["title"][:80]} | {x["who"][:50]} | {x["when"]}'); tiles.append((f'{n}-{k} {x["no"]}'[:27], im))
             json.dump(cache, open(cp, 'w', encoding='utf-8'), ensure_ascii=False); json.dump(found, open(qp, 'w', encoding='utf-8'), ensure_ascii=False)
-        if len(tiles) > most:  # 요점마다 고르게 줄인다
-            by = {}
-            for q in tiles: by.setdefault(q[0].split('-')[0], []).append(q)
-            keep = max(4, most // max(1, len(by))); tiles = [q for g in by.values() for q in g[:keep]]
         os.environ['SHEET_W'], os.environ['SHEET_COLS'] = '160', '9'; sheet(tiles, out + '.jpg'); open(out + '.txt', 'w', encoding='utf-8').write('\n'.join(rows) + '\n')
         print(out, '요점', len(P), '후보', len(tiles), flush=True)
 
