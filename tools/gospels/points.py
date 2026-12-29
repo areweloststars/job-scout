@@ -62,6 +62,7 @@ if __name__ == '__main__':
     if a[0] == 'apply':
         for (b, c), F in good.items():
             _, O = load(b, c); s = open(path(b, c), encoding='utf-8').read()
-            for k, v in F.items(): assert f'"{O[k]}"' in s, (b, c, k); s = s.replace(f'"{O[k]}"', f'"{v}"', 1) if k == 'title' else s.replace(f'"{O[k]}"', f'"{v}"')
+            for k, v in F.items():  # 이름표(t= d= me=)까지 붙여 바꾼다: 제목과 똑같은 인용(q)이 함께 바뀌지 않게(12/29)
+                nm = re.sub(r'\d+$', '', k); old = [f'{nm}="{O[k]}"', f'"{nm}": "{O[k]}"', f"'{nm}': \"{O[k]}\""]; hit = [x for x in old if x in s]; assert hit, (b, c, k); s = s.replace(hit[0], hit[0].replace(f'"{O[k]}"', f'"{v}"'))
             open(path(b, c), 'w', encoding='utf-8').write(s)
     print(f'줄 {n}, 되는 것 {n - len(bad)}, 안 되는 것 {len(bad)}, 장 {len(good)}' + (' 넣음' if a[0] == 'apply' else ''))

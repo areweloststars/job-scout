@@ -18,9 +18,9 @@ G = {
   # 사람과 무리
   '바리새인': '율법을 엄격히 지키던 유대교의 한 무리', '사두개인': '부활이 없다고 하던 유대교의 한 무리', '서기관': '율법을 베끼고 가르치던 학자', '헤롯당': '헤롯 왕가를 따르던 무리', '공회': '유대 사람들의 최고 재판 모임', '회당': '유대 사람들이 모여 성경을 읽고 배우던 집',
   '세리': '로마에 낼 세금을 걷던 사람', '백부장': '군인 백 명을 거느린 장교', '천부장': '군인 천 명을 거느린 장교', '분봉왕': '나라의 한 부분을 다스리는 왕', '가이사': '로마 황제', '랍비': '선생님', '이방인': '유대 사람이 아닌 민족',
-  '선지자': '하나님의 말씀을 받아 전하는 사람', '레위인': '성막과 성전의 일을 맡은 지파 사람', '보혜사': '곁에서 돕는 이', '갈대아인': '바빌론 사람',
+  '예언자': '하나님의 말씀을 받아 전하는 사람', '레위인': '성막과 성전의 일을 맡은 지파 사람', '보혜사': '곁에서 돕는 이', '갈대아인': '바빌론 사람',
   # 말과 생각
-  '의롭다': '죄 없는 사람으로 인정한다는 말', '속량': '값을 치르고 풀어 줌', '구속': '값을 치르고 되찾음', '대속': '대신 값을 치름', '중보자': '둘 사이를 이어 주는 사람', '방언': '배우지 않은 말', '은사': '하나님께 받은 능력이나 선물', '표적': '뜻을 알려 주는 놀라운 일', '이적': '기적',
+  '의롭다': '죄 없는 사람으로 인정한다는 말', '속량': '값을 치르고 풀어 줌', '구속': '값을 치르고 되찾음', '대속': '대신 값을 치름', '중재자': '둘 사이를 이어 주는 사람', '방언': '배우지 않은 말', '은사': '하나님께 받은 능력이나 선물', '표적': '뜻을 알려 주는 놀라운 일', '이적': '기적',
   '언약': '굳게 맺은 약속', '기업': '대대로 물려받는 땅이나 재산', '분깃': '나누어 받은 몫', '유업': '물려받을 재산', '율례': '정해 놓은 법', '규례': '지켜야 할 규칙', '음부': '죽은 사람이 가는 곳', '스올': '죽은 사람이 가는 곳', '무저갱': '바닥이 없는 깊은 구덩이', '시온': '예루살렘의 다른 이름',
   '마스길': '시의 한 갈래로 보이는 말', '믹담': '뜻이 분명하지 않은 시의 갈래 이름', '셀라': '노래할 때 쓰던 표시로 보이는 말', '할렐루야': '여호와를 찬양하라는 말', '호산나': '구원해 달라는 외침', '아멘': '참으로 그렇다는 말', '강림': '내려오심',
   '그룹': '날개 달린 하늘의 생물', '스랍': '날개 여섯 달린 하늘의 생물', '바알': '가나안 사람들이 섬기던 신', '아세라': '가나안 사람들이 섬기던 여신', '몰렉': '아이를 바치게 하던 신', '누룩': '빵을 부풀게 하는 것',
@@ -33,25 +33,37 @@ SKIP = {'언약': {'gen'}, '표적': {'deu'}}
 ONLY = {'셀라': {'psa', 'hab'}, '방언': {'act', '1co', 'mrk'}}  # 다른 책에서는 사람이나 땅의 이름, 또는 그냥 다른 겨레의 말
 DO = {'의롭다'}  # 뒤에 조사가 아니라 말끝이 오는 말
 JOSA = r'들?(?=(?:은|는|이|가|을|를|과|와|의|에|에서|에게|에는|에게서|에게는|으로|로|도|만|까지|부터|이나|나|이며|며|라|라고|라는|이라|이라고|이라는|입니다|이|인|이다|였습니다|이었습니다)?(?:[\s,.·!?)’”]|$))'
+# 교회에 다니지 않는 사람에게 낯선 바탕말: 책마다 맨 처음 나오는 한 번만(한 장에 둘까지) 풀어 준다
+BASE = {'복음': '기쁜 소식', '성령': '하나님의 영', '그리스도': '하나님이 보내신 구원자', '메시아': '하나님이 보내신 구원자', '율법': '하나님이 모세를 통해 주신 법', '세례': '물로 씻는 의식',
+  '사도': '예수가 보낸 일꾼', '성도': '하나님을 믿는 사람들', '회개': '잘못을 뉘우치고 돌아서는 일', '대제사장': '제사장 가운데 으뜸인 사람', '제사장': '제사를 맡은 사람', '지파': '한 조상에서 나온 무리', '장로': '무리를 이끄는 어른'}
+TAIL = r'들?(?=(?:은|는|이|가|을|를|과|와|의|에|에서|에게|에는|에게서|에게는|으로|로|도|만|까지|부터|이나|나|이며|며|이라|인|입니다|이다)(?:[\s,.·!?)’”]|$)|[,.·!?)])'  # 바탕말은 조사가 바로 붙은 자리만(‘세례 요한’, ‘율법 교사’ 가운데에 끼어들지 않게)
 HIDE = re.compile(r'‘[^’]*’|“[^”]*”|⟦[^⟧]*⟧|⟪[^⟫]*⟫|\([^)]*\)')
 
-def plan(texts, book=''):  # texts: 문단들. 돌려주는 것: [(문단, 자리, 낱말, 풀이)]
+def told(w, whole):  # 글 안에서 이미 풀어 준 말인가
+    return re.search(w + r'[가-힣]{0,2}(?:⟦[^⟧]*⟧)?\s?\((?!⟦|⟪)[가-힣]', whole) or re.search(w + r'[가-힣]{0,3}(?:,)? (?:곧|뜻|말뜻)|' + w + r'[^.\n]{0,24}(?:뜻입니다|뜻의|말입니다|가리키는 말|뜻하는|뜻이|다는 뜻|라는 뜻)|(?:곧|뜻하는|부르는|뜻의|옮긴 말이) ' + w, whole)
+def plan(texts, book='', seen=None):  # texts: 문단들. 돌려주는 것: [(문단, 자리, 낱말, 풀이)]. seen: 그 책에서 이미 풀어 준 바탕말
     blind = [HIDE.sub(lambda m: '□' * len(m[0]), t) for t in texts]; whole = '\n'.join(texts); n = [0] * len(texts); out = []
-    for w, g in G.items():
-        if len(out) >= 5: break
-        g = BOOK.get(w, {}).get(book, g)
-        if book in SKIP.get(w, ()) or w in ONLY and book not in ONLY[w]: continue
-        if re.search(w + r'[가-힣]{0,2}(?:⟦[^⟧]*⟧)?\s?\((?!⟦|⟪)[가-힣]', whole) or re.search(w + r'[가-힣]{0,3}(?:,)? (?:곧|뜻|말뜻)|' + w + r'[^.\n]{0,24}(?:뜻입니다|뜻의|말입니다|가리키는 말|뜻하는|뜻이|다는 뜻|라는 뜻)|(?:곧|뜻하는|부르는) ' + w, whole): continue  # 이미 풀어 준 말
-        rx = re.compile(r'(?<![가-힣])' + w + ('(?=[ ,.]|고|$)' if w in DO else JOSA))
+    def put(w, g, tail):
+        rx = re.compile(r'(?<![가-힣])(?<!거짓 )' + w + tail)
         for i, b in enumerate(blind):
             m = rx.search(b)
             if not m: continue
-            if n[i] < 2: out.append((i, m.end(), w, g)); n[i] += 1
-            break
+            if n[i] < 2: out.append((i, m.end(), w, g)); n[i] += 1; return True
+            return False
+    for w, g in G.items():
+        if len(out) >= 5: break
+        if book in SKIP.get(w, ()) or w in ONLY and book not in ONLY[w] or told(w, whole): continue
+        put(w, BOOK.get(w, {}).get(book, g), '(?=[ ,.]|고|$)' if w in DO else JOSA)
+    k = 0
+    for w, g in BASE.items() if seen is not None else ():
+        if w in seen or w not in whole: continue
+        if told(w, whole): seen.add(w); continue
+        if k < 2 and put(w, g, TAIL): seen.add(w); k += 1
     return out
-def add(texts, book=''):
+SEEN = {}
+def add(texts, book=''):  # build.py가 장 차례로 부른다
     out = list(texts)
-    for i, k, w, g in sorted(plan(texts, book), key=lambda x: (x[0], -x[1])): out[i] = out[i][:k] + f'({g})' + out[i][k:]
+    for i, k, w, g in sorted(plan(texts, book, SEEN.setdefault(book, set())), key=lambda x: (x[0], -x[1])): out[i] = out[i][:k] + f'({g})' + out[i][k:]
     return out
 
 if __name__ == '__main__':
@@ -62,7 +74,7 @@ if __name__ == '__main__':
         for f in sorted(glob.glob(f'{R}/content/{b}/ch*.py')):
             s = importlib.util.spec_from_file_location('m', f); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
             T = [p['d'] for p in m.PTS] + [m.EP['fun'], m.EP['plot']]
-            for i, k, w, g in plan(T, b):
+            for i, k, w, g in plan(T, b, SEEN.setdefault(b, set())):
                 C[w] += 1
                 print(f'{b} {os.path.basename(f)[2:-3]} [{i}] …{T[i][max(0, k - 26):k]}({g}){T[i][k:k + 14]}')
     print(C.most_common(), sum(C.values()), file=sys.stderr)
