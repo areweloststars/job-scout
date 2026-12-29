@@ -1858,7 +1858,7 @@ T = '''
 26 gold crowd:.25 | 하늘의 하나님께 드리는 감사
 ! 13 | 둘로 가르신 | surge -9
 @137
-1 dusk river:.35 | 바벨론 강가의 울음
+1 dusk river:.35 | 바빌론 강가의 울음
 2 dusk river:.25 breeze:.2 | 버드나무에 걸린 수금
 3 dusk people:.2 | 억지로 청하는 시온의 노래
 4 dusk river:.15 | 노래가 나오지 않는 목

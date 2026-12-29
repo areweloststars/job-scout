@@ -5,7 +5,7 @@ const BOOK = exports.BOOK = process.env.BOOK || 'mrk', META = (t => JSON.parse(t
 // 앱의 저장소에 올린 ‘영화처럼’ 소리(/_blob/…)는 cast_assets.json으로 어느 책 몇 장인지 찾아 VOICE의 같은 파일을 준다: 올릴 자료 그대로 시험할 수 있다
 const BLOB = {}; { const f = path.join(R, 'tools/gospels/cast_assets.json'); if (fs.existsSync(f)) for (const [b, m] of Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')))) for (const [n, u] of Object.entries(m)) BLOB[u] = `${b}c-${String(n).padStart(2, '0')}.mp4`; }
 // 시험에서는 셈한 시각표(reckon)와 글자 자리(map)를 밖에서 볼 수 있게 한다
-const open = t => t.replace('  function reckon(b, n){', '  window.__reckon = (b, n) => reckon(b, n); window.__map = (b, n, d) => { map(b, n, d); const r = V; V = null; return r; };\n$&');
+const open = t => t.replace('const STAGE = (() => {', 'const STAGE = window.__STAGE = (() => {').replace('  function reckon(b, n){', '  window.__reckon = (b, n) => reckon(b, n); window.__map = (b, n, d) => { map(b, n, d); const r = V; V = null; return r; };\n$&');
 exports.serve = () => http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), v = process.env.VOICE && (/^\/voice\/[\w-]+\.mp[34]$/.test(u) ? path.join(process.env.VOICE, path.basename(u)) : BLOB[u] && path.join(process.env.VOICE, BLOB[u])), f = v && fs.existsSync(v) ? v : path.join(R, u);  // VOICE: 저장소에 없는 목소리 파일이 있는 폴더
   if (!(f === v || f.startsWith(R)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); }
   if (/index\.html$/.test(f)){ r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return r.end(open(fs.readFileSync(f, 'utf8'))); }

@@ -107,6 +107,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .ep h2{font-family:var(--display);font-weight:400;font-size:clamp(1.75rem,calc(6.6vw * var(--k)),2.5rem);line-height:1.28}
 .ep h2 .epn{color:var(--lake);margin-right:.28em}
 .toc{display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
+.toc a,summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}  /* 누르면 기능을 하는 글은 골라지지 않게(사용자 요청 11/27). 요점 목차와 접었다 펴는 줄 */
 .toc a{font-family:var(--ui);font-size:.8125rem;line-height:1.45;padding:4px 11px;border-radius:999px;background:var(--lake-t);color:var(--lake);text-decoration:none}
 @media (hover:hover){.toc a:hover{text-decoration:underline}}  /* 휴대폰에서는 누른 뒤 밑줄이 남지 않게 */
 .points{list-style:none;margin:0;padding:0;display:grid}
@@ -679,7 +680,7 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
   <footer class="sources" id="sources">
     <h2>출처</h2>
     <p>성경 인용: 개역한글판(대한성서공회, 1961). 저작권 보호기간이 끝난 번역이며, 본문은 <a href="https://ko.wikisource.org/wiki/%EA%B0%9C%EC%97%AD%ED%95%9C%EA%B8%80%ED%8C%90" target="_blank" rel="noopener">한국어 위키문헌</a>에서 가져와 대한성서공회 누리집의 본문과 절마다 맞추었습니다. 헬라어는 SBLGNT, 히브리어는 WLC와 대조했습니다. 읽는 시간은 분당 약 475자로 자동 계산한 어림값입니다.</p>
-    <p>‘본문 펼치기’의 쉬운 번역은 복음서는 헬라어 원문 SBL Greek New Testament(SBLGNT, Society of Biblical Literature), 잠언은 히브리어 원문 Westminster Leningrad Codex(WLC)를 이 페이지에서 쉬운 우리말로 옮긴 것으로, 공식 번역이 아닙니다.</p>
+    <p>‘본문 펼치기’의 쉬운 번역은 신약은 헬라어 원문 SBL Greek New Testament(SBLGNT, Society of Biblical Literature), 구약은 히브리어 원문 Westminster Leningrad Codex(WLC)를 이 페이지에서 쉬운 우리말로 옮긴 것으로, 공식 번역이 아닙니다.</p>
     <p>‘AI에게 묻기’는 성경 본문만 근거로 답하도록 했습니다. 답할 때 함께 보는 본문은 다음과 같습니다. 구약 히브리어·아람어 원문 Westminster Leningrad Codex(WLC, 퍼블릭 도메인, <a href="https://github.com/openscriptures/morphhb" target="_blank" rel="noopener">Open Scriptures</a>), 신약 헬라어 원문 SBLGNT(Copyright 2010 Society of Biblical Literature and Logos Bible Software, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, 사본 차이 표시는 지움), 헬라어 공인본문(Textus Receptus)과 킹제임스 성경(King James Version, 1769)(둘 다 퍼블릭 도메인, <a href="https://ebible.org/" target="_blank" rel="noopener">eBible.org</a>), 개역한글판(대한성서공회, 1961). 절 번호가 서로 다른 곳은 개역한글판에 맞추었습니다. 인터넷 검색을 쓸 수 있는 화면에서는 AI가 다른 공신력 있는 성경 본문도 찾아보며, 찾아본 곳은 답 아래에 링크로 보여 줍니다. 성경에 적혀 있지 않은 내용은 성경학자들의 의견이라고 밝히게 했습니다. AI의 답은 틀릴 수 있습니다.</p>
     <p>2026년 12월 22일까지 받은 답 가운데 일부는 Tyndale Open Study Notes(Copyright 2022 Tyndale House Publishers, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, <a href="https://tyndaleopenresources.com/" target="_blank" rel="noopener">tyndaleopenresources.com</a>)를 근거로 합니다. 그 답을 ‘지난 대화’에서 다시 볼 때만 출처로 보여 주며, 새 답에는 쓰지 않습니다. 노트는 영어 원문 그대로이고, 답에 나오는 노트 내용은 Claude가 우리말로 옮기거나 줄인 것입니다.</p>
     <p>‘듣기’: 사람이 녹음한 소리가 아니라 인공지능이 만든 목소리입니다. 모든 책의 쉬운 번역을 클로드 목소리로 들을 수 있습니다. 이 목소리는 소리 파일로 담아 둔 것이 아니라, Anthropic의 Claude가 이 화면에서 그때그때 읽어 주는 것입니다. 사복음서와 로마서는 <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice" target="_blank" rel="noopener">Qwen3-TTS</a>(Alibaba Cloud, Apache License 2.0)의 ‘소희(Sohee)’ 목소리로도 들을 수 있습니다. 괄호 속 풀이는 소리로 듣기 좋게 빼거나 조금 바꾸어 읽은 곳이 있습니다.</p>
@@ -1208,7 +1209,7 @@ if (!route()) {
   }
   function chapter(){  // 지금 읽는 화
     const name = book ? book.name : "";
-    const title = (panel.querySelector("h2")?.textContent || "").replace(/\s+/g, " ").replace(/^\d+화\s*/, "").trim();
+    const title = (panel.querySelector("h2")?.textContent || "").replace(/\s+/g, " ").replace(/^\d+[화편]\s*/, "").trim();
     let plot = "";
     for (const lab of panel.querySelectorAll(".lab")) if (lab.textContent.trim() === "줄거리"){ plot = (lab.nextElementSibling?.textContent || "").trim(); break; }
     return { name, where: cur ? `${name} ${cur}${U(book)}` : name, title, plot };
@@ -2778,7 +2779,8 @@ if (!route()) {
     if (e.key === "Escape"){ e.preventDefault(); e.stopImmediatePropagation(); if (T.s){ hush(); tkState(""); } else closeTalk(false); }
     else if (e.code === "Space" && !el.closest("textarea, input, button, a") && dict && !dictBad){ e.preventDefault(); if (!e.repeat) press(); }
   }, true);
-  new MutationObserver(() => { if (!sheet.hidden) closeTalk(false); }).observe(sheet, { attributes: true, attributeFilter: ["hidden"] });
+  document.addEventListener("gospels:chapter", () => setTimeout(() => { if (tk.hidden || EAR.now && EAR.now()) return; T.held = false; $("tk-go").textContent = "닫기"; }));  // 다른 장으로 가면 듣기가 끝나므로 이어 들을 것이 없다
+  new MutationObserver(() => { if (!sheet.hidden) closeTalk(false); else if (taking) dict.stop().catch(() => {}); }).observe(sheet, { attributes: true, attributeFilter: ["hidden"] });
   if (window.visualViewport) for (const ev of ["resize", "scroll"]) visualViewport.addEventListener(ev, () => { if (!tk.hidden) root.style.setProperty("--kb", Math.max(0, Math.round(innerHeight - visualViewport.height - visualViewport.offsetTop)) + "px"); });  // 자판이 올라오면 그 위로
   // 묻는 창의 마이크: 말하면 질문 칸에 적힌다. 보내기는 ‘묻기’로
   const askMic = $("ask-mic"); let taking = false; const pen = v => { taking = v; askMic.setAttribute("aria-pressed", v); askMic.setAttribute("aria-label", v ? "그만 듣기" : "말로 적기"); };
@@ -3242,7 +3244,8 @@ if (!route()) {
       if (!V || !V.d) return null; const i = Math.max(on, 0), g = V.G.find(x => i < x.z) || V.G[0], w = V.d.L.slice(0, i + 1).findLast((x, k) => k > 1 && x[0] !== ""), [a, z] = w ? String(w[0]).includes(":") ? w[0].split(":").map(Number) : [V.n, +w[0]] : [V.n, 0];
       return { pt: document.getElementById(`p${V.n}-${V.k || 1}`), text: g ? V.d.L.slice(g.a, g.z).map(q => q[1]).join(" ") : "", c: a, v: z };
     },
-    hold(){ if (!V || au.paused) return false; want = false; au.pause(); return true; }, resume(){ if (V && au.paused) toggle(); } });
+    hold(){ const h = want || !!V && !au.paused; if (!h) return false; want = false; au.pause(); if (st === "load") show("load"); return true; },  // 불러오는 중이어도 멈춘다(다 불러온 뒤 창 뒤에서 읽기 시작하지 않게)
+    resume(){ if (st === "load" && !(V && au.waiting)){ if (req){ STAGE.wake(); want = true; show("load"); } } else if (V && au.paused) toggle(); } });
   const mine = b => who === "ca" && byId[b].cast ? "ca" : solo(b) ? "cl" : who === "so" || (tts.known && !tts.ok) ? "so" : "cl", NAME = { cl: "클로드 목소리", so: "소희 목소리", ca: "여러 목소리" };  // 그 책을 읽을 목소리
   const voice = () => V ? (au === tts ? "cl" : V.w || "so") : mine(book.id);  // 지금 읽는(멈춰 있으면 읽을) 목소리
   const corner = () => { const touch = navigator.maxTouchPoints > 0; document.documentElement.toggleAttribute("data-corner", (touch && !lb.hidden && voice() === "cl") || (tts.used && (tts.told ? tts.drawn : touch))); };  // 화면 오른쪽 아래에 기기의 소리 단추가 뜰 자리를 비운다. 한 번 켠 단추는 읽기를 끝내도 남아 있을 수 있어서 그대로 비워 둔다
@@ -3601,7 +3604,7 @@ if (!route()) {
   const lbWay = $("lb-way"), lbSet = $("lb-set"); if (!HL){ $("lb-ways").querySelector('[data-k="ink"]').remove(); $("lb-tone").remove(); }
   const mark = (i, k) => { i.querySelector(".pen")?.remove(); if (WAYS.includes(k) && i.offsetWidth) pen(i, [{ t: 0, e: 1, x: 1, x1: i.offsetWidth - 1, y: 0, h: i.offsetHeight - 4 }], k, 5).to(1e4); };  // 단추의 글에도 그 결로 그어 보여 준다
   const setFace = () => { corner(); const by = voice(); for (const e of $("lb-who").children){ e.setAttribute("aria-pressed", e.dataset.k === by); e.hidden = (e.dataset.k === "so" && solo(book.id)) || (e.dataset.k === "ca" && !book.cast); } $("lb-tip").textContent = tts.known && !tts.ok ? "지금 보는 화면에서는 클로드 목소리가 나오지 않아요." : by === "cl" ? "그 자리에서 읽어 줘요. 화면을 끄거나 다른 앱으로 가면 멈춰요." : by === "ca" ? "등장인물마다 다른 목소리로 연기해요. 감정은 본문을 보고 짐작해서 연출한 것이에요. 화면을 꺼도 이어서 들려요." : "화면을 꺼도 이어서 들려요.";
-    lb.dataset.way = way; $("lb-lead-now").textContent = lead / 1000 + "초"; $("lb-tip3").textContent = tint === "now" ? "지금 읽는 문장만 짙고 나머지는 옅어요." : tint === "read" ? "읽는 만큼 글자가 짙어져요." : ""; for (const e of lbSet.querySelectorAll("#lb-ways button, #lb-tones button, #lb-leads button")){ e.setAttribute("aria-pressed", e.dataset.k === way || e.dataset.k === tint || +e.dataset.k === lead); if (e.firstElementChild) mark(e.firstElementChild, e.dataset.k); } mark(lbWay.firstElementChild, way); };
+    lb.dataset.way = way; $("lb-lead-now").textContent = lead / 1000 + "초"; if (HL) $("lb-tip3").textContent = tint === "now" ? "지금 읽는 문장만 짙고 나머지는 옅어요." : tint === "read" ? "읽는 만큼 글자가 짙어져요." : ""; for (const e of lbSet.querySelectorAll("#lb-ways button, #lb-tones button, #lb-leads button")){ e.setAttribute("aria-pressed", e.dataset.k === way || e.dataset.k === tint || +e.dataset.k === lead); if (e.firstElementChild) mark(e.firstElementChild, e.dataset.k); } mark(lbWay.firstElementChild, way); };
   const setOpen = x => { lbSet.hidden = !x; lbWay.setAttribute("aria-expanded", x); if (x){ setFace(); seeStage(); $("toast").hidden = true; } }; setFace();
   lbWay.addEventListener("click", () => setOpen(lbSet.hidden));
   function face(k, go){  // 목소리 바꾸기: 듣던 자리에서 이어서
@@ -3610,7 +3613,7 @@ if (!route()) {
   }
   $("lb-who").addEventListener("click", e => { const k = e.target.closest("button"); if (k) face(k.dataset.k); });
   const level = (e, v) => { e.style.setProperty("--v", `calc(12px + (100% - 24px) * ${v / 100})`); e.nextElementSibling.textContent = v ? v + "%" : "끔"; e.setAttribute("aria-valuetext", v ? v + "퍼센트" : "끔"); };
-  const seeStage = () => { $("lb-stage").hidden = !STAGE.has(book.id); $("lb-mus").hidden = !STAGE.music(book.id); for (const e of $("lb-vol").querySelectorAll("input")){ const v = STAGE.now[e.dataset.k]; e.value = v; level(e, v); } for (const e of $("lb-see").children) e.setAttribute("aria-pressed", STAGE.now[e.dataset.k]); }; seeStage();  // 배경 소리의 크기, 장면의 빛과 한 줄
+  const seeStage = () => { $("lb-stage").hidden = !STAGE.has(book.id); $("lb-mus").hidden = !STAGE.music(book.id); $("lb-see").querySelector('[data-k="names"]').hidden = !STAGE.casts(book.id); for (const e of $("lb-vol").querySelectorAll("input")){ const v = STAGE.now[e.dataset.k]; e.value = v; level(e, v); } for (const e of $("lb-see").children) e.setAttribute("aria-pressed", STAGE.now[e.dataset.k]); }; seeStage();  // 배경 소리의 크기, 장면의 빛과 한 줄
   $("lb-see").addEventListener("click", e => { const k = e.target.closest("button"); if (!k) return; STAGE.pick(k.dataset.k, !STAGE.now[k.dataset.k]); seeStage(); });
   $("lb-vol").addEventListener("input", e => { const k = e.target.dataset.k, v = +e.target.value; STAGE.pick(k, v); level(e.target, v); if (k === "bed" && au.paused) STAGE.taste(k); });  // 배경은 움직이는 대로 들리고
   $("lb-vol").addEventListener("change", e => { const k = e.target.dataset.k; if (k !== "bed") STAGE.taste(k); });  // 효과음은 손을 떼면 그 크기로 하나 들려준다
@@ -3624,10 +3627,10 @@ if (!route()) {
   addEventListener("wheel", byHand, { passive: true }); addEventListener("touchmove", byHand, { passive: true });
   addEventListener("scroll", () => { const p = performance.now(); if (V){ if (p < ownEnd) ownEnd = Math.max(ownEnd, p + 200); else moved(); } }, { passive: true });  // 스크롤 막대를 끌거나 ‘↑ 4절’로 옮겨 간 때
   document.addEventListener("gospels:chapter", () => { if (!own && !lb.hidden) quit(); });  // 다른 장이나 책으로 가면 끝낸다(듣던 자리는 남는다)
-  new MutationObserver(() => { if (!$("ask").hidden && V && (want || !au.paused)){ want = false; au.pause(); } }).observe($("ask"), { attributes: true, attributeFilter: ["hidden"] });  // AI 질문 창을 열면 멈춘다. 돌아와서 누르면 거기서부터
+  new MutationObserver(() => { if (!$("ask").hidden) EAR.hold(); }).observe($("ask"), { attributes: true, attributeFilter: ["hidden"] });  // AI 질문 창을 열면 멈춘다. 돌아와서 누르면 거기서부터
 
   // ── 화면 꺼지지 않게, 잠금 화면의 단추 ──
-  async function keepScreen(){ try { if (!lock || lock.released) lock = await navigator.wakeLock.request("screen"); if (au.paused) unlockScreen(); } catch (_) {} }
+  let locking = false; async function keepScreen(){ if (locking) return; locking = true; try { if (!lock || lock.released) lock = await navigator.wakeLock.request("screen"); } catch (_) {} locking = false; if (au.paused) unlockScreen(); }  // locking: 재생을 알리는 신호가 둘(play, playing)이라, 얻는 중이면 또 얻지 않는다. 둘을 얻으면 하나만 놓여 멈춘 뒤에도 화면이 켜져 있었다
   function unlockScreen(){ try { if (lock) lock.release(); } catch (_) {} lock = null; }
   document.addEventListener("visibilitychange", () => { if (!document.hidden && tts.away && V){ tts.away = false; say("화면을 떠나서 멈췄어요. 누르면 읽던 문장부터 이어서 읽어요.", 6000); } if (!document.hidden && V && !au.paused){ keepScreen(); plan = null; kick(); } });
   addEventListener("pagehide", () => { if (V) keep(); });

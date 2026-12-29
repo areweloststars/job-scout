@@ -113,15 +113,17 @@ const STAGE = (() => {
     if (on && t > at && t - at < 1600) for (const c of T.C) if (c.t > at && c.t <= t) shot(c);  // 옮겨 갔으면 그 사이의 소리는 내지 않는다
     if (t > at || at - t > 1200) at = t; if (on) breathe(t);
   }
+  const doze = () => { clearTimeout(nap); nap = setTimeout(() => { if (!on && !taste.on && cx.state === "running") cx.suspend().catch(() => {}); }, 1400); };
   function run(v){
-    v = !!v && !!T; if (v === on) return; on = v; clearTimeout(nap); if (!cx) return;
-    if (v){ wake(); ramp(amp.gain, top, .6); rest = null; mix(1.6); ready(); } else { strew(); ramp(amp.gain, 0, .45); nap = setTimeout(() => { if (!on && cx.state === "running") cx.suspend().catch(() => {}); }, 1400); }
+    const w = !!v && !!T; if (w === on){ if (!v && cx && !taste.on && cx.state === "running") doze(); return; } v = on = w; clearTimeout(nap); if (!cx) return;  // 불러오는 중에 닫거나 멈춰도 소리 길을 닫는다
+    if (v){ wake(); ramp(amp.gain, top, .6); rest = null; mix(1.6); ready(); } else { strew(); ramp(amp.gain, 0, .45); doze(); }
   }
-  function end(){ run(false); T = null; cur = -1; at = -1e9; for (const s of [...live.keys()]) drop(s, .5); paint(); call(""); }
+  function end(){ run(false); T = null; cur = -1; at = -1e9; for (const s of [...live.keys()]) drop(s, .5); for (const g of shots) ramp(g.gain, 0, .3); paint(); call(""); }  // 길게 이어지는 한 번 소리도 거둔다(다음에 들을 때 이어서 나지 않게)
   function pick(k, v){
     set0[k] = v; store.set("gospels.listen.stage", set0); if (!KEYS.includes(k)){ paint(); if (!v && k === "names") call(""); return; }
     if (off()){ for (const s of [...live.keys()]) drop(s, .5); return; } const w = cx; wake(); if (!cx) return; if (!w && on) ramp(amp.gain, top, .6); ramp(vol[k].gain, LV(v), .25); if (on && !live.size) mix(.8); if (k === "hit" && on && v && !bits.length) strew(); ready(); if (!on && !taste.on){ clearTimeout(nap); nap = setTimeout(() => { if (!on) cx.suspend().catch(() => {}); }, 1400); }
   }
   const music = b => !!(data[b] && Object.values(data[b]).some(x => x.c && x.c.some(c => c[2].startsWith("mu-"))));
-  return { has, get, set, step, run, end, wake, pick, taste, music, rests: () => T ? T.R : [], now: set0, peek: () => ({ T, cur, on, at, live: [...live.keys()], cx, vol, duck, hduck, room, rest, top }) };
+  const casts = b => !data[b] ? !!(byId[b] && byId[b].cast) : Object.values(data[b]).some(x => x.w && x.w.length);  // 말하는 사람이 적힌 책인지
+  return { has, get, set, step, run, end, wake, pick, taste, music, casts, rests: () => T ? T.R : [], now: set0, peek: () => ({ T, cur, on, at, live: [...live.keys()], cx, vol, duck, hduck, room, rest, top, shots: [...shots].map(g => g.gain.value) }) };
 })();
