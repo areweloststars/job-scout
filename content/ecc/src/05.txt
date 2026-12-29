@@ -56,10 +56,10 @@ pic boerenmaaltijd, feest, gezin tafel
 8 day | 높은 사람 위에 더 높은 사람
 9 day breeze:.3 | 모두를 먹이는 땅과 밭
 10 day | 만족하지 못하는 돈
-12 night night:.25 | 일하는 사람의 단잠
+12 day | 일하는 사람의 단잠
 13 day | 주인을 해치는 재물
 15 day | 온 그대로 돌아가는 사람
 18 day | 먹고 마시며 누리는 보람
-20 day birds:.25 | 마음에 기쁨을 받은 사람
+20 day | 마음에 기쁨을 받은 사람
 ! 1 | 발걸음을 조심하여라 | steps -14
 ! 10 | 돈을 사랑하는 | coins -15

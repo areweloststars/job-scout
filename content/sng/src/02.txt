@@ -41,7 +41,7 @@ pic vos, wijnstok, ree
 3 day breeze:.2 | 사과나무 그늘과 달콤한 열매
 4 day | 머리 위의 깃발과 건포도 과자
 7 day | 들의 노루와 암사슴
-8 day breeze:.25 | 산과 언덕을 뛰어넘는 발소리
+8 day breeze:.25 | 산을 뛰어넘어 오는 이의 목소리
 9 day | 창살 사이로 엿보는 얼굴
 10 day | 벽 뒤에서 부르는 목소리
 12 day birds:.4 | 땅에 핀 꽃과 산비둘기 소리
