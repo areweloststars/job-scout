@@ -8,11 +8,11 @@
 ```
 export SHEET_W=150 SHEET_COLS=10
 python3 -I tools/gospels/rijks.py find <작업폴더> <시트.jpg> 8 'A:title=Simson&type=prent' 'B:Judges gleaning' 'C:title=olijfboom' …
-python3 -I tools/gospels/rijks.py take <작업폴더> <검토시트.jpg> 'images/jdg/07-2.jpg=RP-P-OB-1234@0.05,0.08,0.95,0.9' …
+python3 -I tools/gospels/rijks.py take <작업폴더> <검토시트.jpg> 'images/jdg/07-2.webp=RP-P-OB-1234@0.05,0.08,0.95,0.9' …
 ```
 - `find`의 숫자는 쿼리마다 몇 점을 볼지(6–10). 제목은 네덜란드어와 영어로 찾는다(예: Gideon, Simson, Ruth, Salomo, Elia, Jesaja, Jeremia, Daniël, Jona, wijngaard/vineyard, herder/shepherd, onweer/thunderstorm, olielamp, korenveld, fontein, vijgenboom, leeuw, adelaar). `type`은 prent(판화), tekening(소묘), schilderij(유화), foto(사진). 그 말고도 `creator=Jan Luyken`처럼 만든 이로도 찾는다.
 - 시트의 `*`는 이미 쓴 작품이다. 다시 쓰지 않는다. 번호가 달라도 **같은 그림의 다른 인쇄본**이면 쓰지 않는다.
-- `take`의 `@왼쪽,위,오른쪽,아래`는 남길 부분(0–1 비율). 판화는 종이 여백, 아래의 글씨, 판 번호를 잘라 낸다. 파일 이름은 `images/<책>/<두 자리 장>-<요점 번호>.jpg`.
+- `take`의 `@왼쪽,위,오른쪽,아래`는 남길 부분(0–1 비율). 판화는 종이 여백, 아래의 글씨, 판 번호를 잘라 낸다. 파일 이름은 `images/<책>/<두 자리 장>-<요점 번호>.webp`(그림 저장소 자리를 아끼려고 작게 담기는 webp로 둔다. rijks.py가 이름의 끝을 보고 알아서 그렇게 저장한다).
 - 시트는 Read로 눈으로 본다. 제목만 보고 고르지 않는다. 가져온 뒤 검토 시트도 꼭 본다.
 - 미술관 서버에 짐이 되지 않게 `find`와 `take`는 한 번에 하나씩 차례로 돌린다.
 
@@ -34,7 +34,7 @@ python3 -I tools/gospels/rijks.py take <작업폴더> <검토시트.jpg> 'images
 `content/<책>/src/NN.pic`에 요점마다 한 줄. 다 쓰면 `python3 tools/gospels/draft.py <책> <장>`으로 엮어 `!`가 0인지 본다.
 ```
 요점 번호 | 그림 파일 | 소장품 번호 | 캡션 | 설명
-2 | images/jos/14-2.jpg | RP-F-2001-7-1659-73 | 펠릭스 봉필스, 〈헤브론 풍경〉(1873–1878년경, 사진). 돌이 많은 산비탈 너머 언덕에 헤브론의 집들이 보입니다. 14:10은 ‘나를 생존케 하셨나이다 오늘날 내가 팔십 오세로되’라고 합니다. | 돌 많은 산비탈 너머의 헤브론을 찍은 옛 사진
+2 | images/jos/14-2.webp | RP-F-2001-7-1659-73 | 펠릭스 봉필스, 〈헤브론 풍경〉(1873–1878년경, 사진). 돌이 많은 산비탈 너머 언덕에 헤브론의 집들이 보입니다. 14:10은 ‘나를 생존케 하셨나이다 오늘날 내가 팔십 오세로되’라고 합니다. | 돌 많은 산비탈 너머의 헤브론을 찍은 옛 사진
 ```
 - 캡션은 세 문장: ① `만든 이, 〈작품 이름〉(때, 기법).` ② 그림에 **보이는 것** 한 문장(보이지 않는 것을 지어내지 않는다) ③ `장:절은 ‘개역한글 인용’이라고 합니다.` 인용은 그 요점의 절 가운데 그림과 맞닿는 곳을 글자 그대로 짧게(그 요점의 q와 되도록 다른 절). 장:절 뒤의 은/는과 ‘이라고/라고’는 소리에 맞춘다.
 - ①에는 `. `(마침표+빈칸)이 들어가지 않게 한다(출처 이름이 거기서 잘린다). 만든 이의 이름은 우리말로 적고, 모르면 ‘만든 이 모름’. 작품 이름은 우리말로 옮긴다. 땅 이름은 요즘 이름(다마스쿠스, 이집트, 올리브산).

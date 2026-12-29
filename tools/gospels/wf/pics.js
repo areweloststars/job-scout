@@ -5,7 +5,7 @@ export const meta = {
 }
 const OUT = { type: 'object', properties: { chapters: { type: 'array', items: { type: 'integer' } }, pictures: { type: 'integer' }, errors_left: { type: 'integer' }, notes: { type: 'string' } }, required: ['chapters', 'pictures', 'errors_left', 'notes'] }
 const ask = x => `한국어 성경 읽기 앱의 구약 새 책에 넣을 그림을 고른다. 저장소는 /home/user/job-scout 이고 모든 명령은 그 폴더에서 한다. 먼저 docs/OT-PICS.md 를 끝까지 읽고 그대로 따른다(다른 문서는 읽을 필요가 없다).
-맡은 것: ${x.name}(${x.id}) ${x.chs[0]}–${x.chs[x.chs.length - 1]}장.${x.plate ? ` 그리고 속표지 그림 한 점: 그 책을 대표하는 장면. images/${x.id}/plate.jpg 로 가져오고, content/${x.id}/plate.txt 한 줄에 ‘그림 파일 | 소장품 번호 | 캡션(만든 이, 〈이름〉(때, 기법). 보이는 것 한두 문장.) | 설명’을 적는다. 본문 요점에는 다시 쓰지 않는다.` : ''}${x.note ? '\n살필 것: ' + x.note : ''}
+맡은 것: ${x.name}(${x.id}) ${x.chs[0]}–${x.chs[x.chs.length - 1]}장.${x.plate ? ` 그리고 속표지 그림 한 점: 그 책을 대표하는 장면. images/${x.id}/plate.webp 로 가져오고, content/${x.id}/plate.txt 한 줄에 ‘그림 파일 | 소장품 번호 | 캡션(만든 이, 〈이름〉(때, 기법). 보이는 것 한두 문장.) | 설명’을 적는다. 본문 요점에는 다시 쓰지 않는다.` : ''}${x.note ? '\n살필 것: ' + x.note : ''}
 작업 폴더는 /tmp/claude-0/s/026919356553/scratchpad/pics/${x.id}-${x.chs[0]} (새로 만들어 쓴다. 다른 사람의 폴더는 쓰지 않는다).
 1. 요점을 본다: python3 tools/gospels/points.py dump ${x.id} ${x.chs.join(' ')} | grep -E ' (t|d)[0-9]+\\]'  와, 필요하면 content/${x.id}/src/NN.txt 의 번역.
 2. 두세 장씩 묶어 요점마다 쓸 검색어를 정하고 find로 시트를 만들어 Read로 본다. 시트 한 장에 60점 안팎.

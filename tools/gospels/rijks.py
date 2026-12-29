@@ -141,12 +141,12 @@ def take(work, out, items):
                 big = Image.open(io.BytesIO(get(f'https://iiif.micr.io/{x["iiif"]}/pct:{pct}/!1600,1600/0/default.jpg', raw=True))).convert('RGB')
                 if max(big.size) > max(im.size) and abs(big.width / big.height - im.width / im.height) < 0.03: im = big
             except Exception as e: print('  부분만 다시 받지 못함', str(e)[:80])
-        s = 800 / max(im.size)
+        path = f'{REPO}/{dst}'; os.makedirs(os.path.dirname(path), exist_ok=True); webp = path.endswith('.webp')
+        s = (720 if webp else 800) / max(im.size)  # 새 구약 책들은 webp·긴 변 720(12/29: 그림 저장소 자리를 아끼려고. 눈에는 거의 같고 크기는 절반쯤. avif는 저장소가 받지 않는다)
         if s < 1: im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
         if ac: im = ImageOps.autocontrast(im, cutoff=ac, preserve_tone=True)
         if sat != 1: im = ImageEnhance.Color(im).enhance(sat)
-        path = f'{REPO}/{dst}'; os.makedirs(os.path.dirname(path), exist_ok=True)
-        im.save(path, quality=84, optimize=True, progressive=True)
+        im.save(path, quality=50, method=6) if webp else im.save(path, quality=84, optimize=True, progressive=True)
         log[dst] = {'no': no, 'title': x['title'], 'nl': x['nl'], 'who': x['who'], 'when': x['when'], 'size': list(im.size),
                     'url': f'https://www.rijksmuseum.nl/en/collection/{no}'}
         tiles.append((f'{os.path.basename(dst)} {im.size[0]}x{im.size[1]}', im))

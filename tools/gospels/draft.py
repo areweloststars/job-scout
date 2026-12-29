@@ -195,7 +195,7 @@ def look_pics(b, c, P):  # 그림 줄: 파일·번호·캡션의 꼴과 인용, 
         t = f'그림 {i}'
         if not 1 <= i <= len(P): err.append(f'! {t}: 없는 요점'); continue
         if not os.path.exists(f'{REPO}/{img}'): err.append(f'! {t}: 파일 없음 {img}')
-        if not re.fullmatch(rf'images/{b}/{c:02d}-{i}\.jpg', img): err.append(f'! {t}: 파일 이름은 images/{b}/{c:02d}-{i}.jpg')
+        if not re.fullmatch(rf'images/{b}/{c:02d}-{i}\.webp', img): err.append(f'! {t}: 파일 이름은 images/{b}/{c:02d}-{i}.webp')
         if no in used: err.append(f'! {t}: {no}는 이미 {used[no]}에 쓴 작품')
         m = re.fullmatch(r'([^〈]+), 〈[^〉]+〉\([^)]+\)\. (.+[다요])\. (\d+):(\d+)(은|는) ‘([^’]+)’(이라고|라고|고) 합니다\.', cap)
         if not m: err.append(f'! {t}: 캡션의 꼴 ‘만든 이, 〈이름〉(때, 기법). 보이는 것. {c}:절은 ‘인용’이라고 합니다.’ ⟶ {cap[:80]}'); continue

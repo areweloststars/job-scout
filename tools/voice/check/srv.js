@@ -1,5 +1,5 @@
 const http = require('http'), fs = require('fs'), path = require('path');
-const R = path.resolve(process.env.ROOT || path.join(__dirname, '../../..')), T = { '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.mp4': 'audio/mp4' };  // 저장소의 index.html을 그대로 띄운다(소리는 voice/에 있어야 한다). ROOT: 견줄 다른 판의 폴더
+const R = path.resolve(process.env.ROOT || path.join(__dirname, '../../..')), T = { '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.mp4': 'audio/mp4' };  // 저장소의 index.html을 그대로 띄운다(소리는 voice/에 있어야 한다). ROOT: 견줄 다른 판의 폴더
 // BOOK: 어느 책으로 잴지. 책의 이름과 장의 수는 data/meta.js에서 읽는다
 const BOOK = exports.BOOK = process.env.BOOK || 'mrk', META = (t => JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)))(fs.readFileSync(path.join(R, 'data/meta.js'), 'utf8')); { const m = META.books.find(x => x.id === BOOK); exports.META = META; exports.NAME = m.name; exports.LAST = m.chapters; exports.UNIT = m.unit || '장'; exports.SOLO = !m.sound; }
 // 앱의 저장소에 올린 ‘영화처럼’ 소리(/_blob/…)는 cast_assets.json으로 어느 책 몇 장인지 찾아 VOICE의 같은 파일을 준다: 올릴 자료 그대로 시험할 수 있다
