@@ -1,6 +1,6 @@
 # 코드(.npy [T,16]) → 소리. 24 kHz 단일 채널
 import sys,torch,time,numpy as np,glob,os,soundfile as sf
-def load(path='models/Qwen3-TTS-12Hz-1.7B-CustomVoice/speech_tokenizer'):
+def load(path=next((p for p in (f'models/Qwen3-TTS-12Hz-1.7B-{k}/speech_tokenizer' for k in ('CustomVoice','Base','VoiceDesign')) if os.path.isdir(p)),'')):
     from qwen_tts.core.tokenizer_12hz.modeling_qwen3_tts_tokenizer_v2 import Qwen3TTSTokenizerV2Model
     m=Qwen3TTSTokenizerV2Model.from_pretrained(path,dtype=torch.float32,attn_implementation='sdpa').eval(); m.encoder=None; return m
 @torch.inference_mode()
