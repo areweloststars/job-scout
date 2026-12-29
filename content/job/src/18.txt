@@ -53,7 +53,7 @@ pic dode boom, wortels, verlaten huis
 9 stone | 땅에 숨겨진 줄과 올가미
 11 dark | 사방에서 놀라게 하는 것들
 12 day | 곁에서 기다리는 재앙
-14 day | 비어 버린 믿던 천막
+14 day | 믿고 살던 천막에서 뽑힌 사람
 16 day | 마른 뿌리와 잘린 가지
 17 day | 아무도 말하지 않는 이름
 18 dark | 빛에서 어둠으로 떠밀리는 사람

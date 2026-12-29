@@ -75,4 +75,4 @@ pic harp, fluit, struisvogel
 26 dark | 빛을 기다렸지만 찾아온 어둠
 28 day | 자칼의 형제, 타조의 벗
 31 day | 곡소리가 된 수금과 피리
-! 7 | 울부짖고 | howl -16
+! 29 | 자칼 | howl -16

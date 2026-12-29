@@ -66,5 +66,5 @@ pic rijke man maaltijd, boog pijl, brand huis
 20 day | 만족을 모르는 배
 23 storm rain:.25 | 비처럼 쏟아지는 노여움
 25 stone | 덮쳐 오는 두려움
-26 fire fire:.25 | 사람이 피우지 않은 불
+26 fire | 사람이 피우지 않은 불
 28 water flood:.2 | 떠내려가는 집 재산

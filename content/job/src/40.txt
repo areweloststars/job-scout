@@ -60,4 +60,3 @@ pic rivier riet, nijlpaard, Jordaan
 23 water river:.4 | 입까지 차오르는 요단강 물
 ! 9 | 우렁차게 울리는 | thunder -11
 ! 15 | 풀을 먹는다 | eat -14
-! 18 | 쇠막대기 | deep -14

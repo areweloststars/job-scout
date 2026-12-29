@@ -54,8 +54,9 @@ pic Job rouw, Job knielend, mantel scheuren
 9 gold | 집을 빙 두른 울타리
 13 day people:.2 | 맏형의 집에서 마시는 포도주
 14 day herd:.2 | 밭을 가는 소와 풀 뜯는 암나귀
+15 day | 홀로 빠져나온 심부름꾼
 16 day | 하늘에서 떨어진 불
-18 day wind:.3 | 광야 건너편에서 불어온 큰 바람
+18 day | 광야 건너편에서 불어온 큰 바람
 20 day | 찢은 겉옷과 밀어 낸 머리털
 ! 14 | 심부름꾼이 욥에게 와서 | run1 -13
 ! 20 | 겉옷을 찢고 | tear -12
