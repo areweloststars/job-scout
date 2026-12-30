@@ -42,6 +42,6 @@ pic bruid bruidegom, sieraden, tuin planten
 5 day flock:.25 | 낯선 사람들이 치는 양 떼
 8 gold heaven:.15 | 정의를 사랑한다는 말씀
 10 day | 신랑의 머리 장식과 신부의 보석
-11 sun breeze:.25 birds:.15 | 싹을 내는 땅과 동산
+11 sun | 싹을 내는 땅과 동산
 ! 3 | 기쁨의 기름 | flask -14
 ! 4 | 다시 쌓고 | stone -14

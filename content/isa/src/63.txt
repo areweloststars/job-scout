@@ -46,7 +46,7 @@ pic biddende mensen, verwoeste tempel, hemel wolken
 9 day | 들어 올려 안고 다니신 옛날
 11 day | 바다에서 데리고 올라오신 분
 12 water surf:.25 | 그들 앞에서 갈라진 물
-14 day breeze:.2 | 골짜기로 내려가는 가축
+14 day | 골짜기로 내려가는 가축
 15 day | 하늘에서 굽어보아 달라는 기도
 18 day | 적들이 짓밟은 성소
 ! 13 | 말처럼 | hooves -14

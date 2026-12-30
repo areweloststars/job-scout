@@ -44,11 +44,11 @@ pic sabbat, rustende mensen, heuvel landschap
 5 day | 갈대처럼 숙인 머리, 굵은 베와 재
 6 gold | 풀어 준 줄과 꺾은 멍에
 7 day | 굶주린 사람에게 나누어 주는 빵
-8 dawn dawn:.25 | 새벽처럼 터져 나오는 빛
+8 gold | 새벽처럼 터져 나오는 빛
 10 day | 한낮처럼 밝은 네 빛
 11 water brook:.3 | 물 댄 동산과 끊이지 않는 샘
 12 day | 무너진 담을 고치는 사람
-13 day breeze:.2 | 즐거운 날이라 부르는 안식일
+13 day | 즐거운 날이라 부르는 안식일
 ! 1 | 나팔 | horn -13
 ! 6 | 끈을 끌러 | rope -14
 ! 7 | 빵 | bread -14
