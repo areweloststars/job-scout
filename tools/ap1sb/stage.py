@@ -6,9 +6,12 @@ shutil.rmtree(O, ignore_errors=True); os.makedirs(O); subprocess.run(['python3',
 six = json.load(open('tools/gospels/assets.json')); ap1 = json.load(open('tools/gospels/assets-Ap1Sb.json')); rm = {six[p]: ap1[p] for p in six if p in ap1}  # 지금 쓰는데 주소가 없는 그림이 있으면 아래에서 멈춘다
 CA = 'tools/gospels/cast_assets-Ap1Sb.json'; cast = json.load(open(CA)) if os.path.exists(CA) else None; CUT = re.compile(r'"cast": \{[^{}]*\},?\s*')  # ‘영화처럼’: 이 저장소에 소리가 올라와 주소표가 생길 때까지 뺀다
 TL = {b: open(S + f'tl/{b}.json', encoding='utf-8').read().strip() for b in NC}; ref = set(); cr = {a: cast[b][c] for b, x in json.load(open('tools/gospels/cast_assets.json')).items() for c, a in x.items()} if cast else {}; VOICE = re.compile(r'"voice":\s*\{[^{}]*\}'); n = 0
+# 깃허브의 자료에 아직 주소가 없는 그림(6AVg에 올리기 전)은 이 저장소의 주소를 적어 넣는다. PT: 요점의 그림, PL: 책의 속표지
+STR = r'"(?:[^"\\]|\\.)*"'; PT = re.compile(r'"img": "(images/[^"]+)",\n(?:"i[wh]": \d+,\n|"(?:cap|alt)": ' + STR + r',\n)+(?!"ia")(?="links")'); PL = re.compile(r'("img": "(images/[^"]+)",\n(?:"(?:cap|alt)": ' + STR + r',\n|"w": \d+,\n)+"h": \d+)\n\}')
 for d in glob.glob('data/**/*.js', recursive=True):
     if d.endswith('/cast.js') and not cast: continue
-    s = open(d, encoding='utf-8').read(); ref |= set(re.findall(r'images/[\w/.\-]+?\.jpg', s)); t = re.sub(r'/_blob/[0-9a-f]{32}', lambda m: (cr if d.endswith('/cast.js') else rm)[m.group(0)], s)
+    s = open(d, encoding='utf-8').read(); ref |= set(re.findall(r'images/[\w/.\-]+?\.(?:jpg|webp|png)', s)); t = re.sub(r'/_blob/[0-9a-f]{32}', lambda m: (cr if d.endswith('/cast.js') else rm)[m.group(0)], s)
+    t = PT.sub(lambda m: m[0] + (f'"ia": "{ap1[m[1]]}",\n' if m[1] in ap1 else ''), t); t = PL.sub(lambda m: m[1] + (f',\n"ia": "{ap1[m[2]]}"' if m[2] in ap1 else '') + '\n}', t)
     if d.endswith('/voice.js'):
         b = d.split('/')[1]; i = t.index(f'gospelVoice("{b}", ') + len(f'gospelVoice("{b}", '); t = t[:i] + TL[b] + ');\n'; n += 1  # 우리가 만든 소리에 꼭 맞는 시각표
     if d == 'data/meta.js':
@@ -21,7 +24,7 @@ for d in glob.glob('data/**/*.js', recursive=True):
         if not cast: t, k = CUT.subn('', t); print('‘영화처럼’을 뺀 책', k)
     os.makedirs(os.path.dirname(O + d), exist_ok=True); open(O + d, 'w', encoding='utf-8').write(t)
 assert n == len(NC)
-for p in sorted(ref - set(six)): os.makedirs(os.path.dirname(O + p), exist_ok=True); shutil.copyfile(p, O + p)
+for p in sorted(ref - set(ap1)): os.makedirs(os.path.dirname(O + p), exist_ok=True); shutil.copyfile(p, O + p)
 shutil.copytree('sound', O + 'sound', ignore=lambda d, f: [x for x in f if not x.endswith('.mp3')]); os.makedirs(O + 'voice')
 live = {f['path']: f for f in json.load(open(S + 'live.json'))['files']}; keep = []  # keep: 바뀌지 않아 올라가 있는 것을 그대로 두는 소희 소리
 for b in NC:

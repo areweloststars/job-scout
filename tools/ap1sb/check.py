@@ -8,16 +8,29 @@ if CAST: [b6.setdefault(a,set()).add(f'{b}/{c}') for b,x in json.load(open(R+'to
 bad=[]; sha=lambda p:hashlib.sha256(open(p,'rb').read()).hexdigest(); H={a['url']:a['sha256'] for a in json.load(open(LA))['assets']}
 # 1 데이터: 그림 주소만 다르고 나머지는 글자까지 같다
 canon=lambda t,M:re.sub(r'/_blob/[0-9a-f]{32}',lambda m:'|'.join(sorted(M.get(m[0],{'?'+m[0]}))),t); same=0; diff=[]
+IA=re.compile(r',\n"ia": "[^"]*"(?=\n\})|"ia": "[^"]*",\n'); bare=lambda t:IA.sub('',t)  # 그림 주소 줄은 떼고 견준다(주소는 아래에서 그림마다 따로 본다)
+def pics(o):  # 그림이 든 칸들: (그림, 주소)
+    if isinstance(o,dict):
+        if 'img' in o: yield o['img'],o.get('ia')
+        for v in o.values(): yield from pics(v)
+    elif isinstance(o,list):
+        for v in o: yield from pics(v)
+np=0; J=lambda t:json.loads(t[t.index('{'):t.rindex('}')+1])
+def every(t):  # 파일에 든 자료를 모두(책 한 권이 한 파일이면 장마다 하나씩 들어 있다)
+    D=json.JSONDecoder(); i=0
+    for m in re.finditer(r'\(|, ',t):
+        if m.end()>i and t[m.end():m.end()+1]=='{': o,i=D.raw_decode(t,m.end()); yield o
 rd=lambda p:open(p,encoding='utf-8').read(); fs=sorted(os.path.relpath(f,R) for f in glob.glob(R+'data/**/*.js',recursive=True) if CAST or not f.endswith('/cast.js')); ps=sorted(os.path.relpath(f,P) for f in glob.glob(P+'data/**/*.js',recursive=True))
 if fs!=ps: bad.append(('데이터 파일 목록',set(fs)^set(ps)))
 pair=lambda t:re.findall(r'"ia": ?"(/_blob/[0-9a-f]{32})"',t)
 for f in fs:
-    a,b=canon(rd(R+f),b6),canon(rd(P+f),ba)
+    a,b=bare(rd(R+f)),bare(rd(P+f))
+    if '"img"' in b: W=[*pics([*every(rd(P+f))])]; np+=len(W); w=[(p,u) for p,u in W if ap.get(p)!=u]; w and bad.append(('그림과 주소가 어긋남',f,w[:2]))
     if a==b: same+=1
     else: diff.append(f)
-print('글자까지 같은 데이터',same,'/',len(fs),'| 다른 것',diff)
+print('그림과 주소를 맞춰 본 칸',np); print('글자까지 같은 데이터',same,'/',len(fs),'| 다른 것',diff)
 # meta.js는 다섯 책의 장 길이(초)만 다르다
-J=lambda t:json.loads(t[t.index('{'):t.rindex('}')+1]); a,b=J(canon(rd(R+'data/meta.js'),b6)),J(canon(rd(P+'data/meta.js'),ba)); mx=0
+a,b=J(bare(rd(R+'data/meta.js'))),J(bare(rd(P+'data/meta.js'))); mx=0
 for x,y in zip(a['books'],b['books']):
     if not CAST: x.pop('cast',None); 'cast' in y and bad.append(('소리가 없는 영화처럼',y['id']))
     u,v=x.pop('voice',{}),y.pop('voice',{}); d=[abs(u[k]-v[k]) for k in u]; mx=max(mx,max(d)); (u!=v and not x.get('sound')) and bad.append(('meta voice',x['id']))
