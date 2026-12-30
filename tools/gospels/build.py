@@ -1,4 +1,4 @@
-# content/{책}/chNN.py → data/{책}/NN.js(장별 데이터)와 data/meta.js(책 목록, 그림 출처)
+# content/{책}/chNN.py → data/{책}/NN.js(장별 데이터)와 data/meta.js(책 목록), data/credits.js(그림 출처)
 import gloss, scene_opt, runpy, glob, html, importlib.util, json, os, re, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
@@ -140,8 +140,10 @@ for b in BOOKS:
         X['loop'] = {k: SND[k]['loop'] for k in sorted(used) if k in SND and SND[k]['loop']}
         open(f'{REPO}/data/{b["id"]}/scene.js', 'w', encoding='utf-8').write(f'// {b["name"]} 듣기의 장면 연출: s [절, 빛, 이어지는 소리와 크기, 감각 한 줄], c [절, 낱말, 한 번 나는 소리, dB]. tools/gospels/build.py가 content/{b["id"]}/scene.py에서 만듭니다.\ngospelScene("{b["id"]}", {json.dumps(X, ensure_ascii=False, separators=(",", ":"))});\n'); meta['stage'] = 1; SOUNDS |= used
     meta['why'] = [list(x) for x in b['why']]; meta['titles'] = titles; books.append(meta)
-js = '// 책 목록과 장 제목, 그림 출처. tools/gospels/build.py가 만듭니다.\nconst META = ' + json.dumps({'books': books, 'credits': ''.join(credits)}, ensure_ascii=False, indent=0) + ';\n'
+js = '// 책 목록과 장 제목. tools/gospels/build.py가 만듭니다.\nconst META = ' + json.dumps({'books': books}, ensure_ascii=False, indent=0) + ';\n'
 open(f'{REPO}/data/meta.js', 'w', encoding='utf-8').write(js)
+# 그림 출처(수천 줄, 580KB)는 맨 아래 ‘그 밖의 그림 출처’를 펼칠 때만 불러온다(12/30: 처음 여는 것이 느려지지 않게)
+open(f'{REPO}/data/credits.js', 'w', encoding='utf-8').write('// 그림 출처. tools/gospels/build.py가 만듭니다.\ngospelCredits(' + json.dumps(''.join(credits), ensure_ascii=False) + ');\n')
 for k in sorted(SOUNDS):
     if k[0] != '=' and not os.path.exists(f'{REPO}/sound/{k}.mp3'): warn.append(f'소리 없음 sound/{k}.mp3')
 print('built', {k: f'{c}장 {v}절' for k, (c, v) in total.items()}, '| meta.js', len(js))

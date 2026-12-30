@@ -802,7 +802,11 @@ const U = b => (b && b.unit) || "장";                        // 장을 세는 �
 const EPW = b => (b && b.unit === "편") ? "편" : "화";       // 한 회를 부르는 말: 복음서·잠언은 ‘화’, 시편은 ‘편’
 const isMrk = () => !!book && FULL.has(book.id);
 const src = b => `${b.src_lang || "헬라어"} 원문(${b.src_text || "SBLGNT"})`;  // 쉬운 번역의 바탕 본문
-$("credits").innerHTML = META.credits;
+// 그림 출처 목록(수천 줄)은 펼칠 때 불러온다
+window.gospelCredits = h => { $("credits").innerHTML = h; };
+$("credits").parentNode.addEventListener("toggle", e => { const d = e.currentTarget, u = $("credits"); if (!d.open || d.dataset.on) return;
+  d.dataset.on = 1; u.innerHTML = "<li>불러오는 중…</li>"; const s = document.createElement("script"); s.src = "data/credits.js"; s.onload = () => s.remove();
+  s.onerror = () => { s.remove(); delete d.dataset.on; u.innerHTML = "<li>불러오지 못했습니다. 접었다가 다시 펼쳐 주세요.</li>"; }; document.head.append(s); });
 
 // 장별 데이터(data/책/NN.js)는 그 장을 펼칠 때 불러온다. 잠언·시편은 책 한 파일(data/책/all.js)에 모든 장이 들어 있다
 // (아티팩트는 버전당 파일 511개까지라 장이 많은 책을 묶었다).
