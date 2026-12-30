@@ -4,6 +4,7 @@
 # 넣기: python3 -I tools/gospels/picpack.py put <후보폴더> <책> <고른 것.txt> <검토시트.jpg>
 #   줄: 장:요점=후보 | 자를 곳 | 만든 이 | 작품 이름 | 보이는 것(한 문장) | 찾을 말 | 설명
 #   예: 5:3=5.3-2 | auto | 아브라함 블루마르트 | 마른 나무 곁의 목자와 양 떼 | 네덜란드의 목자가 … 지켜봅니다. | 양, 목자 | 마른 나무 곁의 목자와 양 떼
+#   속표지는 ‘plate=5.3-2 | 자를 곳 | 만든 이 | 작품 이름 | 보이는 것 | - | 설명’(images/<책>/plate.webp, content/<책>/plate.txt).
 #   찾을 말: 그 요점의 개역한글에 있을 낱말. 그 낱말이 든 마디를 알아서 인용한다. 마음에 안 들면 ‘16:네가 양의 우리 가운데 앉아서’처럼 절과 인용을 적는다.
 #   자를 곳: auto(종이 여백과 아래 글씨를 알아서 잘라 냄. 시트에 보이는 그대로), 왼쪽,위,오른쪽,아래(시트에 보이는 그림에서 남길 부분, 0–1), all(여백까지 그대로), all:왼쪽,위,오른쪽,아래(여백까지 있는 온 그림에서). 때와 기법, 인용은 알아서 붙인다. 같은 요점에 다시 넣으면 바뀐다.
 # 본문 보기: python3 -I tools/gospels/picpack.py verse <책> 5:16 5:17 …
@@ -38,7 +39,14 @@ def sheet(tiles, f, W=152, tall=150, wide=1560):  # 줄마다 높이를 맞추�
         y += h
     sh.save(f, quality=82)
 
-def pack(work, out, b, chs, most=34, per=7):
+def short(d, n=115):  # 요점 글은 그림을 고를 만큼만
+    o = ''
+    for t in re.split(r'(?<=[.?!]) ', re.sub(r'[⟦⟧]', '', d)):
+        o += (' ' if o else '') + t
+        if len(o) >= n: break
+    return o[:260]
+
+def pack(work, out, b, chs, most=27, per=6):
     os.makedirs(out, exist_ok=True); by = {v['no']: v for v in load(work).values() if isinstance(v, dict)}; used = rijks.used_numbers(); name = f'{b}-{chs[0]:02d}'
     th = lambda no: f'{work}/th/{by[no]["iiif"]}.jpg'
     H = [dh(Image.open(th(n))) for n in used if n in by and by[n]['iiif'] and os.path.exists(th(n))]
@@ -55,7 +63,7 @@ def pack(work, out, b, chs, most=34, per=7):
             H.append(h); C.setdefault(n, []).append((k, x)); tiles.append((f'{c}.{n}-{k}', im))
         T.append(f'\n# {c}장 {E["title"]}')
         for n, p in enumerate(P, 1):
-            T.append(f'== {c}:{n} ({p["a"]}–{p["z"]}절) {p["t"]}: {p["d"]}')
+            T.append(f'== {c}:{n} ({p["a"]}–{p["z"]}절) {p["t"]}: {short(p["d"])}')
             for k, x in C.get(n, []): T.append(f'{c}.{n}-{k} {x["title"][:70]} / {re.split("[;(]", x["who"])[0].strip()[:26]} / {x["when"]}')
         S.append(tiles)
     files = []
@@ -91,11 +99,11 @@ def box(im):  # 종이 여백과 아래 글씨를 잘라 낼 자리(0–1)
     i = .006; return max(0, x0 / W + i), max(0, y0 / H + i), min(1, x1 / W - i), min(1, y1 / H - i)
 
 def when(s):
-    y = re.findall(r'\d{4}', s or ''); a = '경' if re.search(r'\bc\.', s or '') else ''
+    y = sorted(re.findall(r'\d{4}', s or '')); a = '경' if re.search(r'\bc\.', s or '') else ''
     if not y: return '때 모름'
     if len(y) > 1 and y[0] != y[-1]: return f'{y[0]}–{y[-1]}년{a}'
     return y[0] + '년' + (' 이전' if 'before' in s else ' 이후' if 'after' in s else a)
-KIND = {'RP-P': '판화', 'RP-T': '소묘', 'RP-F': '사진', 'SK-A': '유화', 'SK-C': '유화', 'BI-F': '사진', 'NG-': '사진'}
+KIND = {'RP-P': '판화', 'RP-T': '소묘', 'RP-F': '사진', 'SK-A': '유화', 'SK-C': '유화', 'BI-F': '사진', 'NG-': '사진', 'BK-': '조각·공예품'}
 FIN = re.compile(r'(?:하사|더라|니라|리라|노라|이라|으라|하라|지라|도다|이다|소서|느냐|뇨|거늘|거든|면서|하여|[가-힣](?:고|며|니|매|되|즉))[,.]?$'); NOT = re.compile(r'(?:아니|어머니|에스라)$')
 def quote(han, a, z, words):  # 찾을 말이 가장 많이 든 절에서 그 말이 있는 마디를 따온다
     best = None
@@ -115,15 +123,17 @@ def put(work, b, src, review):
     cache = load(work); by = {v['no']: v for v in cache.values() if isinstance(v, dict)}; used = rijks.used_numbers(); tiles, bad, chs, mine, PS = [], [], set(), set(), {}
     for l in open(src, encoding='utf-8'):
         if not l.strip() or l[0] == '#': continue
-        a = [x.strip() for x in l.strip().split('|')]; m = re.fullmatch(r'(\d+):(\d+)=(?:(\d+)\.(\d+)-(\d+)|([A-Z]{2}-\S+))', a[0])
+        a = [x.strip() for x in l.strip().split('|')]; pl = a[0].startswith('plate='); m = re.fullmatch(r'(\d+):(\d+)=(?:(\d+)\.(\d+)-(\d+)|([A-Z]{2}-\S+))', a[0].replace('plate=', '0:0='))
         if len(a) != 7 or not m: bad.append(f'! 줄의 꼴(칸 {len(a)}, 일곱이어야 한다): {l[:80]}'); continue
         c, n = int(m[1]), int(m[2]); no = m[6] or next((x for i, k, x in rows(work, b, int(m[3])) if (i, k) == (int(m[4]), int(m[5]))), None); _, cut, who, title, see, key, alt = a
-        f = f'{REPO}/content/{b}/src/{c:02d}.pic'; old = draft.pics(b, c); han = draft.verses(b, c); P = PS.setdefault(c, draft.read(b, c)[1])
+        f = f'{REPO}/content/{b}/src/{c:02d}.pic'; old, han, P = {}, {}, []
+        if not pl: old = draft.pics(b, c); han = draft.verses(b, c); P = PS.setdefault(c, draft.read(b, c)[1])
+        pf = f'{REPO}/content/{b}/plate.txt'; pn = open(pf, encoding='utf-8').read().split('|')[1].strip() if pl and os.path.exists(pf) else ''
         if not no: bad.append(f'! {a[0]}: 없는 후보'); continue
-        if not 1 <= n <= len(P): bad.append(f'! {a[0]}: 없는 요점'); continue
-        if no in mine or (no in used and old.get(n, (0, 0))[1] != no): bad.append(f'! {a[0]}: {no}는 이미 쓴 작품'); continue
-        w = re.fullmatch(r'(?:\d+:)?(\d+):(.+)', key); vq = (int(w[1]), w[2].strip(' ‘’')) if w else quote(han, P[n - 1]['a'], P[n - 1]['z'], [k.strip() for k in key.split(',') if k.strip()])
-        if not vq or draft.norm(vq[1]) not in draft.norm(han.get(vq[0], '')): bad.append(f'! {a[0]}: ‘{key}’를 개역한글에서 찾지 못함 ⟶ ' + ' '.join(f'{v} {han[v]}' for v in range(P[n - 1]['a'], P[n - 1]['z'] + 1))[:700]); continue
+        if not pl and not 1 <= n <= len(P): bad.append(f'! {a[0]}: 없는 요점'); continue
+        if no in mine or (no in used and no not in (old.get(n, (0, 0))[1], pn)): bad.append(f'! {a[0]}: {no}는 이미 쓴 작품'); continue
+        w = re.fullmatch(r'(?:\d+:)?(\d+):(.+)', key); vq = (1, '') if pl else (int(w[1]), w[2].strip(' ‘’')) if w else quote(han, P[n - 1]['a'], P[n - 1]['z'], [k.strip() for k in key.split(',') if k.strip()])
+        if not pl and (not vq or draft.norm(vq[1]) not in draft.norm(han.get(vq[0], ''))): bad.append(f'! {a[0]}: ‘{key}’를 개역한글에서 찾지 못함 ⟶ ' + ' '.join(f'{v} {han[v]}' for v in range(P[n - 1]['a'], P[n - 1]['z'] + 1))[:700]); continue
         v, q = str(vq[0]), vq[1]
         if not see.endswith(('다.', '요.')) or '. ' in who + title: bad.append(f'! {a[0]}: ‘보이는 것’은 ~다.로 끝나는 한 문장, 만든 이·이름에는 마침표 없이'); continue
         x = by.get(no) or rijks.by_number(no, cache)
@@ -133,8 +143,10 @@ def put(work, b, src, review):
         time.sleep(.3); W, H = im.size; r = (0, 0, 1, 1) if cut.startswith('all') else box(im); g = cut.split(':')[-1]
         if ',' in g: l, t, z, u = map(float, g.split(',')); r = (r[0] + l * (r[2] - r[0]), r[1] + t * (r[3] - r[1]), r[0] + z * (r[2] - r[0]), r[1] + u * (r[3] - r[1]))
         im = im.crop((round(r[0] * W), round(r[1] * H), round(r[2] * W), round(r[3] * H))); im.thumbnail((720, 720), Image.LANCZOS); im = ImageOps.autocontrast(im, cutoff=.3, preserve_tone=True)
-        dst = f'images/{b}/{c:02d}-{n}.webp'; os.makedirs(f'{REPO}/images/{b}', exist_ok=True); im.save(f'{REPO}/{dst}', quality=50, method=6); mine.add(no); chs.add(c)
-        cap = f'{who}, 〈{title}〉({when(x["when"])}, {next((k for p, k in KIND.items() if no.startswith(p)), "작품")}). {see} {c}:{v}{"는" if v[-1] in "2459" else "은"} ‘{q}’{end(q)} 합니다.'
+        dst = f'images/{b}/plate.webp' if pl else f'images/{b}/{c:02d}-{n}.webp'; os.makedirs(f'{REPO}/images/{b}', exist_ok=True); im.save(f'{REPO}/{dst}', quality=50, method=6); mine.add(no)
+        head = f'{who}, 〈{title}〉({when(x["when"])}, {next((k for p, k in KIND.items() if no.startswith(p)), "작품")}). {see}'
+        if pl: open(pf, 'w', encoding='utf-8').write(f'{dst} | {no} | {head} | {alt}\n'); tiles.append(('plate', im)); continue
+        chs.add(c); cap = head + f' {c}:{v}{"는" if v[-1] in "2459" else "은"} ‘{q}’{end(q)} 합니다.'
         old[n] = (dst, no, cap, alt); open(f, 'w', encoding='utf-8').write(''.join(f'{i} | {" | ".join(old[i])}\n' for i in sorted(old)))
         tiles.append((f'{c}:{n}', im)); print(f'{c}:{n} {c}:{v} ‘{q}’')
     if tiles: sheet(tiles, review, tall=250, wide=1560); print('검토 시트', review, '그림', len(tiles))

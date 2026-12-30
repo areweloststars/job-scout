@@ -51,4 +51,4 @@ pic ijzeren juk, smid ijzer, dood Hananja
 12 gold heaven:.2 | 나무 멍에 대신 쇠 멍에
 15 day | “하나냐여, 들으십시오.”
 17 day | 그해 일곱째 달
-! 10 | 꺾었습니다 | crack -14
+! 10 | 꺾었습니다 | branch -14
