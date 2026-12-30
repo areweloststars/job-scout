@@ -158,6 +158,10 @@ def take(work, out, items):
         json.dump(log, open(lp, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     sheet(tiles, out, W=300, cols=4); print('검토 시트', out)
 
+def never():  # 살피면서 뺀 작품(pic_no.txt)
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pic_no.txt')
+    return {l.split('|')[0].strip() for l in open(f, encoding='utf-8') if l.strip() and l[0] != '#'} if os.path.exists(f) else set()
+
 def auto(work, book, chs, per=6, most=45):
     """원고의 ‘pic’ 줄(요점마다 그림 찾을 낱말)로 장마다 후보 시트를 미리 만든다(12/29). 시트 <작업폴더>/<책>-NN.jpg, 목록 <작업폴더>/<책>-NN.txt.
     이미 쓴 작품, 퍼블릭 도메인·CC0가 아닌 것, 1930년 뒤의 것은 뺀다. 작은 그림은 폴더에 두어 다시 받지 않는다."""
@@ -172,7 +176,7 @@ def auto(work, book, chs, per=6, most=45):
             m = re.match(r'# (\S+) (.+)', l)
             if m: n += 1; P.append([n, m[1], m[2].strip(), []])
             elif l.startswith('pic ') and P: P[-1][3] = [x.strip() for x in l[4:].split(',') if x.strip()]
-        used, seen, tiles, rows = used_numbers(), set(), [], []
+        used, seen, tiles, rows = used_numbers() | never(), set(), [], []
         room = max(5, most // max(1, len(P)))  # 요점마다 몇 점
         for n, vs, t, terms in P:
             rows.append(f'== {n} ({vs}) {t} ⟵ {", ".join(terms)}'); L = []
@@ -181,7 +185,7 @@ def auto(work, book, chs, per=6, most=45):
                     try: r = get('https://data.rijksmuseum.nl/search/collection?' + urllib.parse.urlencode({'title': term, 'imageAvailable': 'true'}))
                     except Exception as e: rows.append(f'   검색 실패 {term} {e}'); continue
                     found[term] = [r.get('partOf', {}).get('totalItems', 0), [x['id'] for x in r.get('orderedItems', [])][:40]]; time.sleep(.3)
-                ids = [i for i in found[term][1] if i not in seen][:per]; seen.update(ids)
+                ids = [i for i in found[term][1] if i not in seen][:per * 4]; seen.update(ids)  # 이미 쓴 것이 많으면 더 뒤의 것까지 본다
                 def one(lid):
                     try: x = info(lid, cache)
                     except Exception: return None
@@ -195,9 +199,11 @@ def auto(work, book, chs, per=6, most=45):
                     except Exception: return None
                 got = []
                 with ThreadPoolExecutor(3) as ex:
-                    for g in ex.map(one, ids):  # 같은 판화의 다른 인쇄본(제목이 같은 것)은 한 점만
-                        key = g and re.sub(r'\W', '', g[0]['title'].lower())[:60]
-                        if g and key not in seen: seen.add(key); got.append((g, term))
+                    for k in range(0, len(ids), per):
+                        if len(got) >= per: break
+                        for g in ex.map(one, ids[k:k + per]):  # 같은 판화의 다른 인쇄본(제목이 같은 것)은 한 점만
+                            key = g and re.sub(r'\W', '', g[0]['title'].lower())[:60]
+                            if g and key not in seen: seen.add(key); got.append((g, term))
                 L.append(got)
             mix = [q for r in range(per) for g in L for q in g[r:r + 1]][:room]  # 낱말마다 번갈아
             for k, ((x, im), term) in enumerate(mix, 1):
