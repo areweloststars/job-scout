@@ -51,7 +51,7 @@ def short(d, n=115):  # 요점 글은 그림을 고를 만큼만
     return o[:260]
 
 def pack(work, out, b, chs, most=27, per=6):
-    os.makedirs(out, exist_ok=True); by = {v['no']: v for v in load(work).values() if isinstance(v, dict)}; used = rijks.used_numbers(); name = f'{b}-{chs[0]:02d}'
+    os.makedirs(out, exist_ok=True); by = {v['no']: v for v in load(work).values() if isinstance(v, dict)}; used = rijks.used_numbers() | never(); name = f'{b}-{chs[0]:02d}'
     th = lambda no: f'{work}/th/{by[no]["iiif"]}.jpg'
     H = [dh(Image.open(th(n))) for n in used if n in by and by[n]['iiif'] and os.path.exists(th(n))]
     T, S, cut = [], [], 0
@@ -123,8 +123,12 @@ def quote(han, a, z, words):  # 찾을 말이 가장 많이 든 절에서 그 �
     return best and best[1:]
 def end(q): ch = q.rstrip('.,!? ')[-1]; return '라고' if '가' <= ch <= '힣' and (ord(ch) - 0xAC00) % 28 == 0 else '이라고'
 
+def never():  # 살피면서 뺀 작품은 다른 자리에도 다시 쓰지 않는다
+    f = f'{HERE}/pic_no.txt'
+    return {l.split('|')[0].strip() for l in open(f, encoding='utf-8') if l.strip() and l[0] != '#'} if os.path.exists(f) else set()
+
 def put(work, b, src, review):
-    cache = load(work); by = {v['no']: v for v in cache.values() if isinstance(v, dict)}; used = rijks.used_numbers(); tiles, bad, chs, mine, PS = [], [], set(), set(), {}
+    cache = load(work); by = {v['no']: v for v in cache.values() if isinstance(v, dict)}; used = rijks.used_numbers() | never(); tiles, bad, chs, mine, PS = [], [], set(), set(), {}
     for l in open(src, encoding='utf-8'):
         if not l.strip() or l[0] == '#': continue
         a = [x.strip() for x in l.strip().split('|')]; pl = a[0].startswith('plate='); m = re.fullmatch(r'(\d+):(\d+)=(?:(\d+)\.(\d+)-(\d+)|([A-Z]{2}-\S+))', a[0].replace('plate=', '0:0='))
@@ -157,18 +161,20 @@ def put(work, b, src, review):
     if chs: print('\n'.join(l for l in subprocess.run([sys.executable, f'{HERE}/draft.py', b, *map(str, sorted(chs))], capture_output=True, text=True).stdout.split('\n') if '!' in l or '? 그림' in l or '틀린 곳' in l))
     print('\n'.join(bad))
 
-def drop(b, items):
+def drop(b, items, why=''):
     for it in items:
         c, n = map(int, it.split(':')); f = f'{REPO}/content/{b}/src/{c:02d}.pic'; old = draft.pics(b, c); x = old.pop(n, None)
         if not x: print(it, '없음'); continue
         open(f, 'w', encoding='utf-8').write(''.join(f'{i} | {" | ".join(old[i])}\n' for i in sorted(old)))
         if re.fullmatch(rf'images/{b}/\d+-\d+\.webp', x[0]) and os.path.exists(f'{REPO}/{x[0]}'): os.remove(f'{REPO}/{x[0]}')
         subprocess.run([sys.executable, f'{HERE}/draft.py', b, str(c)], capture_output=True); print(it, '뺌', x[1])
+        if why: open(f'{HERE}/pic_no.txt', 'a', encoding='utf-8').write(f'{x[1]} | {b} {it} | {why}\n')
 
 if __name__ == '__main__':
     k, a = sys.argv[1], sys.argv[2:]
     if k == 'pack': pack(a[0], a[1], a[2], [int(x) for x in a[3:]])
     elif k == 'put': put(*a[:4])
     elif k == 'drop': drop(a[0], a[1:])
+    elif k == 'no': drop(a[0], a[2:], a[1])  # no <책> <까닭> 장:요점 … : 빼고 다시 못 쓰게 적는다
     elif k == 'verse':
         for x in a[1:]: print(x, draft.verses(a[0], int(x.split(':')[0])).get(int(x.split(':')[1])))
