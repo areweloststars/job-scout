@@ -19,7 +19,11 @@ OUT = re.compile(r"""christus|\bchrist\b|jezus|jesus|\bmaria\b|\bmary\b|madonna|
 |slaaf|slave|slaven|neger|negro|hottentot|koelie|inboorling|bedelaar|beggar|kreupel|cripple|melaats|leper|\bziek|\bsick|\bpest\b|plague|dronk|drunk|vrijend|lovers|liefdespaar|bordeel|brothel|\bhoer|prostitu|besnijd|circumcis|\bzog|nursing|suckl|borstvoed|breast|anatom
 |portret|portrait|ex libris|titelpagina|title page|titelprent|frontispi|wapen|coat of arms|spotprent|cartoon|satire|reclame|affiche|menukaart|visitekaart|penning|medal|\bmunt|\bcoin|napoleon|willem|oranje|stadhouder|holofernes|judith|jael|jaël|delila|simson en|samson and|speelkaart|catchpenny|centsprent|embleem|drie-eenheid|trinity|god de vader|god the father|\bpaus\b|pope|monnik|\bmonk|\bnon\b|\bnun\b|klooster""".replace('\n', ''), re.I)
 
-def load(work): return json.load(open(f'{work}/cache.json', encoding='utf-8'))
+def load(work):
+    for i in range(20):
+        try: return json.load(open(f'{work}/cache.json', encoding='utf-8'))
+        except json.JSONDecodeError: time.sleep(.5)  # 후보를 모으는 프로그램이 적는 가운데
+    raise SystemExit('! cache.json을 읽지 못함')
 def dh(im):
     p = im.convert('L').resize((9, 8)).tobytes(); return sum((p[r * 9 + c] > p[r * 9 + c + 1]) << (r * 8 + c) for r in range(8) for c in range(8))
 def rows(work, b, c):  # 후보 목록: (요점, 번호, 소장품 번호)

@@ -42,5 +42,5 @@ pic dochter Sion, Jeruzalem feest, zangers
 9 gold | 민족들 위로 휘두르시는 손
 10 gold heaven:.2 | “딸 시온아, 노래하며 기뻐하여라.”
 12 day | 거룩한 땅에서 차지하신 몫
-13 stone | 여호와 앞에서 잠잠한 사람들
+13 stone | “여호와 앞에서 잠잠하여라.”
 ! 1 | 측량줄을 | rope -15

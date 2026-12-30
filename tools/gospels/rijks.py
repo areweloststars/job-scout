@@ -12,6 +12,9 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
 UA = 'bible-reading-images/1.0'
 
+def save(d, f):  # 다른 프로그램이 읽는 가운데 반쯤 적힌 파일이 보이지 않게 새로 적어 바꿔 끼운다
+    t = f'{f}.{os.getpid()}.tmp'; json.dump(d, open(t, 'w', encoding='utf-8'), ensure_ascii=False); os.replace(t, f)
+
 def get(url, ld=False, raw=False):
     h = {'User-Agent': UA}
     if ld: h['Accept'] = 'application/ld+json'
@@ -103,7 +106,7 @@ def find(work, out, n, queries):
             mark = '*' if x['no'] in used else ''
             print(f'   {lab}{i}{mark} {x["no"]} | {x["title"][:70]} | {x["who"][:60]} | {x["when"]}')
             if im: tiles.append((f'{lab}{i}{mark} {x["no"]}', im))
-        json.dump(cache, open(cp, 'w', encoding='utf-8'), ensure_ascii=False)
+        save(cache, cp)
     sheet(tiles, out); print('시트', out, len(tiles))
 
 def by_number(no, cache):
@@ -151,7 +154,7 @@ def take(work, out, items):
         log[dst] = {'no': no, 'title': x['title'], 'nl': x['nl'], 'who': x['who'], 'when': x['when'], 'size': list(im.size),
                     'url': f'https://www.rijksmuseum.nl/en/collection/{no}'}
         tiles.append((f'{os.path.basename(dst)} {im.size[0]}x{im.size[1]}', im))
-        json.dump(cache, open(cp, 'w', encoding='utf-8'), ensure_ascii=False)
+        save(cache, cp)
         json.dump(log, open(lp, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     sheet(tiles, out, W=300, cols=4); print('검토 시트', out)
 
@@ -199,7 +202,7 @@ def auto(work, book, chs, per=6, most=45):
             mix = [q for r in range(per) for g in L for q in g[r:r + 1]][:room]  # 낱말마다 번갈아
             for k, ((x, im), term) in enumerate(mix, 1):
                 rows.append(f'   {n}-{k} {x["no"]} | {x["title"][:80]} | {x["who"][:50]} | {x["when"]}'); tiles.append((f'{n}-{k} {x["no"]}'[:27], im))
-            json.dump(cache, open(cp, 'w', encoding='utf-8'), ensure_ascii=False); json.dump(found, open(qp, 'w', encoding='utf-8'), ensure_ascii=False)
+            save(cache, cp); save(found, qp)
         os.environ['SHEET_W'], os.environ['SHEET_COLS'] = '160', '9'; sheet(tiles, out + '.jpg'); open(out + '.txt', 'w', encoding='utf-8').write('\n'.join(rows) + '\n')
         print(out, '요점', len(P), '후보', len(tiles), flush=True)
 

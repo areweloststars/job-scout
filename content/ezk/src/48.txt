@@ -71,7 +71,7 @@ pic stadspoort, stadsgezicht, hemels Jeruzalem
 14 gold heaven:.15 | 팔 수도 바꿀 수도 없는 땅
 15 gold heaven:.15 | 성읍을 두른 목초지
 18 gold heaven:.15 | 성읍에서 일하는 사람들의 양식
-23 gold heaven:.15 | 동쪽 끝에서 서쪽 끝까지 이어진 몫
+23 gold heaven:.15 | 베냐민 지파에서 갓 지파까지의 몫
 28 gold heaven:.15 | 이집트 시내를 따라 큰 바다까지
 30 gold heaven:.15 | 지파들의 이름을 딴 문들
 35 gold heaven:.25 | “여호와께서 거기에 계신다”

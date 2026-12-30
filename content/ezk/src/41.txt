@@ -66,4 +66,3 @@ pic altaar, tafel, tempel deur
 21 stone | 여호와 앞에 있는 나무 상
 23 stone | 두 짝씩 접히는 문짝
 ! 3 | 안쪽으로 들어가 | steps -14
-! 24 | 접히는 문짝 | creak1 -14
