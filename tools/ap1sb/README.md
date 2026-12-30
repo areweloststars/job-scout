@@ -5,7 +5,7 @@
 작업 폴더를 `WORK`로 정하고, 저장소의 뿌리에서 돌립니다.
 
 1. 최신을 합친다. `tools/gospels/template.html`의 `VOICE`는 사용자가 Ap1Sb에서 고른 것(지금 `airy`)을 지킨다.
-2. `assets.json`에만 있는 그림을 `upload_asset`으로 올린다(한 번에 25개). `list_assets`(limit 5000)의 결과를 `WORK/assets.json`에 두고 `python3 tools/ap1sb/map.py`.
+2. 앱이 쓰는 그림(`data/`에 나오는 것) 가운데 Ap1Sb 저장소에 없는 것을 `upload_asset`으로 올린다(한 번에 25개. 많으면 워크플로로 나누고, 끝나면 sha256으로 빠진 것을 찾는다). `list_assets`(limit 5000)의 결과를 `WORK/assets.json`에 두고 `python3 tools/ap1sb/map.py`.
 3. 소희 시각표를 `WORK/tl/책.json`에 둔다(바뀐 것이 없으면 올라가 있는 `data/책/voice.js`를 `read_file`로 받아 괄호 안의 JSON만 적는다). 소리는 바뀐 장만 `WORK/voice/책-장.mp3`에 두면 되고, 없는 장은 올라가 있는 것을 그대로 둔다. 제목만 바뀐 장은 `tools/voice/retitle.py gen` 뒤에 `splice.py`(소리 작업 폴더에서 돌린다).
 4. 지금 올라가 있는 판의 `list_files`를 `live.py`로 `WORK/live.json`에 적고, `WORK=… python3 tools/ap1sb/stage.py` → `WORK/pub3`과 올릴 차례(`steps.json`). `WORK=… python3 tools/ap1sb/check.py`가 ‘모두 맞음’이어야 한다.
    - ‘영화처럼’은 `tools/gospels/cast_assets-Ap1Sb.json`(cast_assets.json과 같은 모양, Ap1Sb 저장소의 주소)이 있을 때만 켜진다. 없으면 단추가 보이지 않게 뺀다.
