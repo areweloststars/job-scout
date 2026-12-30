@@ -3961,6 +3961,14 @@ const META = {
 "lines": true,
 "bundle": true,
 "only_ready": true,
+"plate": {
+"img": "images/isa/plate.webp",
+"alt": "책을 펴 놓고 생각에 잠긴 예언자 이사야",
+"cap": "아담 폰 바르치, 〈책상 앞의 예언자 이사야〉(1783년, 판화). 두건을 쓴 예언자 이사야가 책을 펴 놓고 생각에 잠겨 있습니다.",
+"w": 486,
+"h": 684,
+"ia": "/_blob/e946972b1eefedc376d18e838aa21319"
+},
 "voice": {
 "1": 326,
 "2": 212,
