@@ -33,6 +33,10 @@ def load(cache):  # 앱의 모든 그림. 바뀐 것만 다시 잰다
     return D
 class All:
     def __init__(self, cache): self.D = load(cache); self.N = list(self.D); self.B = np.stack([self.D[n][1] for n in self.N]).astype(np.float32)
+    def add(self, n, g):  # 방금 넣은 그림도 견줄 수 있게
+        v = one(g, .05, .05, .05, .05); new = n not in self.D; self.D[n] = (0, v, feat(g))
+        if new: self.N.append(n); self.B = np.vstack([self.B, v])
+        else: self.B[self.N.index(n)] = v
     def find(self, g, skip=(), low=.30, top=16, need=14):  # g: 회색 그림. 같은 그림이 앱에 있으면 (이름, 맞은 점 수)
         s = (sig(g) @ self.B.T).max(0); f = None; best = None
         for i in np.argsort(-s)[:top]:

@@ -133,7 +133,7 @@ def never():  # 살피면서 뺀 작품은 다른 자리에도 다시 쓰지 않
     return {l.split('|')[0].strip() for l in open(f, encoding='utf-8') if l.strip() and l[0] != '#'} if os.path.exists(f) else set()
 
 def put(work, b, src, review):
-    cache = load(work); by = {v['no']: v for v in cache.values() if isinstance(v, dict)}; used = rijks.used_numbers() | never(); tiles, bad, chs, mine, PS = [], [], set(), set(), {}; A = same_all(); now = []
+    cache = load(work); by = {v['no']: v for v in cache.values() if isinstance(v, dict)}; used = rijks.used_numbers() | never(); tiles, bad, chs, mine, PS = [], [], set(), set(), {}; A = same_all()
     for l in open(src, encoding='utf-8'):
         if not l.strip() or l[0] == '#': continue
         a = [x.strip() for x in l.strip().split('|')]; pl = a[0].startswith('plate='); m = re.fullmatch(r'(\d+):(\d+)=(?:(\d+)\.(\d+)-(\d+)|([A-Z]{2}-\S+))', a[0].replace('plate=', '0:0='))
@@ -156,9 +156,9 @@ def put(work, b, src, review):
         time.sleep(.3); W, H = im.size; r = (0, 0, 1, 1) if cut.startswith('all') else box(im); g = cut.split(':')[-1]
         if ',' in g: l, t, z, u = map(float, g.split(',')); r = (r[0] + l * (r[2] - r[0]), r[1] + t * (r[3] - r[1]), r[0] + z * (r[2] - r[0]), r[1] + u * (r[3] - r[1]))
         im = im.crop((round(r[0] * W), round(r[1] * H), round(r[2] * W), round(r[3] * H))); im.thumbnail((720, 720), Image.LANCZOS); im = ImageOps.autocontrast(im, cutoff=.3, preserve_tone=True)
-        dst = f'images/{b}/plate.webp' if pl else f'images/{b}/{c:02d}-{n}.webp'; tw = A.find(gray(im), skip={dst[7:]} | set(now))
+        dst = f'images/{b}/plate.webp' if pl else f'images/{b}/{c:02d}-{n}.webp'; tw = A.find(gray(im), skip={dst[7:]})
         if tw: bad.append(f'! {a[0]}: {no}는 앱의 {tw[0]}와 같은 그림(다른 인쇄본). 다른 후보를 고른다'); continue
-        now.append(dst[7:]); os.makedirs(f'{REPO}/images/{b}', exist_ok=True); im.save(f'{REPO}/{dst}', quality=50, method=6); mine.add(no)
+        A.add(dst[7:], gray(im)); os.makedirs(f'{REPO}/images/{b}', exist_ok=True); im.save(f'{REPO}/{dst}', quality=50, method=6); mine.add(no)
         head = f'{who}, 〈{title}〉({when(x["when"])}, {next((k for p, k in KIND.items() if no.startswith(p)), "작품")}). {see}'
         if pl: open(pf, 'w', encoding='utf-8').write(f'{dst} | {no} | {head} | {alt}\n'); tiles.append(('plate', im)); continue
         chs.add(c); cap = head + f' {c}:{v}{"는" if v[-1] in "2459" else "은"} ‘{q}’{end(q)} 합니다.'
