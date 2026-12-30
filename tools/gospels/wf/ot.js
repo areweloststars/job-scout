@@ -29,7 +29,15 @@ const check = x => `${head}
 4. 틀린 곳만 content/${x.books ? '<책>' : x.id}/src/NN.txt 에서 Edit로 고친다(한 파일에 고칠 곳이 많으면 한 번에 여러 Edit를 함께 부른다). 맞는 문장을 취향으로 바꾸지 않는다. 뜻이 갈리는 곳은 개역한글과 가까운 쪽이면 그대로 둔다. 요점에 ‘pic’ 줄(그림 찾을 낱말)이 없으면 규칙 글대로 한 줄씩 넣는다(고친 것에 적지 않아도 된다).
 5. ${cmd('draft.py', x)}  를 돌려 ‘!’가 0인지 본다. git 명령은 쓰지 않는다. 다른 파일은 건드리지 않는다. 사용자에게 묻지 않는다.
 돌려줄 것: 살핀 장, 남은 ‘!’의 수, 고친 것(절, 앞, 뒤, 까닭을 짧게), 그리고 advice에는 이 책의 다른 장을 쓰는 사람이 되풀이하기 쉬운 잘못이 있으면 한두 문장(없으면 빈 글).`
-const run = x => x.kind === 'check'
-  ? agent(check(x), { label: `살피기 ${span(x)}`, phase: '살피기', schema: FIXED, effort: x.effort || 'high' })
-  : agent(write(x), { label: `쓰기 ${span(x)}`, phase: '쓰기', schema: DONE, effort: x.effort || 'medium' })
+const wr = x => agent(write(x), { label: `쓰기 ${span(x)}`, phase: '쓰기', schema: DONE, effort: x.effort || 'medium' })
+const ck = x => agent(check(x), { label: `살피기 ${span(x)}`, phase: '살피기', schema: FIXED, effort: x.effort || 'high' })
+// kind: write(쓰기만) · check(살피기만) · both(쓴 뒤 곧 다른 눈으로 살피기. cnote는 살피는 사람에게만, 쓴 사람이 망설인 절은 저절로 넘긴다)
+const both = async x => {
+  const w = await wr(x)
+  if (!w) return null
+  const d = w.doubts.map(y => `${y.v} ${y.note}`).join(' / ')
+  const c = await ck({ ...x, note: [x.note, x.cnote, d && '쓴 사람이 망설인 절(맞는지 보고 정한다): ' + d].filter(Boolean).join('\n') })
+  return { w, c }
+}
+const run = x => x.kind === 'check' ? ck(x) : x.kind === 'both' ? both(x) : wr(x)
 return await parallel(args.items.map(x => () => run(x).then(r => ({ kind: x.kind, id: ids(x), chs: B(x).map(b => b.chs).flat(), r }))))
