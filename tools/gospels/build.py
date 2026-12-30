@@ -1,5 +1,5 @@
-# content/{책}/chNN.py → data/{책}/NN.js(장별 데이터)와 data/meta.js(책 목록, 그림 출처)
-import scene_opt, runpy, glob, html, importlib.util, json, os, re, sys
+# content/{책}/chNN.py → data/{책}/NN.js(장별 데이터)와 data/meta.js(책 목록), data/credits.js(그림 출처)
+import gloss, scene_opt, runpy, glob, html, importlib.util, json, os, re, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
@@ -63,15 +63,15 @@ def build_book(b, warn):
     unit = b.get('unit', '장'); bundle = []
     os.makedirs(f'{REPO}/data/{b["id"]}', exist_ok=True); credits = []; titles = {}; covered = set(); secs = {}
     for n, m in sorted(mods.items()):
-        e = m.EP; pts = []
-        for p in m.PTS:
+        e = m.EP; pts = []; *D, fun, plot = gloss.add([p['d'] for p in m.PTS] + [e['fun'], e['plot']], b['id'])  # 어려운 말의 짧은 풀이(12/29). 끄려면 gloss.add(…)를 그 안의 목록으로 바꾼다
+        for p, d in zip(m.PTS, D):
             lab, c, v = ref_label(b['name'], p['r'], unit)
             links = [{'t': lab, 'u': han_url(b['id'], c, v)}]
             if p.get('also'):
                 ob, oc, ov, ol = p['also']; links.append({'t': f'그림 속 장면: {NAMES[ob]} {ol}', 'u': han_url(ob, oc, ov)})
             bt, miss = passage(p['r'], tx, lastv, b.get('lines', False))
             for sc, vs in segs(p['r'], lastv): covered.update(f'{sc}:{x}' for x in vs)
-            rec = {'r': p['r'], 't': p['t'], 'd': mark(p['d']), 'me': p['me']}
+            rec = {'r': p['r'], 't': p['t'], 'd': mark(d), 'me': p['me']}
             if p.get('q'): rec['q'] = list(p['q'])
             if p.get('img'):
                 w, h = Image.open(f'{REPO}/{p["img"]}').size; cm = re.search(r'〈([^〉]+)〉', p['cap'])
@@ -82,8 +82,8 @@ def build_book(b, warn):
                     credits.append(f'<li>{html.escape(p["cap"].split(". ")[0].rstrip("."))} · <a href="{html.escape(u)}" target="_blank" rel="noopener">출처</a> · {html.escape(lic)}</li>')
             rec['links'] = links; rec['bt'] = bt; pts.append(rec)
             if not re.search(r'\?( \([^()]*절\))?$', p['me']): warn.append(f'{b["id"]} {p["r"]}: 나에게가 질문이 아님')
-        ep = {'n': n, 'v': lastv.get(n, 0), 'title': e['title'], 'verse': list(e['verse']), 'fun': mark(e['fun'])}
-        ep['plot'] = mark(e['plot'])  # 줄거리: 10/28부터 모든 장이 예전 ‘저자의 의도’ 칸 대신 쓴다
+        ep = {'n': n, 'v': lastv.get(n, 0), 'title': e['title'], 'verse': list(e['verse']), 'fun': mark(fun)}
+        ep['plot'] = mark(plot)  # 줄거리: 10/28부터 모든 장이 예전 ‘저자의 의도’ 칸 대신 쓴다
         ep.update(m=e['m'], mission=mark(e['mission']), points=pts)
         call = f'gospelChapter({json.dumps(b["id"])}, {n}, ' + json.dumps(ep, ensure_ascii=False, indent=0) + ');\n'
         if b.get('bundle'): bundle.append(call)
@@ -140,8 +140,10 @@ for b in BOOKS:
         X['loop'] = {k: SND[k]['loop'] for k in sorted(used) if k in SND and SND[k]['loop']}
         open(f'{REPO}/data/{b["id"]}/scene.js', 'w', encoding='utf-8').write(f'// {b["name"]} 듣기의 장면 연출: s [절, 빛, 이어지는 소리와 크기, 감각 한 줄], c [절, 낱말, 한 번 나는 소리, dB]. tools/gospels/build.py가 content/{b["id"]}/scene.py에서 만듭니다.\ngospelScene("{b["id"]}", {json.dumps(X, ensure_ascii=False, separators=(",", ":"))});\n'); meta['stage'] = 1; SOUNDS |= used
     meta['why'] = [list(x) for x in b['why']]; meta['titles'] = titles; books.append(meta)
-js = '// 책 목록과 장 제목, 그림 출처. tools/gospels/build.py가 만듭니다.\nconst META = ' + json.dumps({'books': books, 'credits': ''.join(credits)}, ensure_ascii=False, indent=0) + ';\n'
+js = '// 책 목록과 장 제목. tools/gospels/build.py가 만듭니다.\nconst META = ' + json.dumps({'books': books}, ensure_ascii=False, indent=0) + ';\n'
 open(f'{REPO}/data/meta.js', 'w', encoding='utf-8').write(js)
+# 그림 출처(수천 줄, 580KB)는 맨 아래 ‘그 밖의 그림 출처’를 펼칠 때만 불러온다(12/30: 처음 여는 것이 느려지지 않게)
+open(f'{REPO}/data/credits.js', 'w', encoding='utf-8').write('// 그림 출처. tools/gospels/build.py가 만듭니다.\ngospelCredits(' + json.dumps(''.join(credits), ensure_ascii=False) + ');\n')
 for k in sorted(SOUNDS):
     if k[0] != '=' and not os.path.exists(f'{REPO}/sound/{k}.mp3'): warn.append(f'소리 없음 sound/{k}.mp3')
 print('built', {k: f'{c}장 {v}절' for k, (c, v) in total.items()}, '| meta.js', len(js))

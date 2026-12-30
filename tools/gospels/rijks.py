@@ -2,6 +2,7 @@
 # 찾기: python3 -I tools/gospels/rijks.py find <작업폴더> <시트.jpg> <쿼리마다 개수> 'A:Ark van Noach' 'B:title=Abraham&type=prent' ...
 #   쿼리는 제목 낱말, 또는 레이크스미술관 검색 항목(title, description, creator, type …)을 k=v&k=v로. 결과마다 번호(A1, A2 …)를 붙여
 #   시트 한 장과 목록(소장품 번호 | 제목 | 만든 이 | 때)을 낸다. 이미 content/에 쓴 소장품 번호는 *로 표시한다.
+# 미리 모으기: python3 -I tools/gospels/rijks.py auto <작업폴더> <책> <장 …>  (원고의 pic 줄로 장마다 후보 시트를 만든다. 뒤에서 천천히 돌린다)
 # 가져오기: python3 -I tools/gospels/rijks.py take <작업폴더> <검토시트.jpg> 'images/gen/01-1.jpg=RP-P-OB-1234[@l,t,r,b[@대비[@채도]]]' ...
 #   이용 조건을 확인하고(퍼블릭 도메인 표시나 CC0가 없거나 CC BY 계열이면 멈춘다) IIIF로 받아 l,t,r,b(0–1 비율)로 잘라
 #   긴 변 800px로 줄이고 대비(autocontrast cutoff %, 0이면 그대로)·채도(1이면 그대로)를 고쳐 저장한다. 출처는 작업폴더/take_log.json
@@ -10,6 +11,9 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
 UA = 'bible-reading-images/1.0'
+
+def save(d, f):  # 다른 프로그램이 읽는 가운데 반쯤 적힌 파일이 보이지 않게 새로 적어 바꿔 끼운다
+    t = f'{f}.{os.getpid()}.tmp'; json.dump(d, open(t, 'w', encoding='utf-8'), ensure_ascii=False); os.replace(t, f)
 
 def get(url, ld=False, raw=False):
     h = {'User-Agent': UA}
@@ -76,7 +80,7 @@ def sheet(tiles, out, W=0, cols=0):
 
 def used_numbers():  # 12/09: 공예품·유물 번호(BK-, NG-, AK-, KOG-)도 잡는다(BK-NM-5783-119를 못 잡아 다시 쓸 뻔함)
     # 12/09: 번호 끝의 (R)·(V)도 잡는다(RP-P-OB-4511H(V)를 못 잡아 출애굽기 25장의 홀바인 목판화를 다시 쓸 뻔함)
-    out = subprocess.run(['grep', '-rhoE', '--include=*.py', r'(RP-[A-Z]-[A-Z0-9-]+\.?[0-9A-Z.-]*(\([A-Z0-9]+\))?|SK-[A-Z]-[0-9]+|BI-[0-9A-Z-]+|(BK|NG|AK|KOG)-[A-Z0-9.-]+)', f'{REPO}/content'], capture_output=True, text=True).stdout
+    out = subprocess.run(['grep', '-rhoE', '--include=*.py', '--include=*.pic', '--include=plate.txt', r'(RP-[A-Z]-[A-Z0-9-]+\.?[0-9A-Z.-]*(\([A-Z0-9]+\))?|SK-[A-Z]-[0-9]+|BI-[0-9A-Z-]+|(BK|NG|AK|KOG)-[A-Z0-9.-]+)', f'{REPO}/content'], capture_output=True, text=True).stdout
     return set(out.split())
 
 def find(work, out, n, queries):
@@ -102,7 +106,7 @@ def find(work, out, n, queries):
             mark = '*' if x['no'] in used else ''
             print(f'   {lab}{i}{mark} {x["no"]} | {x["title"][:70]} | {x["who"][:60]} | {x["when"]}')
             if im: tiles.append((f'{lab}{i}{mark} {x["no"]}', im))
-        json.dump(cache, open(cp, 'w', encoding='utf-8'), ensure_ascii=False)
+        save(cache, cp)
     sheet(tiles, out); print('시트', out, len(tiles))
 
 def by_number(no, cache):
@@ -141,20 +145,75 @@ def take(work, out, items):
                 big = Image.open(io.BytesIO(get(f'https://iiif.micr.io/{x["iiif"]}/pct:{pct}/!1600,1600/0/default.jpg', raw=True))).convert('RGB')
                 if max(big.size) > max(im.size) and abs(big.width / big.height - im.width / im.height) < 0.03: im = big
             except Exception as e: print('  부분만 다시 받지 못함', str(e)[:80])
-        s = 800 / max(im.size)
+        path = f'{REPO}/{dst}'; os.makedirs(os.path.dirname(path), exist_ok=True); webp = path.endswith('.webp')
+        s = (720 if webp else 800) / max(im.size)  # 새 구약 책들은 webp·긴 변 720(12/29: 그림 저장소 자리를 아끼려고. 눈에는 거의 같고 크기는 절반쯤. avif는 저장소가 받지 않는다)
         if s < 1: im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
         if ac: im = ImageOps.autocontrast(im, cutoff=ac, preserve_tone=True)
         if sat != 1: im = ImageEnhance.Color(im).enhance(sat)
-        path = f'{REPO}/{dst}'; os.makedirs(os.path.dirname(path), exist_ok=True)
-        im.save(path, quality=84, optimize=True, progressive=True)
+        im.save(path, quality=50, method=6) if webp else im.save(path, quality=84, optimize=True, progressive=True)
         log[dst] = {'no': no, 'title': x['title'], 'nl': x['nl'], 'who': x['who'], 'when': x['when'], 'size': list(im.size),
                     'url': f'https://www.rijksmuseum.nl/en/collection/{no}'}
         tiles.append((f'{os.path.basename(dst)} {im.size[0]}x{im.size[1]}', im))
-        json.dump(cache, open(cp, 'w', encoding='utf-8'), ensure_ascii=False)
+        save(cache, cp)
         json.dump(log, open(lp, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     sheet(tiles, out, W=300, cols=4); print('검토 시트', out)
+
+def never():  # 살피면서 뺀 작품(pic_no.txt)
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pic_no.txt')
+    return {l.split('|')[0].strip() for l in open(f, encoding='utf-8') if l.strip() and l[0] != '#'} if os.path.exists(f) else set()
+
+def auto(work, book, chs, per=6, most=45):
+    """원고의 ‘pic’ 줄(요점마다 그림 찾을 낱말)로 장마다 후보 시트를 미리 만든다(12/29). 시트 <작업폴더>/<책>-NN.jpg, 목록 <작업폴더>/<책>-NN.txt.
+    이미 쓴 작품, 퍼블릭 도메인·CC0가 아닌 것, 1930년 뒤의 것은 뺀다. 작은 그림은 폴더에 두어 다시 받지 않는다."""
+    os.makedirs(f'{work}/th', exist_ok=True); cp, qp = f'{work}/cache.json', f'{work}/search.json'
+    cache = json.load(open(cp, encoding='utf-8')) if os.path.exists(cp) else {}
+    found = json.load(open(qp, encoding='utf-8')) if os.path.exists(qp) else {}
+    for c in chs:
+        out = f'{work}/{book}-{c:02d}'
+        P, n = [], 0
+        for l in open(f'{REPO}/content/{book}/src/{c:02d}.txt', encoding='utf-8'):
+            if l.startswith('= 번역'): break
+            m = re.match(r'# (\S+) (.+)', l)
+            if m: n += 1; P.append([n, m[1], m[2].strip(), []])
+            elif l.startswith('pic ') and P: P[-1][3] = [x.strip() for x in l[4:].split(',') if x.strip()]
+        used, seen, tiles, rows = used_numbers() | never(), set(), [], []
+        room = max(5, most // max(1, len(P)))  # 요점마다 몇 점
+        for n, vs, t, terms in P:
+            rows.append(f'== {n} ({vs}) {t} ⟵ {", ".join(terms)}'); L = []
+            for term in terms:
+                if term not in found:
+                    try: r = get('https://data.rijksmuseum.nl/search/collection?' + urllib.parse.urlencode({'title': term, 'imageAvailable': 'true'}))
+                    except Exception as e: rows.append(f'   검색 실패 {term} {e}'); continue
+                    found[term] = [r.get('partOf', {}).get('totalItems', 0), [x['id'] for x in r.get('orderedItems', [])][:40]]; time.sleep(.3)
+                ids = [i for i in found[term][1] if i not in seen][:per * 4]; seen.update(ids)  # 이미 쓴 것이 많으면 더 뒤의 것까지 본다
+                def one(lid):
+                    try: x = info(lid, cache)
+                    except Exception: return None
+                    y = [int(v) for v in re.findall(r'\b(1[4-9]\d\d|20\d\d)\b', x['when'] or '')]
+                    if not x['iiif'] or x['no'] in used or (y and min(y) > 1930): return None
+                    if not any('publicdomain/' in v for v in x['rights']) or any('creativecommons.org/licenses' in v or 'rightsstatements.org' in v for v in x['rights']): return None
+                    f = f'{work}/th/{x["iiif"]}.jpg'
+                    try:
+                        if not os.path.exists(f): thumb(x['iiif'], 200).save(f, quality=70)
+                        return x, Image.open(f).convert('RGB')
+                    except Exception: return None
+                got = []
+                with ThreadPoolExecutor(3) as ex:
+                    for k in range(0, len(ids), per):
+                        if len(got) >= per: break
+                        for g in ex.map(one, ids[k:k + per]):  # 같은 판화의 다른 인쇄본(제목이 같은 것)은 한 점만
+                            key = g and re.sub(r'\W', '', g[0]['title'].lower())[:60]
+                            if g and key not in seen: seen.add(key); got.append((g, term))
+                L.append(got)
+            mix = [q for r in range(per) for g in L for q in g[r:r + 1]][:room]  # 낱말마다 번갈아
+            for k, ((x, im), term) in enumerate(mix, 1):
+                rows.append(f'   {n}-{k} {x["no"]} | {x["title"][:80]} | {x["who"][:50]} | {x["when"]}'); tiles.append((f'{n}-{k} {x["no"]}'[:27], im))
+            save(cache, cp); save(found, qp)
+        os.environ['SHEET_W'], os.environ['SHEET_COLS'] = '160', '9'; sheet(tiles, out + '.jpg'); open(out + '.txt', 'w', encoding='utf-8').write('\n'.join(rows) + '\n')
+        print(out, '요점', len(P), '후보', len(tiles), flush=True)
 
 if __name__ == '__main__':
     cmd, work, out = sys.argv[1], sys.argv[2], sys.argv[3]
     if cmd == 'find': find(work, out, int(sys.argv[4]), sys.argv[5:])
     elif cmd == 'take': take(work, out, sys.argv[4:])
+    elif cmd == 'auto': auto(work, out, [int(x) for x in sys.argv[4:]])  # auto <작업폴더> <책> <장 …>
