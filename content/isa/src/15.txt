@@ -32,7 +32,7 @@ pic leeuw, treurende mensen, rivier
 1 night | 하룻밤 사이에 사라진 성읍
 2 day wail:.2 | 산당과 지붕과 광장의 울음
 4 day | 야하스까지 들리는 부르짖음
-5 day wind:.2 | 울며 올라가는 루힛 비탈길
+5 day | 울며 올라가는 루힛 비탈길
 6 day | 마른 물과 시든 풀
 7 water brook:.25 | 재산을 메고 건너는 버드나무 시내
 8 day | 모압 온 땅을 둘러싼 소리
