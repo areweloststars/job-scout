@@ -13,6 +13,10 @@ import io, json, os, re, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, HERE)
 from PIL import Image, ImageOps, ImageDraw
 import rijks, draft
+SAME = os.path.expanduser('~/.cache/bible-same.pkl')  # 앱 그림의 생김새(samepic.py)
+def same_all():
+    import samepic; os.makedirs(os.path.dirname(SAME), exist_ok=True); return samepic.All(SAME)
+def gray(im): import numpy as np; return np.asarray(im.convert('L'))
 OUT = re.compile(r"""christus|\bchrist\b|jezus|jesus|\bmaria\b|\bmary\b|madonna|moeder gods|heilige (?!land|stad)|\bsint\b|\bst\. |\bsaints?\b|kruis|\bcross\b|crucif|calvari|golgo|passie|\bpassion|emma[uü]s|opstanding|verrijzenis|hemelvaart|pinkster|laatste oordeel|last judg
 |venus|cupid|\bamor\b|\bputt[io]|naakt|\bnude|naked|baden|bathing|bather|\bleda\b|dana[eë]|bacch|satyr|nimf|nymph|susanna|bath?seba|batseba|dochters van lot|lot'?s daughters|\blot en zijn|potifar|potiphar|zondeval|fall of man|adam en eva|adam and eve|ecce homo|aanbidding|adoration|vlucht naar egypte|flight into egypt
 |johannes|john the|apostel|apostle|petrus|paulus|evangelist|martel|martyr|onthoofd|behead|executi|terechtstel|moord|murder|\bdood|doden|\bdode |\bdeath|\bdead\b|\blijk|corpse|skelet|skeleton|schedel|skull|vanitas|\bgraf|begraf|\btomb|funer|\bslag\b|battle|beleg|siege|veldslag|oorlog|\bwar\b|solda|soldier|leger|army|ruiter|kanon|cannon|gevecht|\bfight
@@ -54,7 +58,7 @@ def pack(work, out, b, chs, most=27, per=6):
     os.makedirs(out, exist_ok=True); by = {v['no']: v for v in load(work).values() if isinstance(v, dict)}; used = rijks.used_numbers() | never(); name = f'{b}-{chs[0]:02d}'
     th = lambda no: f'{work}/th/{by[no]["iiif"]}.jpg'
     H = [dh(Image.open(th(n))) for n in used if n in by and by[n]['iiif'] and os.path.exists(th(n))]
-    T, S, cut = [], [], 0
+    T, S, cut = [], [], 0; A = same_all()
     for c in chs:
         E, P, _, _, _, _ = draft.read(b, c); tiles = []; C = {}
         for n, k, no in rows(work, b, c):
@@ -64,6 +68,7 @@ def pack(work, out, b, chs, most=27, per=6):
             if any(bin(h ^ o).count('1') <= 4 for o in H) or not .3 < im.width / im.height < 3.4: cut += 1; continue
             if len(C.get(n, [])) >= max(4, min(per, most // len(P))): continue
             r = box(im); im = im.crop((round(r[0] * im.width), round(r[1] * im.height), round(r[2] * im.width), round(r[3] * im.height)))
+            if A.find(gray(im)): H.append(h); cut += 1; continue  # 앱에 이미 있는 그림의 다른 인쇄본
             H.append(h); C.setdefault(n, []).append((k, x)); tiles.append((f'{c}.{n}-{k}', im))
         T.append(f'\n# {c}장 {E["title"]}')
         for n, p in enumerate(P, 1):
@@ -128,7 +133,7 @@ def never():  # 살피면서 뺀 작품은 다른 자리에도 다시 쓰지 않
     return {l.split('|')[0].strip() for l in open(f, encoding='utf-8') if l.strip() and l[0] != '#'} if os.path.exists(f) else set()
 
 def put(work, b, src, review):
-    cache = load(work); by = {v['no']: v for v in cache.values() if isinstance(v, dict)}; used = rijks.used_numbers() | never(); tiles, bad, chs, mine, PS = [], [], set(), set(), {}
+    cache = load(work); by = {v['no']: v for v in cache.values() if isinstance(v, dict)}; used = rijks.used_numbers() | never(); tiles, bad, chs, mine, PS = [], [], set(), set(), {}; A = same_all(); now = []
     for l in open(src, encoding='utf-8'):
         if not l.strip() or l[0] == '#': continue
         a = [x.strip() for x in l.strip().split('|')]; pl = a[0].startswith('plate='); m = re.fullmatch(r'(\d+):(\d+)=(?:(\d+)\.(\d+)-(\d+)|([A-Z]{2}-\S+))', a[0].replace('plate=', '0:0='))
@@ -151,7 +156,9 @@ def put(work, b, src, review):
         time.sleep(.3); W, H = im.size; r = (0, 0, 1, 1) if cut.startswith('all') else box(im); g = cut.split(':')[-1]
         if ',' in g: l, t, z, u = map(float, g.split(',')); r = (r[0] + l * (r[2] - r[0]), r[1] + t * (r[3] - r[1]), r[0] + z * (r[2] - r[0]), r[1] + u * (r[3] - r[1]))
         im = im.crop((round(r[0] * W), round(r[1] * H), round(r[2] * W), round(r[3] * H))); im.thumbnail((720, 720), Image.LANCZOS); im = ImageOps.autocontrast(im, cutoff=.3, preserve_tone=True)
-        dst = f'images/{b}/plate.webp' if pl else f'images/{b}/{c:02d}-{n}.webp'; os.makedirs(f'{REPO}/images/{b}', exist_ok=True); im.save(f'{REPO}/{dst}', quality=50, method=6); mine.add(no)
+        dst = f'images/{b}/plate.webp' if pl else f'images/{b}/{c:02d}-{n}.webp'; tw = A.find(gray(im), skip={dst[7:]} | set(now))
+        if tw: bad.append(f'! {a[0]}: {no}는 앱의 {tw[0]}와 같은 그림(다른 인쇄본). 다른 후보를 고른다'); continue
+        now.append(dst[7:]); os.makedirs(f'{REPO}/images/{b}', exist_ok=True); im.save(f'{REPO}/{dst}', quality=50, method=6); mine.add(no)
         head = f'{who}, 〈{title}〉({when(x["when"])}, {next((k for p, k in KIND.items() if no.startswith(p)), "작품")}). {see}'
         if pl: open(pf, 'w', encoding='utf-8').write(f'{dst} | {no} | {head} | {alt}\n'); tiles.append(('plate', im)); continue
         chs.add(c); cap = head + f' {c}:{v}{"는" if v[-1] in "2459" else "은"} ‘{q}’{end(q)} 합니다.'
