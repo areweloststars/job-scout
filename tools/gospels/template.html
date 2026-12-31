@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>사복음서와 잠언</title>
-<meta name="claude:search" content="성경을 장마다 요점과 쉬운 번역, 옛 그림으로 따라 읽는 한국어 성경 읽기 앱입니다. 책과 장을 골라 요점을 읽고, 개역한글 본문과 원어 낱말 풀이를 펼쳐 보며, 묵상 질문과 실천 과제를 따라갑니다. 사복음서는 장마다 AI 목소리로 들을 수 있고, 읽는 줄이 노랫말처럼 밝아지며 화면이 저절로 내려갑니다. 살구색 책장 위에 퍼블릭 도메인 판화와 그림을 곁들였습니다. 성경 통독, 묵상, 큐티 앱이라고도 부를 수 있습니다.">
+<meta name="claude:search" content="성경을 장마다 요점과 쉬운 번역, 옛 그림으로 따라 읽는 한국어 성경 읽기 앱입니다. 책과 장을 골라 요점을 읽고, 개역한글 본문과 원어 낱말 풀이를 펼쳐 보며, 묵상 질문과 실천 과제를 따라갑니다. 장마다 소리로 들을 수 있고, 읽는 줄이 노랫말처럼 밝아지며 화면이 저절로 내려갑니다. 살구색 책장 위에 퍼블릭 도메인 판화와 그림을 곁들였습니다. 성경 통독, 묵상, 큐티 앱이라고도 부를 수 있습니다.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +41,7 @@
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scrollbar-gutter:stable;font-size:calc(100% * var(--k))}  /* rem으로 잡은 글씨(제목·캡션·단추)도 모두 배율대로 함께 바뀐다 */
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scrollbar-gutter:stable;font-size:calc(100% * var(--k) * var(--z,1))}  /* rem으로 잡은 글씨(제목·캡션·단추)도 모두 배율대로 함께 바뀐다 */
 body{margin:0;background:var(--ground) var(--grain);color:var(--ink);font-family:var(--body);font-size:clamp(1.0625rem,.9rem + .45vw,1.1875rem);line-height:var(--read-lh);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
 p{margin:0}
 a{color:var(--lake);text-underline-offset:3px;text-decoration-thickness:1px}
@@ -69,8 +69,9 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .lede{color:var(--ink-2);max-width:31em}
 .books{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .book{display:grid;gap:3px;justify-items:center;padding:9px 2px 8px;border:1px solid var(--rule);border-radius:3px;background:transparent;color:var(--ink-2);cursor:pointer;font-family:var(--ui);line-height:1.2;min-width:0}
-.book b{font-family:var(--display);font-weight:400;font-size:clamp(.9375rem,calc(3.9vw * var(--k)),1.125rem);color:var(--ink);white-space:nowrap}
-.book small{font-size:.6875rem;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.book b{font-family:var(--display);font-weight:400;font-size:min(clamp(.9375rem,calc(3.9vw * var(--k)),1.125rem),4.75vw);color:var(--ink);white-space:nowrap}
+.book.half b,.book.wide b{font-size:min(clamp(.9375rem,calc(3.9vw * var(--k)),1.125rem),4.25vw)}  /* 글자를 키워도 이름이 옆 칸을 넘지 않게 */
+.book small{font-size:min(.75rem,3.5vw);letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .book:hover{border-color:var(--ink-2)}
 .book[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-t)}
 .book.wide{grid-column:1/-1;grid-template-columns:auto auto;justify-content:center;align-items:baseline;column-gap:10px;padding:8px 2px 7px}  /* 잠언: 복음서 넷 아래 한 줄 */
@@ -86,13 +87,17 @@ h1,h2,h3{margin:0;text-wrap:balance}
 :root[data-book] .leaf{background:transparent;border-color:transparent;border-radius:0;box-shadow:none}  /* 책장의 테두리·그림자만 없앤다. 글 자리(여백·줄 길이)는 그대로 */
 .reader-top{display:grid;gap:12px}
 .progress{display:flex;align-items:center;gap:12px}
-.pbar{flex:1;height:4px;border-radius:2px;background:var(--rule);overflow:hidden}
+.zs{display:flex;gap:6px;flex:none}
+.zs button{min-width:44px;height:40px;padding:0 4px;border:1px solid var(--rule);border-radius:999px;background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.zs button + button{font-size:17px}
+.zs button:disabled{opacity:.4;cursor:default}
+.pbar{flex:1;min-width:24px;height:4px;border-radius:2px;background:var(--rule);overflow:hidden}
 .pbar span{display:block;height:100%;width:0;background:var(--gold);transition:width .3s ease}
 .ptext{font-family:var(--ui);font-size:.8125rem;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(2rem,1fr));gap:6px}
 .tab{position:relative;font-family:var(--display);font-size:1.0625rem;line-height:1;padding:11px 0 9px;border:1px solid var(--rule);border-radius:3px;background:transparent;color:var(--ink-2);cursor:pointer;font-variant-numeric:tabular-nums}
 .tab:hover{border-color:var(--ink-2);color:var(--ink)}
-.tab.done::after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.tab.done::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .tab[aria-current="true"]{background:var(--lake);border-color:var(--lake);color:var(--paper)}
 .tab[aria-current="true"].done::after{background:var(--paper)}
 .tab:disabled{border-style:dashed;opacity:.45;cursor:default}
@@ -105,7 +110,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .ep-head{display:grid;gap:10px;padding-bottom:22px;border-bottom:1px solid var(--rule)}
 .ep-meta{font-family:var(--ui);font-size:.8125rem;letter-spacing:.04em;color:var(--gold);font-variant-numeric:tabular-nums}
 .ep h2{font-family:var(--display);font-weight:400;font-size:clamp(1.75rem,calc(6.6vw * var(--k)),2.5rem);line-height:1.28}
-.ep h2 .epn{color:var(--lake);margin-right:.28em}
+.ep h2 .epn{color:var(--lake);margin-right:.06em}
+.ep h2:focus,#ask-h:focus{outline:none}
 .toc{display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
 .toc a,summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}  /* 누르면 기능을 하는 글은 골라지지 않게(사용자 요청 11/27). 요점 목차와 접었다 펴는 줄 */
 .toc a{font-family:var(--ui);font-size:.8125rem;line-height:1.45;padding:4px 11px;border-radius:999px;background:var(--lake-t);color:var(--lake);text-decoration:none}
@@ -136,7 +142,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
 @media (hover:hover){.me-fold > summary:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}}
 .me-fold > summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px;opacity:1}
 .bible summary{list-style:none;cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:12px 0;font-family:var(--ui);line-height:1.45}
-[data-mute]:not([data-web]) #listen,[data-mute] :is(.pt-ls,.pt-l0,.ls-out),:root:not([data-web]) .ls-out{display:none}
+[data-mute]:not([data-web]) #listen,[data-mute] :is(.pt-ls,.pt-l0,.ls-out),:root:not([data-web]) .ls-out,:root:not([data-noear][data-mute]) .ls-no{display:none}
+.ls-no{font-family:var(--ui);font-size:.9375rem;line-height:1.6;color:var(--ink-2)}
 .bt-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--gold-t);color:var(--gold);border:1px solid var(--rule);border-color:color-mix(in srgb,var(--gold) 35%,transparent);font-size:1rem;transition:border-color .15s ease}  /* 책장과 어울리는 금박 빛(짙은 초록이 눈에 거슬린다는 사용자 요청) */
 .bible summary:hover .bt-btn{border-color:var(--gold)}
 .bt-btn svg{width:18px;height:18px;flex:none}
@@ -153,8 +160,9 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .prev-v:focus-visible,.back-v:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .back-v{display:inline-block;margin-left:.5em;padding:0 8px;border:1px solid var(--rule);border-radius:999px;font-size:.75rem;line-height:1.7;vertical-align:.1em}  /* ‘↓ 13절로’: 앞 절을 읽고 원래 자리로 */
 .v-flash{animation:v-flash 2s ease-out}
-@keyframes v-flash{0%,35%{background:color-mix(in srgb,var(--gold) 24%,transparent)}100%{background:transparent}}
-::highlight(v-flash){background-color:color-mix(in srgb,var(--gold) 26%,transparent)}
+.v-box{position:absolute;z-index:1;pointer-events:none;background:rgba(66,133,244,.28)}
+@keyframes v-flash{0%,35%{background:rgba(176,128,32,.24);background:color-mix(in srgb,var(--gold) 24%,transparent)}100%{background:transparent}}
+::highlight(v-flash){background-color:rgba(176,128,32,.26);background-color:color-mix(in srgb,var(--gold) 26%,transparent)}
 ::highlight(v-pick){background-color:rgba(66,133,244,.32)}  /* 본문에서 눌러 고른 절들(여러 곳, 사용자 요청 12/02) */
 .bt.vv p.v-pick{background:rgba(66,133,244,.32)}  /* 하이라이트를 못 쓰는 브라우저 */
 @media (prefers-reduced-motion: reduce){.v-flash{animation:none}}
@@ -189,7 +197,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .btn.next-btn{display:flex;align-items:center;gap:12px;width:100%;padding:13px 18px;border:1px solid var(--rule);border-color:color-mix(in srgb,var(--gold) 35%,transparent);border-radius:14px;background:var(--gold-t);color:var(--ink);text-align:left}  /* 다음 화: 짙은 초록 막대 대신 책장 색 카드로(사용자 요청) */
 .next-btn .nb-txt{flex:1;min-width:0;display:grid;gap:3px}
 .next-btn .nb-k{font-size:.8125rem;color:var(--gold)}
-.next-btn .nb-t{font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.next-btn .nb-t{font-size:1rem;line-height:1.45}
 .next-btn .nb-a{flex:none;font-size:1.25rem;line-height:1;color:var(--gold)}
 .btn.next-btn:hover{border-color:var(--gold)}
 #reader{scroll-margin-top:16px}
@@ -208,6 +216,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .sources h2{font-family:var(--display);font-weight:400;font-size:1.25rem;color:var(--ink)}
 .credits summary{cursor:pointer}
 .credits ul{margin:6px 0 0;padding-left:18px}
+.credits > ul{list-style:none;padding-left:0}.credits li summary{min-height:40px;display:flex;align-items:center;gap:6px}.credits li summary::before{content:"›";color:var(--gold)}.credits li details[open] > summary::before{transform:rotate(90deg)}
 /* 본문을 골라 Claude에게 묻기(사용자 요청). 고르면 떠오르는 버튼, 컴퓨터의 오른쪽 클릭 메뉴, 묻고 답하는 창 */
 .ask-fab{position:absolute;z-index:46;display:inline-flex;align-items:center;gap:0;padding:2px;border-radius:999px;border:1px solid var(--rule);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--paper);color:var(--gold);font-family:var(--ui);font-size:.8125rem;line-height:1.2;box-shadow:0 10px 24px -12px var(--shadow);cursor:default}
 .fab-b{all:unset;cursor:pointer;color:var(--gold);font:inherit}
@@ -266,7 +275,7 @@ html[data-up~="ask"],html[data-up~="ask"] body{overflow:hidden}  /* 열면 화�
 .q-h-e{border-radius:0 50% 50% 50%}
 .q-h[hidden]{display:none}
 .pg-h{z-index:44}  /* 페이지 글의 손잡이: 떠오르는 단추(46) 아래 */
-.wrap img{-webkit-touch-callout:none}  /* 그림을 꾹 누르면 휴대폰 기본 그림 메뉴 대신 이 페이지의 ‘AI 질문’(사용자 요청 11/27 저녁) */
+:root[data-ai] .wrap img{-webkit-touch-callout:none}  /* 그림을 꾹 누르면 휴대폰 기본 그림 메뉴 대신 이 페이지의 ‘AI 질문’(사용자 요청 11/27 저녁) */
 img.img-on{outline:3px solid #3b78e7;outline-offset:2px}  /* 꾹 눌러 고른 그림 */
 .ask-pic{display:block;max-width:100%;max-height:180px;margin:0 auto 8px;border-radius:6px}
 .ask-pic[hidden]{display:none}
@@ -298,12 +307,12 @@ img.img-on{outline:3px solid #3b78e7;outline-offset:2px}  /* 꾹 눌러 고른 �
 .ask-msg.ai p,.ask-msg.ai ul,.ask-msg.ai ol{margin:0 0 .6em}.ask-msg.ai>:last-child{margin-bottom:0}.ask-msg.ai ul,.ask-msg.ai ol{padding-left:1.3em}.ask-msg.ai .h{font-weight:600}
 .ask-msg.ai code{font-size:.9em;padding:0 .25em;border-radius:4px;background:var(--gold-t)}
 .ask-msg.ai p{margin:0 0 .85em}  /* 문단 사이를 띄워 읽기 편하게(사용자 요청 11/27 오후) */
-.ask-msg.ai p.op{padding:.7em .85em;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent)}  /* 성경 본문이 아니라 학자들의 의견인 문단: 옅은 바탕으로 구별한다(사용자 요청 12/22 밤) */
+.ask-msg.ai p.op{padding:.7em .85em;border-radius:12px;background:var(--gold-t);background:color-mix(in srgb,var(--ink) 6%,transparent)}  /* 성경 본문이 아니라 학자들의 의견인 문단: 옅은 바탕으로 구별한다(사용자 요청 12/22 밤) */
 .ask-msg.ai .cg{cursor:pointer;-webkit-tap-highlight-color:transparent}  /* 근거가 있는 문장과 번호: 누르면 바로 밑에 출처가 펼쳐지고, 다시 누르면 접힌다(사용자 요청 11/27 3:50) */
 .ask-msg.ai .cs{border-radius:4px}
 .ask-msg.ai .cg.on .cs{background:color-mix(in srgb,var(--gold) 22%,transparent)}
 @media (hover:hover){.ask-msg.ai .cg:hover .cs{background:var(--gold-t)}}
-.ask-msg.ai .cite{all:unset;display:inline-block;min-width:1.2em;margin:0 1px 0 3px;padding:0 4px;border-radius:6px;font-size:.6875rem;line-height:1.45;text-align:center;vertical-align:.35em;color:var(--gold);background:var(--gold-t);cursor:pointer;font-variant-numeric:tabular-nums}
+.ask-msg.ai .cite{all:unset;display:inline-block;min-width:1.2em;margin:0 1px 0 3px;padding:0 4px;border-radius:6px;font-size:.75rem;line-height:1.45;text-align:center;vertical-align:.3em;color:var(--gold);background:var(--gold-t);cursor:pointer;font-variant-numeric:tabular-nums}
 .ask-msg.ai .cg:focus-visible{outline:2px solid var(--gold);outline-offset:1px;border-radius:4px}
 .src-in{display:block;margin:.5em 0 .75em;padding:.65em .8em;border-radius:10px;background:var(--gold-t);color:var(--ink);font-size:.875rem;line-height:1.7;cursor:default}  /* 문장 바로 밑에 펼친 출처 */
 .src-in .si{display:block}
@@ -343,6 +352,8 @@ img.img-on{outline:3px solid #3b78e7;outline-offset:2px}  /* 꾹 눌러 고른 �
 .ask-msg.wait .hint{margin:.45em 0 0;font-size:.8125rem;line-height:1.6}
 .ask-msg.note{font-size:.8125rem;line-height:1.6;color:var(--ink-2)}
 .ask-msg.note a{color:var(--lake)}
+.ask-ais{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ask-ais a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--rule);border-radius:999px;background:var(--paper);font-size:.9375rem;line-height:1.3;text-decoration:none}
+.ask-msg .ask-cp{display:block;margin:10px 0}
 .ask-msg.note ul{margin:.35em 0 0;padding-left:1.2em;white-space:normal}
 .ear{display:flex;align-items:center;gap:8px;margin:0 0 .75em;width:max-content;font-family:var(--ui)}  /* 답을 클로드 목소리로 듣기(12/24 사용자 요청: “이런 질문 답변도 버튼 누르면 클로드 여성 음성이 읽어줄 수 있게”). 읽는 동안에는 답을 내려 봐도 창 위쪽에 남는다 */
 html:not([data-ear]) .ear{display:none}
@@ -366,7 +377,7 @@ html:not([data-ear]) .ear{display:none}
 .ask-form{margin:0;padding:6px max(16px,calc((100% - 780px) / 2)) calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px}  /* 질문 칸: Claude 앱처럼 대화 아래 가운데에 둥근 상자 하나(12/17) */
 .ask-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;padding:8px 8px 8px 14px;border:1px solid var(--rule);border-radius:20px;background:var(--paper);box-shadow:0 10px 28px -18px var(--shadow),0 1px 2px var(--shadow)}
 .ask-row:focus-within{border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
-.ask-row textarea{box-sizing:border-box;width:100%;resize:none;padding:6px 0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1rem;line-height:1.5;outline:none}
+.ask-row textarea{box-sizing:border-box;width:100%;resize:none;padding:6px 0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:max(16px,1rem);line-height:1.5;outline:none}  /* 아이폰은 16px보다 작은 칸을 누르면 화면을 확대해 버린다 */
 .ask-row textarea:focus-visible{outline:none}
 .ask-send{all:unset;padding:9px 16px;border-radius:14px;background:var(--gold);color:var(--paper);font-size:.9375rem;text-align:center;cursor:pointer}
 .ask-note{margin:0;font-size:.75rem;line-height:1.5;color:var(--ink-2)}
@@ -375,7 +386,7 @@ html:not([data-ear]) .ear{display:none}
 /* 답이 왔다는 팝업(12/17 사용자 요청: “답변 준비중이 정말 별로야. 클로드 너가 다른 세션 작업이 완료되면 팝업이 나오게 하는것 같이 이 성경 앱도 답변 준비중 표시 안되다가 준비되면 팝업 뜨게 해줘”).
    창을 접은 동안 답을 쓰는 중에는 아무것도 띄우지 않고, 답이 오면 화면 위쪽(컴퓨터는 오른쪽 위, 휴대폰은 위 가운데)에 카드가 내려온다. 누르면 그 답부터, ×는 알림만 닫는다.
    그 전(11/27–12/16)에는 화면 아래 가운데 작은 단추가 ‘답변 준비 중…’을 보이다가 ‘답이 왔어요’로 깜박였다 */
-.ask-pop{position:fixed;z-index:58;top:calc(14px + env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:flex;align-items:stretch;width:min(380px,calc(100vw - 32px));border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 18px 40px -18px var(--shadow),0 2px 8px -2px var(--shadow);font-family:var(--ui);animation:pop-in .32s cubic-bezier(.2,.8,.2,1)}
+.ask-pop{position:fixed;z-index:58;top:calc(14px + env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:flex;align-items:stretch;width:min(380px,calc(100vw - 32px));border:1px solid var(--rule);border-color:color-mix(in srgb,var(--gold) 50%,transparent);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 18px 40px -18px var(--shadow),0 2px 8px -2px var(--shadow);font-family:var(--ui);animation:pop-in .32s cubic-bezier(.2,.8,.2,1)}
 @media (max-width:899px){.ask-pop{left:12px;right:12px;width:auto}}
 .ask-pop[hidden]{display:none}
 .pop-open{all:unset;flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 6px 12px 14px;border-radius:16px 0 0 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -386,7 +397,7 @@ html:not([data-ear]) .ear{display:none}
 .pop-t{font-size:.9375rem;font-weight:600;line-height:1.35;color:var(--ink)}
 .pop-q{font-size:.8125rem;line-height:1.4;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pop-q:empty{display:none}
-.pop-go{flex:none;padding:7px 13px;border-radius:999px;background:var(--gold-t);color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);font-size:.8125rem;line-height:1.2}
+.pop-go{flex:none;padding:7px 13px;border-radius:999px;background:var(--gold-t);color:var(--gold);border:1px solid var(--rule);border-color:color-mix(in srgb,var(--gold) 40%,transparent);font-size:.8125rem;line-height:1.2}
 .pop-x{all:unset;flex:none;width:40px;display:grid;place-items:center;border-radius:0 16px 16px 0;color:var(--ink-2);font-size:1.25rem;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media (hover:hover){.pop-open:hover .pop-go{border-color:var(--gold)}.pop-x:hover{color:var(--ink);background:var(--gold-t)}}
 .pop-open:focus-visible,.pop-x:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
@@ -426,6 +437,17 @@ html:not([data-ear]) .ear{display:none}
 @media (prefers-reduced-motion: reduce){.vw-box{animation:none}}
 html[data-up~="vw"],html[data-up~="vw"] body{overflow:hidden}
 .ask-new:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* 손끝에 넉넉하게(12/31 점검): 보이는 모양은 그대로 두고 눌리는 자리만 넓힌다 */
+:is(.mode,.toc a,.btn,.read-links a,.bt-links a,.prev-v,.ask-x,.ask-hist){position:relative}
+:is(.mode,.toc a,.btn,.read-links a,.bt-links a,.prev-v,.ask-x,.ask-hist)::after{content:"";position:absolute;inset:-6px -3px}
+.toc a::after,.bt-links a::after,.read-links a::after{inset:-4px -3px}
+/* 처음 온 사람에게 하는 인사(12/31) */
+.hello{display:grid;justify-items:start;gap:12px;padding:clamp(18px,5vw,30px) 0 clamp(10px,3vw,18px)}
+.hello[hidden]{display:none}
+.hello-t{font-family:var(--display);font-size:clamp(1.9rem,8.4vw,2.8rem);line-height:1.25;word-break:keep-all}
+.hello > p:not(.hello-t){color:var(--ink-2)}
+.hello-go{min-height:52px;padding:12px 26px;border:0;border-radius:999px;background:var(--lake);color:var(--paper);font-family:var(--ui);font-size:1.0625rem;line-height:1.35;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.hello .hello-s{font-family:var(--ui);font-size:.9375rem}
 /* 무료 사이트의 안내 칸: 홈 화면에 두기, 다른 브라우저로 열기(12/31) */
 .add{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 8px;padding:14px 8px 14px 18px;border:1px solid var(--rule);border-color:color-mix(in srgb,var(--lake) 26%,transparent);border-radius:16px;background:var(--lake-t);font-family:var(--ui);color:var(--ink)}
 .add[hidden],.add-go[hidden]{display:none}
@@ -548,8 +570,8 @@ html[data-up~="ask"]{background:var(--paper)}
 :root[data-read="night"] .lb[data-way="ink"] .lb-way i,:root[data-read="night"] .lb-seg [data-k="ink"] i{color:#FFB648}
 .lb-set{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);box-sizing:border-box;width:min(300px,calc(100vw - 20px));padding:12px 14px 14px;border:1px solid var(--rule);border-color:color-mix(in srgb,var(--lake) 34%,transparent);border-radius:16px;background:var(--paper);box-shadow:0 10px 24px -12px var(--shadow)}
 .lb-set p{margin:0 0 6px;font-size:.8125rem;line-height:1.4;color:var(--ink-2)}
-.lb-seg{display:flex;gap:6px}#lb-tone{margin-top:12px}#lb-tones i{font-size:1rem}#lb-tip3:empty{display:none}#lb-ways,#lb-tones{gap:4px}#lb-ways button,#lb-tones button{flex:1 1 auto}#lb-tones i u{color:#716A5C;text-decoration:none}:root[data-read="night"] #lb-tones i u{color:#968E7C}
-#lb-leads{display:grid;grid-template-columns:repeat(5,1fr)}#lb-leads button,#lb-rates button{padding-inline:0}#lb-rates{gap:4px}#lb-rates button{font-size:.875rem;font-variant-numeric:tabular-nums}
+.lb-seg{display:flex;flex-wrap:wrap;gap:6px}#lb-tone{margin-top:12px}#lb-tones i{font-size:1rem}#lb-tip3:empty{display:none}#lb-ways,#lb-tones{gap:4px}#lb-ways button,#lb-tones button{flex:1 1 auto}#lb-tones i u{color:#716A5C;text-decoration:none}:root[data-read="night"] #lb-tones i u{color:#968E7C}
+#lb-leads{display:grid;grid-template-columns:repeat(auto-fit,minmax(3em,1fr))}#lb-leads button,#lb-rates button{padding-inline:0}#lb-rates{gap:4px}#lb-rates button{font-size:.875rem;font-variant-numeric:tabular-nums}
 .lb .lb-seg button:disabled{opacity:.4;cursor:default}
 .lb-set{max-height:calc(100dvh - 92px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
 .lb-set .lb-keys{display:none}@media (hover:hover) and (pointer:fine){.lb-set .lb-keys{display:block;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--rule);font-size:.75rem;line-height:1.75}}
@@ -693,6 +715,7 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
         <button type="button" class="mode" id="read-mode" aria-pressed="false">어둡게 읽기</button>
       </div>
     </div>
+    <section class="hello" id="hello" hidden><p class="hello-t">성경 66권,<br>그림과 함께 하루 한 장</p><p id="hello-d">장마다 요점과 쉬운 번역을 옛 그림과 함께 읽어요.</p><button type="button" class="hello-go" id="hello-go">마가복음 1장부터 읽기</button><p class="hello-s">다른 책은 아래에서 골라요.</p></section>
     <nav class="books" id="books" aria-label="책 고르기"></nav>
     <figure class="plate" id="plate" hidden>
       <img id="plate-img" src="data:," alt="">
@@ -708,10 +731,11 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
       <div class="progress">
         <div class="pbar" aria-hidden="true"><span id="pfill"></span></div>
         <p class="ptext" id="ptext"></p>
+        <div class="zs" id="zs" role="group" aria-label="글자 크기"><button type="button" aria-label="글자 작게">가−</button><button type="button" aria-label="글자 크게">가+</button></div>
       </div>
       <div class="tabs" id="tabs" role="group" aria-label="화 선택"></div>
     </div>
-    <article class="ep" id="ep" aria-live="polite"></article>
+    <article class="ep" id="ep"></article>
   </main>
 
 
@@ -719,9 +743,10 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
     <h2>출처</h2>
     <p>성경 인용: 개역한글판(대한성서공회, 1961). 저작권 보호기간이 끝난 번역이며, 본문은 <a href="https://ko.wikisource.org/wiki/%EA%B0%9C%EC%97%AD%ED%95%9C%EA%B8%80%ED%8C%90" target="_blank" rel="noopener">한국어 위키문헌</a>에서 가져와 대한성서공회 누리집의 본문과 절마다 맞추었습니다. 헬라어는 SBLGNT, 히브리어는 WLC와 대조했습니다. 읽는 시간은 분당 약 475자로 자동 계산한 어림값입니다.</p>
     <p>‘본문 펼치기’의 쉬운 번역은 신약은 헬라어 원문 SBL Greek New Testament(SBLGNT, Society of Biblical Literature), 구약은 히브리어·아람어 원문 Westminster Leningrad Codex(WLC)를 이 페이지에서 쉬운 우리말로 옮긴 것으로, 공식 번역이 아닙니다. 구약에 나오는 하나님의 이름은 개역한글판처럼 ‘여호와’로 적었습니다.</p>
-    <p>‘AI에게 묻기’는 성경 본문만 근거로 답하도록 했습니다. 답할 때 함께 보는 본문은 다음과 같습니다. 구약 히브리어·아람어 원문 Westminster Leningrad Codex(WLC, 퍼블릭 도메인, <a href="https://github.com/openscriptures/morphhb" target="_blank" rel="noopener">Open Scriptures</a>), 신약 헬라어 원문 SBLGNT(Copyright 2010 Society of Biblical Literature and Logos Bible Software, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, 사본 차이 표시는 지움), 헬라어 공인본문(Textus Receptus)과 킹제임스 성경(King James Version, 1769)(둘 다 퍼블릭 도메인, <a href="https://ebible.org/" target="_blank" rel="noopener">eBible.org</a>), 개역한글판(대한성서공회, 1961). 절 번호가 서로 다른 곳은 개역한글판에 맞추었습니다. 인터넷 검색을 쓸 수 있는 화면에서는 AI가 다른 공신력 있는 성경 본문도 찾아보며, 찾아본 곳은 답 아래에 링크로 보여 줍니다. 성경에 적혀 있지 않은 내용은 성경학자들의 의견이라고 밝히게 했습니다. AI의 답은 틀릴 수 있습니다.</p>
+    <p>‘AI에게 묻기’는 성경 본문만 근거로 답하도록 했습니다. Claude가 답할 수 없는 곳에서는 질문과 성경 본문을 복사해 드려, 쓰시는 AI에 붙여 넣어 물을 수 있습니다. 답할 때 함께 보는 본문은 다음과 같습니다. 구약 히브리어·아람어 원문 Westminster Leningrad Codex(WLC, 퍼블릭 도메인, <a href="https://github.com/openscriptures/morphhb" target="_blank" rel="noopener">Open Scriptures</a>), 신약 헬라어 원문 <a href="https://sblgnt.com/" target="_blank" rel="noopener">SBLGNT</a>(Copyright 2010 Society of Biblical Literature and Logos Bible Software, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, 사본 차이 표시는 지움), 헬라어 공인본문(Textus Receptus)과 킹제임스 성경(King James Version, 1769)(둘 다 퍼블릭 도메인, <a href="https://ebible.org/" target="_blank" rel="noopener">eBible.org</a>), 개역한글판(대한성서공회, 1961). 절 번호가 서로 다른 곳은 개역한글판에 맞추었습니다. 인터넷 검색을 쓸 수 있는 화면에서는 AI가 다른 공신력 있는 성경 본문도 찾아보며, 찾아본 곳은 답 아래에 링크로 보여 줍니다. 성경에 적혀 있지 않은 내용은 성경학자들의 의견이라고 밝히게 했습니다. AI의 답은 틀릴 수 있습니다.</p>
     <p>2026년 12월 22일까지 받은 답 가운데 일부는 Tyndale Open Study Notes(Copyright 2022 Tyndale House Publishers, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, <a href="https://tyndaleopenresources.com/" target="_blank" rel="noopener">tyndaleopenresources.com</a>)를 근거로 합니다. 그 답을 ‘지난 대화’에서 다시 볼 때만 출처로 보여 주며, 새 답에는 쓰지 않습니다. 노트는 영어 원문 그대로이고, 답에 나오는 노트 내용은 Claude가 우리말로 옮기거나 줄인 것입니다.</p>
-    <p>‘듣기’: 사람이 녹음한 소리가 아니라 인공지능이 만든 목소리입니다. 모든 책의 쉬운 번역을 클로드 목소리로 들을 수 있습니다. 이 목소리는 소리 파일로 담아 둔 것이 아니라, Anthropic의 Claude가 이 화면에서 그때그때 읽어 주는 것입니다. 사복음서와 로마서는 <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice" target="_blank" rel="noopener">Qwen3-TTS</a>(Alibaba Cloud, Apache License 2.0)의 ‘소희(Sohee)’ 목소리로도 들을 수 있습니다. 괄호 속 풀이는 소리로 듣기 좋게 빼거나 조금 바꾸어 읽은 곳이 있습니다.</p>
+    <p>‘듣기’: 사람이 녹음한 소리가 아니라 인공지능이나 기기가 만든 목소리입니다. 보는 곳에 따라 들을 수 있는 목소리가 다릅니다. Claude 계정으로 열면 모든 책을 클로드 목소리로 들을 수 있습니다(소리 파일로 담아 둔 것이 아니라, Anthropic의 Claude가 그 화면에서 그때그때 읽어 주는 것입니다). 그 밖의 곳에서는 휴대폰이나 컴퓨터에 들어 있는 한국어 목소리로 읽어 주고, 그런 목소리가 없는 기기에서는 듣기 단추가 보이지 않습니다. Claude 아티팩트에서는 사복음서와 로마서를 <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice" target="_blank" rel="noopener">Qwen3-TTS</a>(Alibaba Cloud, Apache License 2.0)의 ‘소희(Sohee)’ 목소리로도 들을 수 있습니다. 괄호 속 풀이는 소리로 듣기 좋게 빼거나 조금 바꾸어 읽은 곳이 있습니다.</p>
+    <p>배경 소리: 직접 만들었거나, 누구나 쓸 수 있게 풀린 녹음(미국 국립공원청, freesound의 CC0)을 다듬은 것입니다.</p>
     <p>그림: 모두 저작권이 만료된 퍼블릭 도메인(CC0 포함) 작품이며, 화면에 맞게 크기를 줄였습니다. 가장 많은 것은 <a href="https://www.rijksmuseum.nl/" target="_blank" rel="noopener">네덜란드 레이크스미술관</a>이 공개한 판화와 그림이고, 복음서에는 제임스 티소의 〈예수의 생애〉 연작(1886–94, <a href="https://www.brooklynmuseum.org/" target="_blank" rel="noopener">브루클린 미술관</a> 소장)이 함께 실려 있습니다. 나머지는 <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">위키미디어 공용</a>과 시카고 미술관, 메트로폴리탄 미술관 등에서 가져왔습니다.</p>
     <details class="credits"><summary>그 밖의 그림 출처</summary><ul id="credits"></ul></details>
   </footer>
@@ -803,7 +828,7 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
   </div>
 </div>
 <aside class="ask" id="ask" role="dialog" aria-labelledby="ask-h" hidden>
-  <header class="ask-head"><h2 id="ask-h">AI Claude에게 묻기</h2><div class="ask-hacts"><button type="button" class="ask-hist" id="ask-hist" aria-pressed="false" hidden>지난 대화</button><button type="button" class="ask-x" id="ask-x" aria-label="창을 아래로 접기">접기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></header>
+  <header class="ask-head"><h2 id="ask-h" tabindex="-1">AI Claude에게 묻기</h2><div class="ask-hacts"><button type="button" class="ask-hist" id="ask-hist" aria-pressed="false" hidden>지난 대화</button><button type="button" class="ask-x" id="ask-x" aria-label="창을 아래로 접기">접기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></header>
   <div class="ask-body" id="ask-body">
     <section class="ask-past" id="ask-past" aria-label="지난 대화" hidden></section>
     <div class="ask-log" id="ask-log" aria-live="polite"><figure class="ask-sel"><img class="ask-pic" id="ask-pic" alt="" hidden><blockquote id="ask-quote"></blockquote><figcaption id="ask-ref"></figcaption></figure></div>
@@ -841,6 +866,11 @@ modeBtn.addEventListener("click", () => {
   const m = root.getAttribute("data-read") === "night" ? "day" : "night";
   setMode(m); store.set("gospels.mode", m);
 });
+
+// 글자 크기(12/31 점검: 앱 안에 글자를 키우는 길이 없고, 안드로이드의 글자 크기 설정도 통하지 않았다). 장 고르는 곳 위의 가−·가+로 네 단계, 이 기기에 남는다
+{ const Z = [1, 1.15, 1.3, 1.5], [less, more] = $("zs").children; let i = Math.max(0, Z.indexOf(store.get("gospels.size", 1)));
+  const put = () => { root.style.setProperty("--z", Z[i]); less.disabled = i === 0; more.disabled = i === Z.length - 1; }, by = d => () => { i = Math.min(Z.length - 1, Math.max(0, i + d)); put(); store.set("gospels.size", Z[i]); };
+  put(); less.addEventListener("click", by(-1)); more.addEventListener("click", by(1)); }
 
 const BOOKS = META.books;
 const byId = Object.fromEntries(BOOKS.map(b => [b.id, b]));
@@ -899,7 +929,7 @@ const bookBtn = b => {
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "book" + (b.wide ? " wide" : "") + (b.half ? " half" : ""); btn.dataset.id = b.id;
   btn.innerHTML = `<b>${b.name}</b><small>${n === b.chapters ? b.chapters + U(b) : n ? n + " / " + b.chapters + U(b) : "준비 중"}</small>`;
-  btn.addEventListener("click", () => { if (book !== b) { setBook(b.id); openFirst(false); } });
+  btn.addEventListener("click", () => { if (book !== b){ setBook(b.id); openFirst("first"); } else $("reader").scrollIntoView({ behavior: "instant", block: "start" }); });  // 누르면 그 책의 장 고르는 곳으로 바로 내려간다(12/31 점검: 책 단추가 66개라, 눌러도 화면 세 개 아래에서 바뀌어 아무 일도 없는 것 같았다)
   return btn;
 };
 PARTS.forEach(([name, ids]) => {
@@ -962,7 +992,7 @@ function refreshProgress(){
   const R = readyList(book), N = book.only_ready ? R.length : book.chapters, n = book.only_ready ? R.filter(x => done.has(x)).length : done.size, w = EPW(book);
   $("pfill").style.width = (N ? n / N * 100 : 0) + "%";
   $("ptext").textContent = n === N ? `${N} / ${N}${w} 완독! ${R[0] || 1}${w}부터 다시 읽어 보세요.` : `${n} / ${N}${w} 완독`;
-  [...tabs.children].forEach(t => t.classList.toggle("done", done.has(+t.dataset.n)));
+  [...tabs.children].forEach(t => { const n = +t.dataset.n, d = done.has(n); t.classList.toggle("done", d); if (!t.disabled) t.setAttribute("aria-label", n + EPW(book) + " " + book.titles[n] + (d ? ", 다 읽음" : "")); });
 }
 
 panel.addEventListener("click", ev => {
@@ -1076,7 +1106,7 @@ const PAUSE_IC = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true
 function canListen(n){ return !!(book.voice && book.voice[n]); }  // 읽어 줄 목소리가 없는 화면에서는 듣기 쪽의 card()가 data-mute로 감춘다
 function listenCard(n){
   if (!canListen(n)) return "";
-  return `<button type="button" class="listen" id="listen"><span class="ls-ic">${LS_IC}</span><span class="ls-t"><span class="ls-k">듣기</span><span class="ls-s">쉬운 번역 · 약 ${Math.max(1, Math.round(book.voice[n] / 60))}분</span></span></button>${book.cast ? `<button type="button" class="pt-ls ls-alt" id="ls-alt">${LS_IC}<span></span></button>` : ""}<button type="button" class="ls-out" id="ls-web">${WEB_IC}<span><b>클로드 목소리</b>는 크롬에서 듣기</span></button>`;  // ls-alt: 등장인물마다 다른 목소리가 있는 책에서 다른 목소리로 바로 듣는 단추(글은 card()가 쓴다)
+  return `<button type="button" class="listen" id="listen"><span class="ls-ic">${LS_IC}</span><span class="ls-t"><span class="ls-k">듣기</span><span class="ls-s">쉬운 번역 · 약 ${Math.max(1, Math.round(book.voice[n] / 60))}분</span></span></button>${book.cast ? `<button type="button" class="pt-ls ls-alt" id="ls-alt">${LS_IC}<span></span></button>` : ""}<p class="ls-no" id="ls-no">듣기는 크롬이나 삼성 인터넷에서 열면 나와요.</p><button type="button" class="ls-out" id="ls-web">${WEB_IC}<span><b>클로드 목소리</b>는 크롬에서 듣기</span></button>`;  // ls-alt: 등장인물마다 다른 목소리가 있는 책에서 다른 목소리로 바로 듣는 단추(글은 card()가 쓴다)
 }
 
 function render(n, e){
@@ -1090,7 +1120,7 @@ function render(n, e){
   panel.innerHTML = `
     <header class="ep-head">
       <p class="ep-meta">${book.name} ${n}${U(book)} · 요점 ${pts.length}개 · 약 ${mins}분</p>
-      <h2><span class="epn">${n}${EPW(book)}</span>${e.title}</h2>
+      <h2 tabindex="-1"><span class="epn">${n}${EPW(book)}</span> ${e.title}</h2>
       ${listenCard(n)}
       <nav class="toc" aria-label="${n}${U(book)} 요점">${pts.map((p, i) => `<a href="#p${n}-${i + 1}">${p.r} ${p.t}</a>`).join("")}</nav>
     </header>
@@ -1135,12 +1165,13 @@ async function select(n, scroll){
   document.dispatchEvent(new Event("gospels:chapter"));  // 눌러 고른 절들을 푼다
   [...tabs.children].forEach(t => t.setAttribute("aria-current", +t.dataset.n === n ? "true" : "false"));
   if (scroll === true) panel.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block: "start"});
-  if (!cache[b.id + n]) panel.innerHTML = `<p class="state">${b.name} ${n}${U(b)}을 불러오는 중…</p>`;
+  if (!cache[b.id + n]) panel.innerHTML = `<p class="state" role="status">${b.name} ${n}${U(b)}을 불러오는 중…</p>`;
   try {
     const e = await loadChapter(b.id, n);
     if (book === b && cur === n) {
       render(n, e);
       if (scroll && scroll.b) HERE.show(scroll);  // 읽던 자리로(HERE)
+      else if (scroll) panel.querySelector("h2").focus({ preventScroll: true });  // 읽어 주는 기계가 새 장의 제목부터 읽게(12/31. 전에는 장 전체가 aria-live라 바뀔 때마다 통째로 읽었다)
       const first = scroll === "first" && $("reader");  // 다음 화는 진행 막대와 화 선택이 있는 카드 맨 위부터 보이게(사용자 요청)
       if (first) {
         const go = () => { try { first.scrollIntoView({behavior: "instant", block: "start"}); } catch (_) { first.scrollIntoView(true); } };  // 긴 페이지를 훑어 내려가지 않고 바로 첫 요점으로
@@ -1149,7 +1180,7 @@ async function select(n, scroll){
       }
     }
   } catch (err) {
-    if (book === b && cur === n) panel.innerHTML = `<p class="state">${b.name} ${n}${U(b)}을 불러오지 못했습니다. 연결을 확인한 뒤 ${n}${EPW(b)} 탭을 다시 눌러 보세요.</p>`;
+    if (book === b && cur === n) panel.innerHTML = `<p class="state" role="status">${b.name} ${n}${U(b)}을 불러오지 못했습니다. 연결을 확인한 뒤 ${n}${EPW(b)} 탭을 다시 눌러 보세요.</p>`;
   }
 }
 
@@ -1253,9 +1284,13 @@ const HERE = (() => {
     if (mine) await jump(mine);
     else {  // 이 기기에 적힌 것이 없으면 나만 보는 칸의 답을 2.5초까지 기다린다
       setBook("mrk"); if (window.claude) panel.innerHTML = `<p class="state">읽던 곳을 찾는 중…</p>`;
-      const x = window.claude ? await Promise.race([far, wait(2500)]) : null; if (!cur && x) await jump(x, true); else { if (!cur) openFirst(false); bare(); }
+      const x = window.claude ? await Promise.race([far, wait(2500)]) : null; if (!cur && x) await jump(x, true); else { if (!cur){ openFirst(false); if (!x) hello(); } bare(); }
     }
     ready = true; const t = performance.now(), x = await far; sure = true; if (newer(x, base)) touched || performance.now() - t > 4000 ? offer(x) : await jump(x, true); send();  // 답이 늦으면 손대지 않았어도 이미 읽고 있을 수 있다
+  }
+  function hello(){  // 처음 온 사람에게: 무엇을 하는 곳인지와 어디서 시작하는지(12/31 점검). 읽던 곳이 생기면 나오지 않는다
+    if (SITE) $("hello-d").textContent += " 무료이고, 로그인하지 않아도 돼요."; $("hello").hidden = false;
+    $("hello-go").addEventListener("click", () => { if (book.id !== "mrk") setBook("mrk"); select(1, "first"); $("hello").hidden = true; });
   }
   function from(){ bare(); ready = true; link.then(() => { sure = true; send(); }); }  // 주소에 적힌 책과 장으로 열었을 때
   return { show, start, from, poke(){ clearTimeout(settle); settle = setTimeout(keep, 400); }, flush(){ keep(); send(true); } };
@@ -1304,7 +1339,10 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
   let sample = null, mode = "pending", picked = null, timer = 0, canTools = false, canImg = false, canWeb = false, pg = null, imgPick = null;  // pg: 한 번 눌러 고른 보통 글, imgPick: 꾹 눌러 고른 그림
   const vsel = []; let vlast = null;  // 본문에서 눌러 고른 절들(절 번호 sup)과 마지막으로 누른 절(아래 ‘절 여러 개 고르기’)
   const coarse = () => matchMedia("(pointer: coarse)").matches;
-  const label = () => { send.textContent = mode === "copy" ? "복사해서 묻기" : "묻기"; };  // 답을 쓰는 동안에도 ‘묻기’(멈추기는 답 자리의 작은 단추)
+  const NOTE = $("ask-note").textContent, title = () => mode === "copy" ? "AI에게 묻기" : "AI Claude에게 묻기";
+  // 답을 쓰는 동안에도 ‘묻기’(멈추기는 답 자리의 작은 단추). 클로드가 답하지 않는 화면에서는 질문을 복사해 쓰는 AI에 붙여 넣게 하고, 창의 말도 그렇게 바꾼다(12/31 점검: 전에는 클로드가 없는 사람에게도 “Claude가 쓰고 한 번 더 확인” “내 Claude 사용량이 쓰입니다”라고 했다)
+  const label = () => { const no = mode === "copy"; send.textContent = no ? "질문 복사하기" : "묻기"; if ($("ask-hist").getAttribute("aria-pressed") !== "true") $("ask-h").textContent = title(); root.toggleAttribute("data-ai", mode === "claude");
+    $("ask-note").textContent = no ? "이 화면에서는 AI가 바로 답하지 않아요. 질문과 성경 본문을 함께 복사해 드리니, 챗GPT·제미나이·클로드 가운데 쓰시는 AI에 붙여 넣으면 답을 볼 수 있어요. AI의 답은 틀릴 수 있어요." : NOTE; };
   const ready = (async () => {
     try { sample = window.claude && typeof window.claude.use === "function" ? await window.claude.use("sample") : null; } catch (_) { sample = null; }
     if (sample){ try { const caps = await sample.limits(); canTools = !!(caps && caps.tools && caps.tools.maxCount >= 1); canImg = !!(caps && caps.images && caps.images.maxCount >= 1); canWeb = !!(caps && caps.webSearch); } catch (_) {} }  // 본문 찾기 도구·그림 보내기·인터넷 검색을 쓸 수 있는 화면인지
@@ -1541,7 +1579,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
   // 12/22 밤 사용자 요청으로 1(근거는 성경 본문뿐)과 3(성경에 적힌 말씀과 학자들의 의견 나누기)을 새로 썼다. 학자 의견 문단의 첫 문장(OPINION)은 앱이 알아보고 그 문단에 옅은 바탕을 깐다
   const OPINION = "성경 본문이 아니라 성경학자들의 의견이에요.";
   const RULES = (tools, cites) => [
-    "당신은 성경을 읽는 사람을 돕는 친절하고 신중한 성경 선생님입니다. 읽는 사람은 「사복음서와 잠언」 앱에서 본문을 읽다가 휴대폰으로 묻습니다. 중학생도 머리에 쏙 들어오게 쉽고 다정하게, 그러면서도 정확하게 답하는 것이 가장 중요합니다. 깊이 생각한 뒤, 다 쓰기 전에 아래 원칙에 비추어 스스로 점검하세요.",
+    "당신은 성경을 읽는 사람을 돕는 친절하고 신중한 성경 선생님입니다. 읽는 사람은 성경 66권을 읽는 앱에서 본문을 읽다가 휴대폰으로 묻습니다. 중학생도 머리에 쏙 들어오게 쉽고 다정하게, 그러면서도 정확하게 답하는 것이 가장 중요합니다. 깊이 생각한 뒤, 다 쓰기 전에 아래 원칙에 비추어 스스로 점검하세요.",
     "",
     "1. 근거는 성경 본문(읽는 사람의 요청)",
     "- 답의 근거는 온 세계가 믿고 쓰는 성경 본문뿐입니다. 원문(구약은 히브리어·아람어, 신약은 헬라어)을 가장 먼저 봅니다. 그다음이 킹제임스 성경과 개역한글판 같은 공신력 있는 번역입니다. 번역끼리 다르면 원문을 기준으로 삼습니다.",
@@ -1996,11 +2034,11 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
   const HL = !!(window.CSS && CSS.highlights && window.Highlight);
   const verseNo = sup => ({ c: chOf(sup.closest(".bt"), sup), v: parseInt(sup.textContent, 10) });
   function vPaint(){
-    for (const x of document.querySelectorAll(".v-pick")) x.classList.remove("v-pick");
+    for (const x of document.querySelectorAll(".v-pick")) x.classList.remove("v-pick"); for (const x of document.querySelectorAll(".v-box")) x.remove();
     if (HL) CSS.highlights.delete("v-pick");
     const list = vsel.filter(s => s.isConnected); if (!list.length) return;
     if (HL) CSS.highlights.set("v-pick", new Highlight(...list.map(s => verseRange(s.closest(".bt"), s))));
-    else for (const s of list){ const p = s.closest(".bt.vv p"); if (p) p.classList.add("v-pick"); }  // 하이라이트가 없는 브라우저: 절마다 줄이 나뉜 책은 그 줄을 칠한다
+    else for (const s of list){ const p = s.closest(".bt.vv p"); if (p) p.classList.add("v-pick"); else for (const q of verseRange(s.closest(".bt"), s).getClientRects()){ const i = document.createElement("i"); i.className = "v-box"; i.style.cssText = `left:${q.left + scrollX}px;top:${q.top + scrollY}px;width:${q.width}px;height:${q.height}px`; document.body.append(i); } }  // 하이라이트가 없는 브라우저(아이폰 17.1까지 등): 절마다 줄이 나뉜 책은 그 줄을, 나머지는 그 절 위에 옅은 칸을 얹는다
   }
   function vInfo(){
     const list = vsel.filter(s => s.isConnected); vsel.length = 0; vsel.push(...list);
@@ -2205,8 +2243,15 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
     fillCard(c);
     fab.hidden = true; menu.hidden = true; expand(changed ? selBox : null);
     try { getSelection().removeAllRanges(); } catch (_) {}
-    if (!coarse()) input.focus({ preventScroll: true });
+    if (!coarse()) input.focus({ preventScroll: true }); else $("ask-h").focus({ preventScroll: true });  // 휴대폰에서는 자판이 올라오지 않게 제목으로(읽어 주는 기계가 창이 열린 것을 안다)
+    if (mode === "copy") bookData(c.book).catch(() => {});  // 사파리는 누른 바로 그때만 복사하게 해 줘서, 본문을 미리 받아 둔다
   }
+  let from = null;  // 묻는 창을 연 단추. 접으면 자판의 초점이 그리로 돌아간다
+  document.addEventListener("click", e => { const b = e.target instanceof Element && e.target.closest("button, a"); if (b && !b.closest("#ask, #ask-dock, #ask-back")) from = b; }, true);
+  { const back = document.querySelector(".wrap"), bar = $("lb"), box = $("vw"), lock = () => { const a = !sheet.hidden, v = !box.hidden; back.inert = bar.inert = a || v; sheet.inert = v; }, o = new MutationObserver(lock); for (const e of [sheet, box]) o.observe(e, { attributes: true, attributeFilter: ["hidden"] }); }  // 창이 떠 있는 동안 뒤의 화면은 자판과 읽어 주는 기계가 들어가지 못하게
+  // 휴대폰의 뒤로 가기: 온 화면을 덮은 창은 뒤로 가기로 닫힌다(12/31 점검: 사이트를 떠나 버려 쓰던 질문을 잃었다). 클로드 앱 안에서는 앱의 뒤로 가기가 따로 있어 건드리지 않는다
+  if (!window.claude){ let up = false; const vw0 = $("vw"), o = new MutationObserver(() => { const on = !sheet.hidden || !vw0.hidden; if (on && !up){ up = true; history.pushState({ up: 1 }, ""); } else if (!on && up){ up = false; history.back(); } }); for (const e of [sheet, vw0]) o.observe(e, { attributes: true, attributeFilter: ["hidden"] });
+    addEventListener("popstate", () => { if (!up) return; if (!vw0.hidden){ closeVerse(); if (!sheet.hidden) history.pushState({ up: 1 }, ""); else up = false; } else { up = false; collapse(); } }); }
   // 대화 줄기 하나. qa: 받은 질문과 답(저장하고 다시 여는 단위), sid: 저장된 대화의 이름(첫 답을 저장할 때 정한다), at: 처음 저장한 때
   const newThread = (c, more) => ({ c, turns: [], asked: 0, tail: Promise.resolve(), prior: "", card: selBox, qa: [], sid: null, at: 0, ...more });
   function fillCard(c){  // 본문 카드: 고른 글이나 그림, 그 자리, 대한성서공회 번역 링크
@@ -2261,7 +2306,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
     if (sheet.hidden) return;
     if (nat){ try { getSelection().removeAllRanges(); } catch (_) {} nat = ""; }
     keepTop = pastOn ? pastTop : body.scrollTop;
-    sheet.hidden = true; docked = true; try { input.blur(); } catch (_) {} drawSel(); renderDock();
+    sheet.hidden = true; docked = true; try { input.blur(); } catch (_) {} drawSel(); renderDock(); setTimeout(() => { if (sheet.hidden && document.activeElement === document.body) (from && from.isConnected && from.offsetWidth ? from : $("ask-back")).focus({ preventScroll: true }); });
     if (!lget("backTold")){ try { lset("backTold", 1); } catch (_) {} toast("오른쪽 아래 단추를 누르면 질문으로 돌아가요"); }  // 처음 한 번만
   }
   function expand(to){  // to: 이 자리부터 보이게. 없으면 아직 보지 못한 새 답(그 본문 카드나 질문)부터
@@ -2544,7 +2589,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
         if (pushed && lastUser()) turns.push({ role: "assistant", content: e.text });
         if (pushed) remember(t, q, e.text, [], "");  // 멈춘 답도 보인 만큼 저장
       } else { out.remove(); job.last = job.me; if (pushed && lastUser()) turns.pop(); }
-      if (HIDE.includes(code)){ mode = "copy"; label(); after(job, "note", "이 화면에서는 Claude가 바로 답할 수 없어요. ‘복사해서 묻기’를 누르면 질문이 복사되고, Claude 앱에 붙여 넣어 물어볼 수 있어요."); }
+      if (HIDE.includes(code)){ mode = "copy"; label(); after(job, "note", "이 화면에서는 Claude가 바로 답할 수 없어요. ‘질문 복사하기’를 누르면 질문과 성경 본문이 복사돼요. 쓰시는 AI에 붙여 넣어 물어보세요."); }
       else if (code !== "cancelled") after(job, "note", SAY[code] || "연결이 끊겼어요. 다시 물어보세요.");
       finish(job, code);
     }
@@ -2571,16 +2616,23 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
     if (!b) try { b = await (await fetch(c.img)).blob(); } catch (_) { b = null; }
     return (c.blob = b);
   }
+  // 복사해 주는 글(12/31 점검): 어느 AI에나 붙여 넣을 수 있게 짧게 쓰고, 질문이 맨 앞에 온다. 전에는 클로드에게 주는 규칙과 온 장의 원문까지 넣어 2만 자가 넘고 질문은 맨 끝에 있어서, 무엇을 붙여 넣었는지 알아볼 수 없었다
+  async function shortAsk(q, c){
+    const d = await bookData(c.book).catch(() => null), nm = BOOK66[c.book]?.name || "", u = unitOf(c.book), out = ["[질문]", q, "", "성경을 읽다가 궁금해서 물어봐요. 아래 성경 본문을 근거로, 중학생도 알 수 있게 쉬운 해요체로 답해 주세요. 정통 기독교 신앙 안에서 설명하고, 본문에 없는 내용은 학자들의 의견이라고 밝혀 주세요. 확실하지 않으면 모른다고 해 주세요.", "", `[읽고 있는 곳] ${c.where}${c.title ? " · " + c.title : ""}`];
+    if (c.selected) out.push("", "[고른 글]", c.selected); if (c.img) out.push("", "[궁금한 그림]", c.cap || "(설명 없음)"); if (!d) return out.join("\n");
+    const focus = (c.focus ? [c.focus] : c.whole ? [] : c.segs).flatMap(s => versesOf(d, s)), near = focus.slice(0, 6);
+    if (focus.length && focus.length <= 6) out.push("", `[묻는 구절] ${nm}`, ...near.map(([k, v]) => verseText(d, at(k, v), true)));  // 원문과 킹제임스 성경은 묻는 구절에만
+    const c1 = c.segs.length ? Math.min(...c.segs.map(s => s.c1)) : cur; let all = versesOf(d, { c1, v1: 1, c2: c.segs.length ? Math.max(...c.segs.map(s => s.c2)) : cur, v2: 999 }).map(([k, v]) => [k, v, `${k}:${v} ${d.han[at(k, v)]}`]);
+    if (all.reduce((n, x) => n + x[2].length, 0) > 6000 && focus.length){ const i = all.findIndex(x => x[0] === focus[0][0] && x[1] === focus[0][1]), j = all.findIndex(x => x[0] === focus.at(-1)[0] && x[1] === focus.at(-1)[1]); all = all.slice(Math.max(0, i - 12), j + 13); }  // 아주 긴 장이면 앞뒤 열두 절만
+    return [...out, "", `[성경 본문] ${nm} ${c1}${u}, 개역한글판`, ...all.map(x => x[2])].join("\n");
+  }
+  const AIS = [["챗GPT", "https://chatgpt.com/"], ["제미나이", "https://gemini.google.com/app"], ["클로드", "https://claude.ai/new"]];
   async function copyAsk(q, t){
-    t.asked++; say("me", q);
-    if (t.c.material == null) t.c.material = await material(t.c);
-    const text = head(t.c, false, false) + Q + q;
-    let ok = false;
-    try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {}
-    const p = say("note", ok ? "질문을 복사했어요. " : "아래 글을 복사해 Claude에 붙여 넣으세요. ");
-    const a = document.createElement("a"); a.href = "https://claude.ai/new"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Claude 열기 ↗";
-    p.append(a, ok ? " 대화창에 붙여 넣으면 됩니다. 이 장의 원문(히브리어·헬라어)과 킹제임스 성경, 개역한글판도 함께 들어 있어요." : "");
-    if (!ok){ const ta = document.createElement("textarea"); ta.className = "ask-copy"; ta.readOnly = true; ta.value = text; log.append(ta); updPill(); }
+    t.asked++; say("me", q); const wait = say("note", "질문을 준비하고 있어요…"), text = await shortAsk(q, t.c), ok = await copyText(text), p = wait, HOW = coarse() ? "글 쓰는 칸을 꾹 눌러 붙여 넣으세요." : "Ctrl+V로 붙여 넣으세요.";
+    const links = document.createElement("span"); links.className = "ask-ais"; for (const [n, u] of AIS){ const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = n + " 열기 ↗"; links.append(a); }
+    p.textContent = ok ? `질문을 복사했어요. 쓰시는 AI를 열고, ${HOW}` : `저절로 복사하지 못했어요. 아래 단추를 누른 뒤 쓰시는 AI를 열고, ${HOW}`;
+    if (!ok){ const b = document.createElement("button"), ta = document.createElement("textarea"); b.type = "button"; b.className = "ask-send ask-cp"; b.textContent = "질문 복사하기"; b.addEventListener("click", async () => { b.textContent = await copyText(text) ? "복사했어요" : "아래 글을 꾹 눌러 복사해 주세요"; }); ta.className = "ask-copy"; ta.readOnly = true; ta.value = text; p.append(b, ta); }
+    p.append(links); updPill(); p.scrollIntoView({ block: "end", behavior: "instant" });  // 물을 때마다 새로 쓴 말이 보이게
   }
 
   // ── 지난 대화(사용자 요청 11/30: “오늘 AI와 대화한 내용이랑 앞으로 AI와 대화한 내용 저장할 수 있게”) ──
@@ -2704,7 +2756,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
     pastOn = on;
     if (on){ pastTop = body.scrollTop; clearSel(); if (nat){ try { getSelection().removeAllRanges(); } catch (_) {} nat = ""; } qp.hidden = true; }
     pastEl.hidden = !on; log.hidden = on; form.hidden = on;
-    headH.textContent = on ? "지난 대화" : "AI Claude에게 묻기";
+    headH.textContent = on ? "지난 대화" : title();
     histBtn.textContent = on ? "← 돌아가기" : "지난 대화"; histBtn.setAttribute("aria-pressed", String(on));
     body.scrollTop = on ? 0 : pastTop;
     updPill();
@@ -2815,7 +2867,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const q = input.value.trim(), t = th;  // 답을 쓰는 중에도 물을 수 있다(사용자 요청 11/27 4:04)
-    if (!q || !t) return;
+    if (!t) return; if (!q){ if (mode === "copy"){ toast("궁금한 것을 먼저 적어 주세요"); input.focus(); } return; }
     input.value = "";
     if (coarse()) input.blur();  // 휴대폰: 보내면 자판을 내려 읽던 글을 가리지 않게
     await ready;
@@ -2841,7 +2893,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
   let dict = null, dictBad = false, dictKo = !/^ko/i.test(navigator.language || "");  // 받아쓰기, 이 화면에서 못 씀, 우리말로 받아쓰라고 따로 일러야 함
   const T = { s: "", t: null, c: null, at: null, pt: "", said: [], r: null, ctl: null, n: 0, words: "", part: "", live: null, quiet: 0, held: false, last: "" };  // s: ''(쉼) hear(듣는 중) think(생각하는 중) say(말하는 중), said: 이 화면에서 나눈 말들
   const TALK = () => { const r = RULES(false, false).split("\n"), a = r.findIndex(x => x.startsWith("1. ")), z = r.findIndex(x => x.startsWith("4. ")); return [
-    "당신은 성경을 귀로 듣는 사람 곁에 앉아 말로 이야기를 나누는 다정하고 신중한 성경 선생님입니다. 읽는 사람은 「사복음서와 잠언」 앱으로 본문을 듣다가 잠깐 멈추고 말로 물었습니다. 당신이 쓰는 글은 쓰이는 대로 곧장 목소리로 읽혀 귀에 들어갑니다. 오래 생각하지 말고 바로 답을 시작하세요.", "",
+    "당신은 성경을 귀로 듣는 사람 곁에 앉아 말로 이야기를 나누는 다정하고 신중한 성경 선생님입니다. 읽는 사람은 성경 66권을 읽는 앱으로 본문을 듣다가 잠깐 멈추고 말로 물었습니다. 당신이 쓰는 글은 쓰이는 대로 곧장 목소리로 읽혀 귀에 들어갑니다. 오래 생각하지 말고 바로 답을 시작하세요.", "",
     ...r.slice(a, z),
     "4. 말로 하는 답(귀로 한 번 듣고 알아듣게)",
     "- 첫 문장에서 물은 것에 바로 답합니다. 보통 두 문장에서 다섯 문장, 모두 합쳐 300자를 넘지 않습니다. ‘더 자세히’, ‘길게’라고 바라면 600자까지 괜찮습니다.",
@@ -2918,7 +2970,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
     const hm = setTimeout(() => { if (live() && !done) put(HMM[hmm++ % HMM.length], null); }, 2600);
     let res = null, err = null; try { const text = await talkText(c, now, q); if (!live()) return; res = await sample(text, { model: MODEL, modelTier: "complex", effort: "low", cache: false, signal: ctl.signal, onText: u => { if (live()){ if (!done) clearTimeout(hm); eat(u.text); } } }); } catch (e) { err = e || {}; }
     clearTimeout(hm); const keep = (t, m) => { T.said.push({ q, a: t }); keepTalk(c, q, t, m); }; if (!live()){ if (full) keep(full + " …", "말로 나눈 빠른 답(듣다가 끊음)"); return; } T.ctl = null; over = true;
-    if (err){ if (T.r) T.r.stop(); T.r = null; if (err.code === "cancelled"){ tkState(""); return; } if (!full) a.remove(); if (HIDE.includes(err.code)) mode = "copy"; tkState("", SAY[err.code] || "답을 받지 못했어요. 다시 물어보세요."); return; }
+    if (err){ if (T.r) T.r.stop(); T.r = null; if (err.code === "cancelled"){ tkState(""); return; } if (!full) a.remove(); if (HIDE.includes(err.code)){ mode = "copy"; label(); } tkState("", SAY[err.code] || "답을 받지 못했어요. 다시 물어보세요."); return; }
     eat(res.text, true); if (T.r) T.r.close(); T.last = q; keep(full, res.modelApplied === MODEL ? `${MODEL_NAME} · 말로 나눈 빠른 답` : `${TIER[res.modelTierApplied] || "Claude"} · 말로 나눈 빠른 답`);
     if (!T.r) tkState(""); else if (T.s !== "say") tkState("say");
   }
@@ -3433,6 +3485,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
   const note = t => store.set("gospels.listen." + V.b, t > 0 ? { n: V.n, t: Math.floor(home(t) * 10) / 10, k: V.k, ...(V.base && { c: Math.floor(t * 10) / 10 }) } : { n: V.n, t: Math.floor(t) });
   function card(){  // 장 제목 아래 단추의 글(듣던 자리가 있으면 ‘이어 듣기’). 본문 안에서 듣는 책은 읽는 동안 ‘멈추기’
     document.documentElement.toggleAttribute("data-mute", solo(book.id) && (tts.known ? !tts.ok : !window.claude));  // 클로드 목소리가 나오지 않는 화면에서는 클로드로만 듣는 책의 듣기 단추를 감춘다
+    document.documentElement.toggleAttribute("data-noear", tts.known && !tts.ok && !window.claude && /; wv\)|KAKAOTALK|NAVER\(inapp/i.test(navigator.userAgent));  // 앱 안의 브라우저에는 읽어 줄 목소리가 없다
     const el = document.getElementById("listen"); if (!el) return;
     const live = V && V.b === book.id && V.n === cur && st !== "load", run = live && st === "play", k = live ? voice() : mine(book.id), t = live ? pos() : spot(book.id, cur, k), s = (k === "ca" ? book.cast : book.voice)[cur], more = t > 8, by = NAME[k];
     { const ic = el.querySelector(".ls-ic"), x = run ? "play" : ""; if ((ic.dataset.s || "") !== x){ ic.dataset.s = x; ic.innerHTML = run ? PAUSE_IC : LS_IC; } }
@@ -3452,7 +3505,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
       if (!cl && solo(b)){ const web = await tts.toWeb; if (my !== job) return; quit(true); if (web) byWeb(); else say("지금 보는 화면에서는 클로드 목소리가 나오지 않아요. 이 책은 클로드 목소리로만 들을 수 있어요.", 7000); return; }
       const d0 = all ? all[n] : reckon(b, n), d = ca ? recast(d0, ca[n]) : d0; if (ca && at) at = shift(d0, d, at);
       if (au !== (cl ? tts : file)){ if (au === tts) tts.drop(); au = cl ? tts : file; rateT(); }
-      if (who === "cl" && !cl && !told){ told = true; say(tts.web ? "클로드 목소리는 크롬에서 나와요. 여기서는 소희 목소리로 읽어요." : "지금 보는 화면에서는 클로드 목소리가 나오지 않아서 소희 목소리로 읽어요.", 6000, true); }
+      if (who === "cl" && !cl && !told && (tts.web || store.get("gospels.listen.voice", null) === "cl")){ told = true; say(tts.web ? "클로드 목소리는 크롬에서 나와요. 여기서는 소희 목소리로 읽어요." : "지금 보는 화면에서는 클로드 목소리가 나오지 않아서 소희 목소리로 읽어요.", 6000, true); }
       map(b, n, d); types(); STAGE.set(b, n, d, cl ? 1 : ca ? 3.2 : 1.6); V.w = cl ? "cl" : ca ? "ca" : "so"; if (cl) for (const [i, sec] of STAGE.rests()){ const g = V.G[V.K[i] + 1]; if (g && !g.top && sec >= 1) g.rest = Math.min(1500, Math.round(sec * 800)); } V.base = ca && d0;
       const p = k > 0 && d.P.find(x => x[2] === k); if (p) at = Math.max(0, d.L[p[0]][2][0] / 1000 - .3);
       else if (at) at = Math.max(0, d.L[Math.max(0, d.L.findLastIndex(x => x[2][0] <= at * 1000 + 100))][2][0] / 1000 - .04);  // 멈춘 자리가 든 마디의 처음부터
@@ -3776,7 +3829,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
   // 표시 고르기: 막대의 ‘가’를 누르면 위로 펼쳐진다. 들으면서 바꿔 볼 수 있고, 고른 것은 이 기기에 남는다
   const lbWay = $("lb-way"), lbSet = $("lb-set"); if (!HL){ $("lb-ways").querySelector('[data-k="ink"]').remove(); $("lb-tone").remove(); }
   const mark = (i, k) => { i.querySelector(".pen")?.remove(); if (WAYS.includes(k) && i.offsetWidth) pen(i, [{ t: 0, e: 1, x: 1, x1: i.offsetWidth - 1, y: 0, h: i.offsetHeight - 4 }], k, 5).to(1e4); };  // 단추의 글에도 그 결로 그어 보여 준다
-  const setFace = () => { corner(); $("lb-who").firstElementChild.textContent = tts.dev ? MINE : "클로드"; const by = voice(); for (const e of $("lb-who").children){ e.setAttribute("aria-pressed", e.dataset.k === by); e.hidden = (e.dataset.k === "so" && solo(book.id)) || (e.dataset.k === "ca" && !book.cast); } $("lb-tip").textContent = tts.known && !tts.ok ? tts.web ? "클로드 앱 안에서는 클로드 목소리가 나오지 않아요. 크롬에서 열면 나와요." : "지금 보는 화면에서는 클로드 목소리가 나오지 않아요." : by === "cl" ? tts.dev ? `이 ${MINE}에 들어 있는 목소리로 읽어요. 화면을 끄면 멈출 수 있어요.` : "그 자리에서 읽어 줘요. 화면을 끄거나 다른 앱으로 가면 멈춰요." : by === "ca" ? "등장인물마다 다른 목소리로 연기해요. 감정은 본문을 보고 짐작해서 연출한 것이에요. 화면을 꺼도 이어서 들려요." : "화면을 꺼도 이어서 들려요.";
+  const setFace = () => { corner(); $("lb-who").firstElementChild.textContent = tts.dev ? MINE : "클로드"; const by = voice(); for (const e of $("lb-who").children){ e.setAttribute("aria-pressed", e.dataset.k === by); e.hidden = (e.dataset.k === "so" && solo(book.id)) || (e.dataset.k === "cl" && tts.known && !tts.ok && !tts.web) || (e.dataset.k === "ca" && !book.cast); } $("lb-tip").textContent = tts.known && !tts.ok ? tts.web ? "클로드 앱 안에서는 클로드 목소리가 나오지 않아요. 크롬에서 열면 나와요." : "지금 보는 화면에서는 클로드 목소리가 나오지 않아요." : by === "cl" ? tts.dev ? `이 ${MINE}에 들어 있는 목소리로 읽어요. 화면을 끄면 멈출 수 있어요.` : "그 자리에서 읽어 줘요. 화면을 끄거나 다른 앱으로 가면 멈춰요." : by === "ca" ? "등장인물마다 다른 목소리로 연기해요. 감정은 본문을 보고 짐작해서 연출한 것이에요. 화면을 꺼도 이어서 들려요." : "화면을 꺼도 이어서 들려요.";
     lb.dataset.way = way; $("lb-lead-now").textContent = lead / 1000 + "초"; if (HL) $("lb-tip3").textContent = tint === "now" ? "지금 읽는 문장만 짙고 나머지는 옅어요." : tint === "read" ? "읽는 만큼 글자가 짙어져요." : ""; for (const e of lbSet.querySelectorAll("#lb-ways button, #lb-tones button, #lb-leads button")){ e.setAttribute("aria-pressed", e.dataset.k === way || e.dataset.k === tint || +e.dataset.k === lead); if (e.firstElementChild) mark(e.firstElementChild, e.dataset.k); } mark(lbWay.firstElementChild, way); };
   const setOpen = x => { lbSet.hidden = !x; lbWay.setAttribute("aria-expanded", x); if (x){ setFace(); seeStage(); $("toast").hidden = true; } }; setFace();
   lbWay.addEventListener("click", () => setOpen(lbSet.hidden));
@@ -3814,7 +3867,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
   function media(){
     try {
       const m = navigator.mediaSession, b = byId[V.b];
-      m.metadata = new MediaMetadata({ title: `${b.name} ${V.n}장 · ${b.titles[V.n]}`, artist: `쉬운 번역 · ${au === tts ? NAME.cl : "소희 목소리(AI)"}`, album: "사복음서와 잠언" });
+      m.metadata = new MediaMetadata({ title: `${b.name} ${V.n}장 · ${b.titles[V.n]}`, artist: `쉬운 번역 · ${au === tts ? NAME.cl : "소희 목소리(AI)"}`, album: "성경 66권" });
       const h = { play: () => { if (au.paused) toggle(); }, pause: () => { if (!au.paused) toggle(); }, seekbackward: () => skip(-1), seekforward: () => skip(1), previoustrack: () => go(-1), nexttrack: () => go(1), seekto: d => to(d.seekTime) };
       for (const k in h) try { m.setActionHandler(k, h[k]); } catch (_) {}
     } catch (_) {}

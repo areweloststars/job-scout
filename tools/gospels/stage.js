@@ -96,7 +96,7 @@ const STAGE = (() => {
     if (k === "bed"){ if (!on){ ramp(duck.gain, 1, .1); mix(.5); } } else if (set0[k]){ const L = T.C.filter(c => c.s[0] !== "=" && c.s.startsWith("mu-") === (k === "mus")), c = L.reduce((a, b) => !a || Math.abs(b.t - at) < Math.abs(a.t - at) ? b : a, null); if (c) load(c.s).then(() => shot({ ...c, o: { ...c.o, n: 1 } }, true), () => {}); }
   }
   // ── 빛과 한 줄 ──
-  const DIM = ["lamp", "fire", "night", "storm", "dark", "blackout"];
+  const DIM = ["lamp", "fire", "dusk", "predawn", "night", "storm", "dark", "blackout"];
   function shine(l){ l = set0.light && l && l !== "day" ? l : ""; if (l === look) return; look = l; document.documentElement.toggleAttribute("data-dim", DIM.includes(l)); const E = [sky, $("veil")].map(x => x.children); for (const x of E) x[side].style.opacity = 0; if (!l) return; side = 1 - side; for (const x of E){ x[side].dataset.l = l; x[side].style.opacity = 1; } }  // 요점을 넘길 때 덮는 종이(#veil)에도 같은 빛을 입힌다
   function tell(c){ c = set0.sense && c || ""; if (c === said) return; const was = said; said = c; clearTimeout(capT); cap.style.opacity = 0; capT = setTimeout(() => { cap.textContent = c; cap.hidden = !c; if (c) requestAnimationFrame(() => { cap.style.opacity = 1; }); }, was ? 420 : 0); }
   function call(w){  // 말하는 사람: 말이 끝나고 잠깐 뒤에 거둔다

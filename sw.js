@@ -1,6 +1,6 @@
 /* 무료 사이트(깃허브 페이지)의 일꾼: 한 번 연 글과 그림, 소리, 글꼴을 이 기기에 두어 인터넷이 없어도 다시 열리게 한다.
    tools/gospels/assemble.py가 @V@(글 자료의 판)를 채워 저장소 뿌리의 sw.js로 만든다. 아티팩트에서는 쓰지 않는다. */
-const V = "651b79a198", SHELL = "shell", DATA = "data", PICS = "pics", FONT = "font", ROOT = new URL("./", self.location).href;
+const V = "5de8e648c0", SHELL = "shell", DATA = "data", PICS = "pics", FONT = "font", ROOT = new URL("./", self.location).href;
 self.addEventListener("install", e => e.waitUntil(caches.open(SHELL).then(c => Promise.all(["./", "manifest.webmanifest", "icons/icon-192.png"].map(u => c.add(new Request(u, { cache: "reload" }))))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil((async () => {  // 판이 바뀌면 옛 글 자료만 지운다(그림과 소리는 그대로 쓴다)
   const c = await caches.open(DATA); for (const r of await c.keys()) if (new URL(r.url).search && !r.url.endsWith("?v=" + V)) await c.delete(r); await self.clients.claim();

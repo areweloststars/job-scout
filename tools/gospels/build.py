@@ -96,9 +96,10 @@ def build_book(b, warn):
     if gap: warn.append(f'{b["id"]}: 요점이 덮지 않는 절 {gap}')
     return titles, credits, secs, len([k for k in tx if not k.endswith(':0')])  # 시편 표제(:0)는 절로 세지 않는다
 
-warn, books, credits, total, SOUNDS = [], [], [], {}, set()
+warn, books, credits, total, SOUNDS, FOLDS = [], [], [], {}, set(), {}
+BIBLE = 'mat mrk luk jhn act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm heb jas 1pe 2pe 1jn 2jn 3jn jud rev gen exo lev num deu jos jdg rut 1sa 2sa 1ki 2ki 1ch 2ch ezr neh est job psa pro ecc sng isa jer lam ezk dan hos jol amo oba jnh mic nam hab zep hag zec mal'.split()  # 출처를 놓는 차례(화면의 책 단추와 같다)
 for b in BOOKS:
-    titles, cr, secs, nv = build_book(b, warn); credits += cr; total[b['id']] = (len(titles), nv)
+    titles, cr, secs, nv = build_book(b, warn); credits = list(cr); total[b['id']] = (len(titles), nv)
     meta = {k: b[k] for k in ('id', 'name', 'author', 'kicker', 'chapters', 'abbr')}
     meta.update({k: b[k] for k in ('klang', 'src_lang', 'src_text', 'wide', 'half', 'lede', 'unit', 'lines', 'bundle', 'only_ready') if k in b})  # 잠언·시편: 히브리어 표제, WLC, 단추 모양, 편, 절마다 줄, 한 파일, 준비된 편만
     if b['plate']:
@@ -106,6 +107,7 @@ for b in BOOKS:
         if b['plate']['img'] in ASSETS: meta['plate']['ia'] = ASSETS[b['plate']['img']]
         if b['plate'].get('credit'):  # 속표지 그림 출처(잠언 도레 판화처럼 위키미디어에서 가져온 것)
             u, lic = b['plate']['credit']; credits.append(f'<li>{html.escape(b["plate"]["cap"].split(". ")[0].rstrip("."))} · <a href="{html.escape(u)}" target="_blank" rel="noopener">출처</a> · {html.escape(lic)}</li>')
+    FOLDS[b['id']] = f'<li><details><summary>{b["name"]}</summary><ul>{"".join(credits)}</ul></details></li>'  # 책마다 접어 둔다(12/31: 3,667줄을 한꺼번에 펼치면 화면 300개 길이라 휴대폰이 4초 멈췄고, 찾을 수도 없었다)
     vp = f'{REPO}/content/{b["id"]}/voice.json'  # 듣기(12/22): 장마다 줄과 어절 시각(tools/voice/mix.py가 만든다). 소리는 아티팩트의 voice/책-장.mp3
     if os.path.exists(vp):
         raw = open(vp, encoding='utf-8').read().strip(); meta['voice'] = {n: round(v['d'] / 1000) for n, v in json.loads(raw).items()}
@@ -143,7 +145,7 @@ for b in BOOKS:
 js = '// 책 목록과 장 제목. tools/gospels/build.py가 만듭니다.\nconst META = ' + json.dumps({'books': books}, ensure_ascii=False, indent=0) + ';\n'
 open(f'{REPO}/data/meta.js', 'w', encoding='utf-8').write(js)
 # 그림 출처(수천 줄, 580KB)는 맨 아래 ‘그 밖의 그림 출처’를 펼칠 때만 불러온다(12/30: 처음 여는 것이 느려지지 않게)
-open(f'{REPO}/data/credits.js', 'w', encoding='utf-8').write('// 그림 출처. tools/gospels/build.py가 만듭니다.\ngospelCredits(' + json.dumps(''.join(credits), ensure_ascii=False) + ');\n')
+open(f'{REPO}/data/credits.js', 'w', encoding='utf-8').write('// 그림 출처. tools/gospels/build.py가 만듭니다.\ngospelCredits(' + json.dumps(''.join(FOLDS[k] for k in sorted(FOLDS, key=BIBLE.index)), ensure_ascii=False) + ');\n')
 for k in sorted(SOUNDS):
     if k[0] != '=' and not os.path.exists(f'{REPO}/sound/{k}.mp3'): warn.append(f'소리 없음 sound/{k}.mp3')
 print('built', {k: f'{c}장 {v}절' for k, (c, v) in total.items()}, '| meta.js', len(js))
