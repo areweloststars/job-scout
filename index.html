@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#E5E0D3"><meta name="apple-mobile-web-app-title" content="성경 읽기">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>const DV = "?v=c6acf94136";  // 무료 사이트에서는 글 자료의 판(?v=…). 판이 바뀌면 주소가 바뀌어, 적어 둔 옛 글이 새 화면과 섞이지 않는다
+<script>const DV = "?v=b7fc3f6922";  // 무료 사이트에서는 글 자료의 판(?v=…). 판이 바뀌면 주소가 바뀌어, 적어 둔 옛 글이 새 화면과 섞이지 않는다
 // 글꼴 표(54 KB)를 기다리느라 화면 전체가 늦지 않게 따로 부르고, 열 책의 글을 바로 부르기 시작한다(12/31 점검: 느린 휴대폰에서 첫 글 0.78 → 0.3초, 장 2.4 → 1.8초. 글꼴이 3초 늦으면 아무것도 보이지 않았다)
 { const add = (rel, href, as) => { const l = document.createElement("link"); l.rel = rel; l.href = href; if (as) l.as = as; document.head.append(l); }; add("stylesheet", "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Song+Myung&family=Gentium+Book+Plus&family=Noto+Serif+Hebrew&display=swap");
   try { const h = /^#([a-z\d]{3})\d*$/.exec(location.hash) || /[?&]go=([a-z\d]{3})/.exec(location.search), b = h ? h[1] : (JSON.parse(localStorage.getItem("gospels.last")) || {}).b || "mrk"; if (/^[a-z\d]{3}$/.test(b)) add("preload", "data/" + b + "/all.js" + DV, "script"); } catch (_) {} }</script>
@@ -858,7 +858,7 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
   </form>
 </aside>
 
-<script src="data/meta.js?v=c6acf94136"></script>
+<script src="data/meta.js?v=b7fc3f6922"></script>
 <script>
 const store = {
   get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
