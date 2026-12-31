@@ -1,6 +1,6 @@
 // 클로드 앱 안에서 클로드 목소리가 없을 때 크롬으로 이어 주기. node web.js [몇 번째 경우만]  (VOICE에 mrk-04.mp3가 있어야 한다). 안드로이드의 앱 안 화면(WebView)에는 speechSynthesis가 없다
 const { chromium } = require('playwright'), { serve } = require('./srv.js'), { fake } = require('./mock.js'); setTimeout(() => { console.log('시간이 다 됨'); process.exit(1); }, 100000).unref();
-const APP = 'Mozilla/5.0 (Linux; Android 16; SM-A165N Build/BP4A.251205.006; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.8154.107 Mobile Safari/537.36 ClaudeAndroid/1.261228.19 Claude/1.261228.19', WEB = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36';
+const APP = 'Mozilla/5.0 (Linux; Android 16; Pixel 8 Build/BP4A.251205.006; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.8154.107 Mobile Safari/537.36 ClaudeAndroid/1.2 Claude/1.2', WEB = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36';
 const ONLY = process.argv[2] && process.argv[2].split(','), OUT = (process.env.OUT || '.') + '/', LINK = /https:\/\/claude\.ai\/artifact\/\w+/, bad = [], t0 = Date.now();
 (async () => {
   const srv = serve(), U = `http://127.0.0.1:${srv.address().port}/index.html`, O = new URL(U).origin, b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });

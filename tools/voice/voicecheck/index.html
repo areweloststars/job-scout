@@ -42,7 +42,7 @@ button:focus-visible{outline:3px solid var(--lake);outline-offset:3px}
 </main>
 <script>
 {
-  const URL_HERE = 'https://claude.ai/artifact/T2sxpdyUMwHSHM26VNrxRK', $ = id => document.getElementById(id), body = document.body, t0 = Date.now();
+  const URL_HERE = 'https://claude.ai/artifact/', $ = id => document.getElementById(id), body = document.body, t0 = Date.now();
   $('wave').innerHTML = Array.from({ length: 21 }, (_, i) => `<i style="--h:${Math.round(38 + 60 * Math.abs(Math.sin(i * .75 + .6)))}%;--d:${-(i * 137) % 900}ms"></i>`).join('');
   // 이번에 본 것. 이 화면을 연 사람만 읽는 칸(data/users/<id>/…)에 적는다: 목소리가 있는지, 얼마 만에 답이 왔는지, 어느 앱인지, 소리가 났는지
   const log = { at: new Date().toISOString(), ua: navigator.userAgent, touch: navigator.maxTouchPoints, tts: 'wait', ms: 0, have: {}, owner: null, sound: [], state: [], heard: '' };
