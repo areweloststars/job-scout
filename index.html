@@ -716,7 +716,8 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
 </style>
 </head>
 <body>
-<script>if (!/^#[a-z\d]/i.test(location.hash)){ document.documentElement.setAttribute("data-opening", ""); setTimeout(() => document.documentElement.removeAttribute("data-opening"), 4000); }  // 읽던 곳을 찾아 여는 동안(아래의 HERE)</script>
+<script>{ const g = /[?&]go=([a-z\d]+)/.exec(location.search); if (g) history.replaceState(null, "", location.pathname + "#" + g[1]); }  // 다른 앱에서 넘어온 장(주소의 #은 넘길 수 없어 ?go=로 온다)
+if (!/^#[a-z\d]/i.test(location.hash)){ document.documentElement.setAttribute("data-opening", ""); setTimeout(() => document.documentElement.removeAttribute("data-opening"), 4000); }  // 읽던 곳을 찾아 여는 동안(아래의 HERE)</script>
 
 <div class="wrap">
   <header class="front">
@@ -1190,7 +1191,8 @@ async function select(n, scroll){
       if (first) {
         const go = () => { try { first.scrollIntoView({behavior: "instant", block: "start"}); } catch (_) { first.scrollIntoView(true); } };  // 긴 페이지를 훑어 내려가지 않고 바로 첫 요점으로
         go();
-        if (document.fonts) document.fonts.ready.then(go);  // 새 글꼴 조각이 늦게 와서 줄이 밀려도 첫 요점에 맞춘다
+        let mv = false; for (const ev of ["touchmove", "wheel", "keydown"]) addEventListener(ev, () => { mv = true; }, { once: true, passive: true });
+        if (document.fonts) document.fonts.ready.then(() => { if (!mv && book === b && cur === n) go(); });  // 그사이 읽기 시작했으면 끌어올리지 않는다. 새 글꼴 조각이 늦게 와서 줄이 밀려도 첫 요점에 맞춘다
       }
     }
   } catch (err) {
@@ -1255,7 +1257,7 @@ const HERE = (() => {
   const name = x => `${byId[x.b].name} ${x.n}${U(byId[x.b])}`;
   const bare = () => root.removeAttribute("data-opening");  // 가려 둔 화면을 걷는다
   async function jump(x, far){  // 그 장을 열고 그 자리로. far: 나만 보는 칸에서 온 자리(듣던 자리도 가져온다)
-    hide(); here = x; store.set(KEY, x); store.set("gospels.at." + x.b, x.n); ready = false; if (x.l && (far || !store.get("gospels.listen." + x.b, null))) store.set("gospels.listen." + x.b, { n: x.n, t: x.l.t, k: x.l.k });
+    hide(); $("hello").hidden = true; here = x; store.set(KEY, x); store.set("gospels.at." + x.b, x.n); ready = false; if (x.l && (far || !store.get("gospels.listen." + x.b, null))) store.set("gospels.listen." + x.b, { n: x.n, t: x.l.t, k: x.l.k });
     if (!book || book.id !== x.b) setBook(x.b); const job = select(x.n, x); ready = true; await job; bare();  // 장이 늦게 오는 사이 다른 책으로 가서 읽은 자리도 적는다
     clearTimeout(settle); settle = setTimeout(keep, 500); if (x.p >= 0 && goBtn.hidden && book.id === x.b && cur === x.n && panel.querySelector(".ep-head")) tell(`읽던 곳이에요 · ${name(x)}`);
   }
@@ -1302,11 +1304,12 @@ const HERE = (() => {
     if (mine) await jump(mine);
     else {  // 이 기기에 적힌 것이 없으면 나만 보는 칸의 답을 2.5초까지 기다린다
       setBook("mrk"); if (window.claude) panel.innerHTML = `<p class="state">읽던 곳을 찾는 중…</p>`;
-      const x = window.claude ? await Promise.race([far, wait(2500)]) : null; if (!cur && x) await jump(x, true); else { if (!cur){ openFirst(false); if (!x) hello(); } bare(); }
+      let late = false; const x = window.claude ? await Promise.race([far, wait(2500).then(() => { late = true; return null; })]) : null; if (!cur && x) await jump(x, true); else { if (!cur){ openFirst(false); if (!late && x !== undefined) hello(); else far.then(y => { if (y === null && !touched) hello(); }); } bare(); }  // 나만 보는 칸의 답이 늦으면, 적힌 것이 없는 줄 안 다음에 인사한다
     }
     ready = true; const t = performance.now(), x = await far; sure = true; if (newer(x, base)) touched || performance.now() - t > 4000 ? offer(x) : await jump(x, true); send();  // 답이 늦으면 손대지 않았어도 이미 읽고 있을 수 있다
   }
   function hello(){  // 처음 온 사람에게: 무엇을 하는 곳인지와 어디서 시작하는지(12/31 점검). 읽던 곳이 생기면 나오지 않는다
+    try { if (Object.keys(localStorage).some(k => k.startsWith("gospels.done."))) return; } catch (_) {}  // 읽은 장이 있는 사람
     if (SITE) $("hello-d").textContent += " 무료이고, 로그인하지 않아도 돼요."; $("hello").hidden = false;
     $("hello-go").addEventListener("click", () => { if (book.id !== "mrk") setBook("mrk"); select(1, "first"); $("hello").hidden = true; });
   }
@@ -1321,7 +1324,7 @@ if (SITE) (() => {
   $("add-x").addEventListener("click", () => { box.hidden = true; store.set("site.add", Date.now()); }); go.addEventListener("click", () => act && act());
   const home = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true, quiet = Date.now() - store.get("site.add", 0) < 30 * 864e5;  // 닫으면 한 달 동안 다시 묻지 않는다
   if (IN && !quiet) put(`지금은 ${IN} 안에서 보고 계세요`, IOS ? "사파리로 열면 소리로 듣고, 홈 화면에 앱처럼 둘 수도 있어요." : "크롬이나 삼성 인터넷으로 열면 소리로 듣고, 홈 화면에 앱처럼 둘 수도 있어요.", IOS && IN !== "카카오톡" ? "주소 복사" : "다른 브라우저로 열기", () => {
-    if (IN === "카카오톡") location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href); else if (IOS) link(location.href); else location.href = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`; });
+    if (IN === "카카오톡") location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href); else if (IOS) link(location.href); else location.href = `intent://${location.host}${location.pathname}?go=${book.id}${cur}#Intent;scheme=https;package=com.android.chrome;end`; });
   else if (!home && !quiet){
     addEventListener("beforeinstallprompt", e => { e.preventDefault(); put("휴대폰에 앱처럼 둘 수 있어요", "홈 화면에서 바로 열리고, 한 번 연 책은 인터넷이 없어도 읽을 수 있어요.", "홈 화면에 넣기", async () => { box.hidden = true; e.prompt(); try { if ((await e.userChoice).outcome !== "accepted") store.set("site.add", Date.now()); } catch (_) {} }); });
     if (IOS && /Safari\//.test(UA) && !/CriOS|FxiOS/.test(UA)) put("홈 화면에 앱처럼 둘 수 있어요", "아래 공유 단추를 누르고 ‘홈 화면에 추가’를 고르면, 인터넷이 없어도 한 번 연 책을 읽을 수 있어요.");
@@ -1516,7 +1519,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
         const d = (ip.querySelector(".d")?.textContent || "").trim(); if (d) ipage.push(["이 페이지의 설명", cut(d, 1200)]);
       }
       const url = info.img.currentSrc || info.img.src;
-      return { key: (ip ? ip.id : "page") + "|img|" + url, book: book.id, where: ir ? rangeLabel(ir) : ch.where, title: ip ? (ip.querySelector("h3")?.textContent || "").trim() : ch.title,
+      return { key: (ip ? ip.id : "page") + "|" + book.id + "|img|" + url, book: book.id, where: ir ? rangeLabel(ir) : ch.where, title: ip ? (ip.querySelector("h3")?.textContent || "").trim() : ch.title,
         segs: isegs.length ? isegs : whole, focus: null, whole: !isegs.length, page: ipage, selected: "", img: url, imgEl: info.img, cap };
     }
     const pt = info.el.closest(".pt");
@@ -1533,11 +1536,11 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
         const me = info.el.closest(".me"); if (me) page.push(["이 페이지의 ‘나에게’(삶에 비추어 본 글)", cut(plain(me), 800)]);
       }
     } else page.push(["이 페이지에서 고른 글이 있는 곳", cut(plain(info.el.closest("section, li, p") || info.el), 1500)]);
-    return { key: (pt ? pt.id : "page") + "|" + info.text, book: book.id, where, title: pt ? (pt.querySelector("h3")?.textContent || "").trim() : ch.title,
+    return { key: (pt ? pt.id : "page") + "|" + book.id + "|" + where + "|" + info.text, book: book.id, where, title: pt ? (pt.querySelector("h3")?.textContent || "").trim() : ch.title,
       segs: segs.length ? segs : whole, focus: x, whole: !segs.length, page, selected: cut(info.text, 1500) };
   }
   async function material(c){  // [자료]: 묻는 구절과 그 장 전체(문맥)의 원문·킹제임스 성경·개역한글판, 이 페이지의 글(무엇을 보고 묻는지 알게)
-    const d = await bookData(c.book).catch(() => null), nm = BOOK66[c.book]?.name || "", out = [];
+    const d = await bookData(c.book).catch(() => null), nm = BOOK66[c.book]?.name || "", out = []; c.noText = !d;  // noText: 인터넷이 끊겨 본문을 받지 못했다. 다시 물을 때 다시 받아 본다
     if (!d) out.push("(성경 본문을 불러오지 못했습니다. 성경 본문을 기억에 기대어 따옴표로 인용하지 말고, 자료 없이 답한다는 것을 답에서 밝혀 주세요.)");
     else {
       const focus = c.focus ? [c.focus] : c.segs;
@@ -1802,7 +1805,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
       if (!line.trim()){ close(); continue; }
       if ((m = line.match(/^#{1,6}\s+(.*)/))){ close(); out.push(`<p class="h">${inl(m[1])}</p>`); continue; }
       if ((m = line.match(/^\s*[-*•]\s+(.*)/))){ if (list !== "ul"){ close(); out.push("<ul>"); list = "ul"; } out.push(`<li>${inl(m[1])}</li>`); continue; }
-      if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))){ if (list !== "ol"){ close(); out.push("<ol>"); list = "ol"; } out.push(`<li>${inl(m[1])}</li>`); continue; }
+      if ((m = line.match(/^\s*(\d+)[.)]\s+(.*)/))){ if (list !== "ol"){ close(); out.push(`<ol start="${+m[1]}">`); list = "ol"; } out.push(`<li>${inl(m[2])}</li>`); continue; }
       close(); out.push(`<p>${inl(line)}</p>`);
     }
     close(); return out.join("");
@@ -1853,12 +1856,14 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
     const body = t.replace(/\s+$/, "").replace(/[.!?…]["”’)]*$/, "");
     let k = -1; const re = /[.!?…]["”’)]*\s+/g; let m;
     while ((m = re.exec(body))) k = m.index + m[0].length;
+    if (k > 0 && (t.slice(0, k).split("**").length - 1) % 2) k = t.lastIndexOf("**", k - 1);  // 굵은 글 가운데서 자르지 않는다(**가 그대로 보였다)
     return k < 0 ? t.length - t.trimStart().length : k;
   }
   function citeInline(line, num){
     const parts = []; let last = 0, m; const re = new RegExp(CITE.source, "g");
     while ((m = re.exec(line))){ parts.push({ t: line.slice(last, m.index) }); parts.push({ c: m[1].trim() }); last = re.lastIndex; }
     parts.push({ t: line.slice(last) });
+    let bold = ""; for (const p of parts) if (p.t != null){ p.t = bold + p.t; bold = p.t.split("**").length % 2 ? "" : "**"; p.t = (p.t + bold).replace(/\*\*\s*\*\*/g, ""); }  // 근거 표시가 굵은 글 안에 있으면 앞뒤 토막마다 굵은 글을 닫고 연다(한 토막에 **가 하나만 남으면 그대로 보였다)
     let out = "", i = 0;
     while (i < parts.length){
       const p = parts[i];
@@ -2324,7 +2329,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
     if (sheet.hidden) return;
     if (nat){ try { getSelection().removeAllRanges(); } catch (_) {} nat = ""; }
     keepTop = pastOn ? pastTop : body.scrollTop;
-    sheet.hidden = true; docked = true; try { input.blur(); } catch (_) {} drawSel(); renderDock(); setTimeout(() => { if (sheet.hidden && document.activeElement === document.body) (from && from.isConnected && from.offsetWidth ? from : $("ask-back")).focus({ preventScroll: true }); });
+    sheet.hidden = true; docked = true; try { document.activeElement.blur(); } catch (_) {} drawSel(); renderDock(); setTimeout(() => { if (sheet.hidden && document.activeElement === document.body) (from && from.isConnected && from.offsetWidth ? from : $("ask-back")).focus({ preventScroll: true }); });
     if (!lget("backTold")){ try { lset("backTold", 1); } catch (_) {} toast("오른쪽 아래 단추를 누르면 질문으로 돌아가요"); }  // 처음 한 번만
   }
   function expand(to){  // to: 이 자리부터 보이게. 없으면 아직 보지 못한 새 답(그 본문 카드나 질문)부터
@@ -2374,7 +2379,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
   function closeVerse(){
     if (vw.hidden) return;
     vw.hidden = true; vwPos = null;
-    if (vwBack && vwBack.isConnected) try { vwBack.focus({ preventScroll: true }); } catch (_) {}
+    const w = vwBack; setTimeout(() => { if (vw.hidden && w && w.isConnected) w.focus({ preventScroll: true }); });  // 묶어 둔 뒤 화면(inert)이 풀린 다음에
   }
   async function drawVerse(pos){
     const b = BOOK66[pos.b], st = document.createElement("p");
@@ -2547,7 +2552,10 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
     try {
       const restore = !turns.length && t.qa.length > 0;  // 다시 연 지난 대화에 이어 묻는 첫 질문: 저장된 질문과 답으로 Claude와의 대화를 다시 세운다
       const first = !turns.length && !restore;
-      if ((first || restore) && t.c.material == null) t.c.material = await material(t.c);
+      if (t.c.noText || ((first || restore) && t.c.material == null)){
+        t.c.material = await material(t.c);
+        if (!t.c.noText && turns.length) turns[0] = { role: "user", content: head(t.c, canTools, true) + priorBlock(t.prior) + turns[0].content.slice(turns[0].content.lastIndexOf(Q)) };  // 첫 질문 때 끊겨 못 보낸 본문을 이어 묻는 때라도 넣는다
+      }
       if (signal.aborted) throw { code: "cancelled" };
       if (first) t.prior = priorTalk(t);
       let imgs = t.c.img && canImg ? [await imgBlob(t.c)].filter(Boolean) : [];  // 꾹 눌러 고른 그림(묻는 때마다 함께 보낸다: 앞 차례의 그림은 다시 보내지지 않으므로)
@@ -2607,6 +2615,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
         if (pushed && lastUser()) turns.push({ role: "assistant", content: e.text });
         if (pushed) remember(t, q, e.text, [], "");  // 멈춘 답도 보인 만큼 저장
       } else { out.remove(); job.last = job.me; if (pushed && lastUser()) turns.pop(); }
+      if (code !== "cancelled" && th === t && !input.value.trim()) input.value = q;  // 답을 받지 못한 질문은 다시 적지 않게 칸에 돌려놓는다
       if (HIDE.includes(code)){ mode = "copy"; label(); after(job, "note", "이 화면에서는 Claude가 바로 답할 수 없어요. ‘질문 복사하기’를 누르면 질문과 성경 본문이 복사돼요. 쓰시는 AI에 붙여 넣어 물어보세요."); }
       else if (code !== "cancelled") after(job, "note", SAY[code] || "연결이 끊겼어요. 다시 물어보세요.");
       finish(job, code);
@@ -2718,11 +2727,17 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
     PAST.chain = PAST.chain.then(async () => {
       await pastReady;
       if (!PAST.kind || !t.qa.length) return;
+      if (t.sid && PAST.kind === "db"){  // 다른 기기에서 이어 물은 질문과 답을 덮어 지우지 않게, 저장된 것과 합친다(12/31 점검)
+        const id = t.sid, s = await timed(talkRef(id).get(), 10000), o = s.exists ? normTalk(s.data()) : null;
+        if (t.sid !== id || !t.qa.length) return;  // 기다리는 동안 이 기기에서 지웠다
+        if (o){ const mine = new Set(t.qa.map(x => x.at)); t.qa = [...o.qa.filter(x => !mine.has(x.at)), ...t.qa].sort((a, b) => (a.at || 0) - (b.at || 0)); } else { t.sid = null; t.qa = t.qa.slice(t.kept || 0); }  // 다른 기기에서 지운 대화면, 아직 저장하지 않은 질문만 새 대화로
+      }
       if (!t.sid){ t.sid = newId(); t.at = t.qa[0].at; }
       let b = talkBody(t);
       if (sizeOf(b) > DOC_MAX) b.ctx.page = [];  // 아주 긴 대화: 이 페이지 글부터 덜고
       if (sizeOf(b) > DOC_MAX && t.qa.length > 1){ t.sid = newId(); t.at = Date.now(); t.qa = t.qa.slice(-1); b = talkBody(t); b.ctx.page = []; }  // 그래도 넘치면 새 대화로 이어 적는다(앞의 것은 그대로 남는다)
       if (PAST.kind === "db") await talkRef(b.id).set(b); else lset("t." + b.id, b);
+      t.kept = b.qa.length;  // 저장된 데까지의 개수
       await putIdx(x => ({ ...x, list: [entryOf(b), ...x.list.filter(e => e.id !== b.id)].slice(0, IDX_MAX) }));
       try { lset("last", b.id); } catch (_) {} renderBack();
       const say = PAST.say || (lget("told") ? "" : "이 대화는 ‘지난 대화’에 저장돼요");  // 처음 한 번만(이 기기로 바꾼 때는 그 알림을)
@@ -2752,7 +2767,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
   }
   function dropTalk(id){
     if (lastTalk() === id){ ldel("last"); renderBack(); }
-    for (const t of threads) if (t.sid === id){ t.sid = null; t.qa = []; }  // 창에 열린 대화는 그대로 두고, 이어서 물으면 새 대화로 저장
+    for (const t of threads) if (t.sid === id){ t.sid = null; t.qa = []; t.kept = 0; }  // 창에 열린 대화는 그대로 두고, 이어서 물으면 새 대화로 저장
     const p = PAST.chain.then(async () => {
       if (PAST.kind === "db") await talkRef(id).delete(); else ldel("t." + id);
       await putIdx(x => ({ ...x, list: x.list.filter(e => e.id !== id), gone: [...x.gone, id].slice(-300) }));
@@ -2869,7 +2884,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
     dropCard();
     log.append(selBox);
     const at = talk.at || talk.up || Date.now();
-    th = newThread(c, { asked: talk.qa.length, prior: talk.prior || "", sid: talk.id, at, qa: talk.qa });
+    th = newThread(c, { asked: talk.qa.length, prior: talk.prior || "", sid: talk.id, at, qa: talk.qa, kept: talk.qa.length });
     try { lset("last", talk.id); } catch (_) {}
     threads.push(th);
     fillCard(c);
@@ -3034,7 +3049,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
   const pget = () => { try { const v = JSON.parse(localStorage.getItem(PK) || "[]"); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
   const pset = list => { try { if (list.length) localStorage.setItem(PK, JSON.stringify(list)); else localStorage.removeItem(PK); } catch (_) {} };
   function pendAdd(job, q){
-    const t = job.t, { material, imgEl, blob, blobOk, ...c } = t.c;  // 무거운 자료와 화면 요소는 빼고(다시 열면 새로 만든다)
+    const t = job.t, { material, noText, imgEl, blob, blobOk, ...c } = t.c;  // 무거운 자료와 화면 요소는 빼고(다시 열면 새로 만든다)
     job.pid = newId();
     pset([...pget(), { id: job.pid, q, at: Date.now(), sid: t.sid || null, c, prior: t.prior || "", qa: t.sid ? [] : t.qa.slice(-6) }]);
   }
