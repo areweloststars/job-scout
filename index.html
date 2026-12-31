@@ -426,6 +426,10 @@ html:not([data-ear]) .ear{display:none}
 @media (prefers-reduced-motion: reduce){.vw-box{animation:none}}
 html[data-up~="vw"],html[data-up~="vw"] body{overflow:hidden}
 .ask-new:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* 켜고 나서 읽던 자리를 잡을 때까지 첫 화면을 가린다(12/31, HERE). 글은 조금 늦어질 때만 나온다 */
+:root[data-opening] .wrap,:root[data-opening] .to-top{visibility:hidden}
+:root[data-opening] body::before{content:"읽던 곳을 여는 중…";position:fixed;z-index:1;inset:0;display:grid;place-items:center;font-family:var(--ui);font-size:.9375rem;color:var(--ink-2);opacity:0;animation:opening .3s ease-out .5s forwards}
+@keyframes opening{to{opacity:1}}
 /* 다른 데서 나중에 읽던 곳으로 가는 단추(12/31, HERE의 offer) */
 .here-go{all:unset;box-sizing:border-box;position:fixed;z-index:44;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 132px);min-height:46px;display:grid;place-items:center;padding:8px 20px;border-radius:999px;background:var(--ink);color:var(--paper);font-family:var(--ui);font-size:.9375rem;line-height:1.35;text-align:center;text-wrap:balance;box-shadow:0 10px 24px -12px var(--shadow);cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .here-go[hidden]{display:none}
@@ -670,6 +674,7 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
 </style>
 </head>
 <body>
+<script>if (!/^#[a-z\d]/i.test(location.hash)){ document.documentElement.setAttribute("data-opening", ""); setTimeout(() => document.documentElement.removeAttribute("data-opening"), 4000); }  // 읽던 곳을 찾아 여는 동안(아래의 HERE)</script>
 
 <div class="wrap">
   <header class="front">
@@ -1152,35 +1157,51 @@ $("top-btn").addEventListener("click", () => scrollTo({top: 0}));
 
 /* 읽던 곳(12/31 지메일 계정 사용자: “성경 앱에서 내가 최근 읽은 페이지를 저장해서 나중에 앱 다시 열 때에 그 페이지 볼 수 있게 해줘”).
    전에는 책만 기억하고, 장은 ‘다 읽음’으로 표시하지 않은 첫 장으로 열었다. 이제 읽던 장의 읽던 자리로 연다.
-   적는 것: 책 b와 장 n, 화면 위에서 ⅓ 되는 줄에 걸린 덩이(p: 몇째 요점. 0은 장 머리, 맨 뒤는 장 마무리. i: 그 안의 몇째 덩이), 그 덩이가 화면 위에서 떨어진 만큼 y(px), 화면 너비 w, 펼쳐 둔 것들 o, 때 at.
+   같은 날 저녁 화면 사진과 함께: “앱 켤 때에 이렇게 구체적으로 최근 봤던 페이지가 바로 보이게 해줘”(요한복음 12:9, 본문을 펼친 채). 처음에는 절 번호(sup)를 기준으로 삼았는데 절 번호는 대부분의 책에서 숨겨져 있어(display:none) 자리가 0으로 적혔고, 다시 열면 맨 위가 나왔다. 이제 화면에 보이는 글자로 잡는다.
+   적는 것: 책 b와 장 n, 화면 위에서 ⅓ 되는 줄에 걸린 글(p: 몇째 요점. 0은 장 머리, 맨 뒤는 장 마무리. i: 그 안의 몇째 덩이. c: 그 덩이의 몇째 글자), 그 글줄이 화면 위에서 떨어진 만큼 y(px), 화면 너비 w, 펼쳐 둔 것들 o, 듣던 자리 l, 때 at.
    이 기기와, 앱에서는 나만 보는 칸(data/users/<내 id>/last)에도 적는다. 그래서 휴대폰의 클로드 앱과 크롬이 같은 자리를 이어 쓴다.
-   손을 대기 전에는 아무것도 적지 않는다: 열기만 한 화면이 다른 기기에서 읽던 곳을 덮지 않게 */
+   손을 대기 전에는 아무것도 적지 않는다: 열기만 한 화면이 다른 기기에서 읽던 곳을 덮지 않게.
+   켜자마자 그 자리가 보이게, 자리를 잡을 때까지는 책 고르는 첫 화면을 가려 둔다(data-opening. 글 맨 앞의 작은 스크립트가 켜고, 늦어도 4초 뒤에는 걷힌다) */
 const HERE = (() => {
   const KEY = "gospels.last", goBtn = $("here-go"), wait = ms => new Promise(r => setTimeout(r, ms)), int = v => Number.isFinite(v) ? Math.round(v) : 0;
   let here = null, touched = false, ready = false, still = 0, top = 0, settle = 0, asked = 0;  // here: 마지막으로 적었거나 연 자리. ready: 처음 열기가 끝났다. still: 이때까지의 스크롤은 우리가 옮긴 것. asked: ‘이어 읽기’ 단추를 지울 때
   let ref = null, sure = false, dirty = false, busy = false, sent = 0, later = 0;             // ref: 나만 보는 칸. sure: 그 칸을 한 번 읽어 보았다(그 전에는 덮어쓰지 않는다)
-  const clean = x => { const b = x && byId[x.b]; return b && isReady(b, x.n) ? { b: b.id, n: +x.n, p: Number.isInteger(x.p) ? x.p : -1, i: int(x.i), y: int(x.y), w: int(x.w), o: Array.isArray(x.o) ? x.o.filter(Number.isInteger).slice(0, 400) : [], at: Math.min(int(x.at), Date.now()) } : null; };
-  const same = (a, b) => !!a && !!b && ["b", "n", "p", "i"].every(k => a[k] === b[k]) && Math.abs(a.y - b.y) < 8 && String(a.o) === String(b.o);
-  const rows = () => [[$("reader"), ...panel.querySelectorAll(".ep-head, .toc")], ...[...panel.querySelectorAll(".pt")].map(t => [...t.querySelectorAll(".pt-head, .vq, .d, summary, .me, .bt sup, .bt-foot")]), [...panel.querySelectorAll(".close, .ep-foot")]];
+  const clean = x => { const b = x && byId[x.b]; return b && isReady(b, x.n) ? { b: b.id, n: +x.n, p: Number.isInteger(x.p) ? x.p : -1, i: int(x.i), y: int(x.y), w: int(x.w), o: Array.isArray(x.o) ? x.o.filter(Number.isInteger).slice(0, 400) : [], c: Number.isInteger(x.c) ? x.c : -1, l: x.l && x.l.t > 0 ? { t: +x.l.t, k: int(x.l.k) } : null, v: x.v === 2 ? 2 : 1, at: Math.min(int(x.at), Date.now()) } : null; };  // v 1: 절 번호로 잡던 때의 기록(12/31 낮)
+  const same = (a, b) => !!a && !!b && ["b", "n", "p", "i", "v"].every(k => a[k] === b[k]) && Math.abs(a.y - b.y) < 8 && Math.abs(a.c - b.c) < 9 && String(a.o) === String(b.o) && (a.l ? a.l.t : 0) === (b.l ? b.l.t : 0);
+  const rows = () => [[$("reader"), ...panel.querySelectorAll(".ep-head, .toc")], ...[...panel.querySelectorAll(".pt")].map(t => [...t.querySelectorAll(".pt-head, .vq, .d, summary, .me, .bt > *")]), [...panel.querySelectorAll(".close .verse, .close section, .ep-foot")]];
+  // 글자로 잡기: 덩이 안의 글 조각들을 차례로 세어 몇째 글자인지로 말한다. 숨은 절 번호도 세지만, 자리는 보이는 글자로만 잰다
+  const texts = e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, n => n.parentElement.closest("button, .ls-ink") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT), L = []; for (let n; n = w.nextNode();) L.push(n); return L; };
+  const ruler = document.createRange(), boxAt = (t, k) => { for (let d = 0; d < 9; d++) for (const j of d ? [k + d, k - d] : [k]) if (j >= 0 && j < t.length){ ruler.setStart(t, j); ruler.setEnd(t, j + 1); const q = ruler.getClientRects()[0]; if (q && q.height) return q; } return null; };  // k째 글자의 네모(줄 끝의 빈칸처럼 네모가 없으면 가까운 글자)
+  function lineAt(e, line){  // 그 덩이에서 line보다 위에서 시작하는 마지막 글줄: [몇째 글자, 위에서의 자리]
+    let base = 0, got = null; for (const t of texts(e)){
+      ruler.selectNodeContents(t); const q = [...ruler.getClientRects()].filter(r => r.height); if (q.length){ if (q[0].top > line) break;
+        let a = 0, z = t.length - 1, k = 0, y = q[0].top; while (a <= z){ const m = a + z >> 1, b = boxAt(t, m); if (!b || b.top <= line){ if (b){ k = m; y = b.top; } a = m + 1; } else z = m - 1; }
+        got = [base + k, y]; }
+      base += t.length; } return got;
+  }
+  function topAt(e, c){ if (c >= 0) for (const t of texts(e)){ if (c >= t.length){ c -= t.length; continue; } const b = boxAt(t, c); if (b) return b.top; c = 0; } return e.getBoundingClientRect().top; }
   const folds = () => [...panel.querySelectorAll("details")], open = e => { const d = e.closest("details"); return !d || d.open || e.tagName === "SUMMARY"; };
   function spot(){  // 지금 화면의 자리
-    const x = { b: book.id, n: cur, p: -1, i: 0, y: 0, w: innerWidth, o: folds().flatMap((d, k) => d.open ? [k] : []) }, line = innerHeight / 3;
-    rows().forEach((r, p) => r.forEach((e, i) => { if (!open(e)) return; const y = Math.round(e.getBoundingClientRect().top); if (y <= line) Object.assign(x, { p, i, y }); })); return x;
+    const g = store.get("gospels.listen." + book.id, null), x = { v: 2, b: book.id, n: cur, p: -1, i: 0, c: -1, y: 0, w: innerWidth, o: folds().flatMap((d, k) => d.open ? [k] : []), l: g && g.n === cur && g.t > 0 ? { t: g.t, k: g.k || 0 } : null }, line = innerHeight / 3; let at = null;
+    rows().forEach((r, p) => r.forEach((e, i) => { if (!open(e)) return; const q = e.getBoundingClientRect(); if (q.height && q.top <= line){ Object.assign(x, { p, i, y: Math.round(q.top) }); at = e; } }));
+    const m = at && at.matches(".vq, .d, .me, .bt > *, .close *") && lineAt(at, line); if (m){ x.c = m[0]; x.y = Math.round(m[1]); } return x;
   }
-  function show(x, again){  // 그 자리로. 화면 너비가 다른 기기에서 적은 자리면 그 덩이의 처음을 화면 위쪽에 둔다
+  function show(x, again){  // 그 자리로. 글자로 잡은 자리는 화면 너비가 달라도 그 글줄이 같은 높이에 온다. 덩이로만 잡은 자리는 너비가 다르면 그 덩이의 처음을 화면 위쪽에 둔다
     folds().forEach((d, k) => { if (x.o.includes(k)) d.open = true; }); if (x.p < 0) return;
-    const r = rows(), e = (r[x.p] || [])[x.i] || (r[x.p] || [])[0] || r[0][0], y = Math.abs(x.w - innerWidth) > 40 ? Math.max(x.y, 16) : x.y;
-    still = performance.now() + 400; scrollTo({ top: scrollY + e.getBoundingClientRect().top - y, behavior: "instant" }); top = scrollY;
+    const r = rows(), was = x.v === 1 && x.p > 0 && r[x.p] && r[x.p][0] && r[x.p][0].closest(".pt"), e = was ? was.querySelector("details.bible[open] > summary") || r[x.p][0] : (r[x.p] || [])[x.i] || (r[x.p] || [])[0] || r[0][0], y = was ? 80 : x.c < 0 && Math.abs(x.w - innerWidth) > 40 ? Math.max(x.y, 16) : x.y;
+    still = performance.now() + 400; scrollTo({ top: scrollY + topAt(e, x.c) - y, behavior: "instant" }); top = scrollY;
     if (!again && document.fonts) document.fonts.ready.then(() => { if (!touched && here === x && book.id === x.b && cur === x.n) show(x, true); });  // 글꼴이 늦게 와서 줄이 밀려도
   }
   const name = x => `${byId[x.b].name} ${x.n}${U(byId[x.b])}`;
-  async function jump(x){  // 그 장을 열고 그 자리로
-    hide(); here = x; store.set(KEY, x); ready = false; if (!book || book.id !== x.b) setBook(x.b); await select(x.n, x);
+  const bare = () => root.removeAttribute("data-opening");  // 가려 둔 화면을 걷는다
+  async function jump(x, far){  // 그 장을 열고 그 자리로. far: 나만 보는 칸에서 온 자리(듣던 자리도 가져온다)
+    hide(); here = x; store.set(KEY, x); ready = false; if (x.l && (far || !store.get("gospels.listen." + x.b, null))) store.set("gospels.listen." + x.b, { n: x.n, t: x.l.t, k: x.l.k });
+    if (!book || book.id !== x.b) setBook(x.b); await select(x.n, x); bare();
     ready = true; clearTimeout(settle); settle = setTimeout(keep, 500); if (x.p >= 0 && book.id === x.b && cur === x.n && panel.querySelector(".ep-head")) tell(`읽던 곳이에요 · ${name(x)}`);
   }
   function tell(m){ const t = $("toast"); t.textContent = m; t.classList.remove("cue"); t.hidden = false; clearTimeout(EAR.t); EAR.t = setTimeout(() => { t.hidden = true; }, 2600); }
   function hide(){ clearTimeout(asked); asked = 0; goBtn.hidden = true; }
-  function offer(x){ hide(); goBtn.textContent = `${name(x)}에서 이어 읽기`; goBtn.onclick = () => jump({ ...x, at: Date.now() }).then(() => { dirty = true; keep(); }); goBtn.hidden = false; asked = setTimeout(() => { hide(); send(); }, 15000); }  // 다른 기기나 앱에서 나중에 읽던 곳: 이미 읽고 있으면 끌고 가지 않고 단추로 묻는다
+  function offer(x){ hide(); goBtn.textContent = `${name(x)}에서 이어 읽기`; goBtn.onclick = () => jump({ ...x, at: Date.now() }, true).then(() => { dirty = true; keep(); }); goBtn.hidden = false; asked = setTimeout(() => { hide(); send(); }, 15000); }  // 다른 기기나 앱에서 나중에 읽던 곳: 이미 읽고 있으면 끌고 가지 않고 단추로 묻는다
 
   function keep(){  // 지금 자리를 적는다
     clearTimeout(settle); if (!touched || !ready || !book || !cur) return;
@@ -1188,11 +1209,11 @@ const HERE = (() => {
     const x = spot(); if (x.p < 0 && here && here.p >= 0 && here.b === x.b && here.n === x.n) return send();  // 책을 고르러 맨 위로 올라간 것은 읽던 자리를 바꾸지 않는다
     if (!same(x, here)){ here = { ...x, at: Date.now() }; store.set(KEY, here); dirty = true; } send();
   }
-  function send(now){  // 나만 보는 칸에: 바뀐 지 2초 뒤, 8초에 한 번까지, 한 번에 하나씩
+  function send(now){  // 나만 보는 칸에: 바뀐 지 2초 뒤, 8초에 한 번까지, 한 번에 하나씩. e: 클로드 앱인지 브라우저인지, 클로드 목소리가 있는지(앱에서 목소리가 나오게 되었는지 보려고)
     if (!dirty || !ref || !sure || asked || busy || !here) return;
     if (!now){ later = later || setTimeout(() => { later = 0; send(true); }, Math.max(2000, sent + 8000 - Date.now())); return; }
     clearTimeout(later); later = 0; busy = true; dirty = false; sent = Date.now();
-    ref.set({ v: 1, ...here }).catch(e => { dirty = true; if (!/^(unavailable|resource_exhausted)$/.test(e && e.code)) ref = null; }).finally(() => { busy = false; send(); });
+    ref.set({ ...here, e: (/ClaudeAndroid/.test(navigator.userAgent) ? "app" : "web") + (EAR.known ? EAR.ok ? 1 : 0 : "") }).catch(e => { dirty = true; if (!/^(unavailable|resource_exhausted)$/.test(e && e.code)) ref = null; }).finally(() => { busy = false; send(); });
   }
   const link = (async () => { try {
     if (!window.claude || typeof window.claude.use !== "function") return;
@@ -1221,14 +1242,14 @@ const HERE = (() => {
     if (mine) await jump(mine);
     else {  // 이 기기에 적힌 것이 없으면 나만 보는 칸의 답을 2.5초까지 기다린다
       setBook("mrk"); if (window.claude) panel.innerHTML = `<p class="state">읽던 곳을 찾는 중…</p>`;
-      const x = window.claude ? await Promise.race([far, wait(2500)]) : null; if (!cur && x) await jump(x); else if (!cur) openFirst(false);
+      const x = window.claude ? await Promise.race([far, wait(2500)]) : null; if (!cur && x) await jump(x, true); else { if (!cur) openFirst(false); bare(); }
     }
-    ready = true; const t = performance.now(), x = await far; sure = true; if (newer(x, base)) touched || performance.now() - t > 4000 ? offer(x) : await jump(x); send();  // 답이 늦으면 손대지 않았어도 이미 읽고 있을 수 있다
+    ready = true; const t = performance.now(), x = await far; sure = true; if (newer(x, base)) touched || performance.now() - t > 4000 ? offer(x) : await jump(x, true); send();  // 답이 늦으면 손대지 않았어도 이미 읽고 있을 수 있다
   }
-  function from(){ ready = true; link.then(() => { sure = true; send(); }); }  // 주소에 적힌 책과 장으로 열었을 때
-  return { show, start, from, flush(){ keep(); send(true); } };
+  function from(){ bare(); ready = true; link.then(() => { sure = true; send(); }); }  // 주소에 적힌 책과 장으로 열었을 때
+  return { show, start, from, poke(){ clearTimeout(settle); settle = setTimeout(keep, 400); }, flush(){ keep(); send(true); } };
 })();
-if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mrk"); openFirst(false); } });
+if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mrk"); openFirst(false); } root.removeAttribute("data-opening"); });
 </script>
 <script>
 /* Claude에게 묻기(사용자 요청). 글을 고르거나(휴대폰은 길게 눌러, 컴퓨터는 드래그나 오른쪽 클릭) 맨 위와 화 맨 아래의 ‘AI에게 물어보기’ 단추로 묻는다.
@@ -3561,7 +3582,7 @@ const STAGE = (() => {
     };
     const asked = (window.claude && typeof window.claude.use === "function" ? Promise.resolve().then(() => window.claude.use("tts")).catch(() => null) : Promise.resolve(null)).then(t => {
       T = t; self.known = true; self.ok = !!t; if (t){ t.onLine(e => hear({ id: e.id, line: e.line, ms: 0 })); t.onPosition(hear); if (t.onSound) t.onSound(e => { if (e.drawn) self.told = true; self.drawn = !!e.drawn; self.lit = !!e.on; corner(); if (self.lit || self.drawn) nudge(); }); t.onState(({ state }) => { if (lent){ if (state !== "idle") lent.f.state(state); return; } if (state === "idle" || (state === "speaking" && !on)) return; const n = now(); W.stop(); if (state === "speaking" && s !== "speaking") since = mt = n; else if (s === "speaking" && state !== "speaking") took += (n - since) * p; s = state; emit("playing"); }); }
-      setTimeout(() => { setFace(); card(); EAR.ok = !!t; root.toggleAttribute("data-ear", !!t); }); return t;
+      setTimeout(() => { setFace(); card(); EAR.ok = !!t; EAR.known = true; root.toggleAttribute("data-ear", !!t); }); return t;
     });
     // 크롬에서 들으라고 이어 줄 화면인지(12/31): 클로드 안드로이드 앱 안이고, 클로드 목소리가 없고, 이 앱의 주인일 때. 같은 휴대폰에서 재어 보니 앱에서는 null이고 크롬에서는 소리가 났다. 밖의 사람에게는 크롬에서도 나오지 않으므로 말하지 않는다
     self.toWeb = asked.then(async t => { if (t || !HOME || !/\bClaudeAndroid\//.test(navigator.userAgent)) return false; try { const u = await window.claude.use("user"); self.web = !!u && await u.isOwner(); } catch (_) {} root.toggleAttribute("data-web", !!self.web); setFace(); card(); return !!self.web; });
@@ -3586,7 +3607,7 @@ const STAGE = (() => {
   }
   function keep(done){  // 듣던 자리를 이 기기에 적는다
     if (!V) return; const t = done || au.src !== V.url ? 0 : on > 0 ? Math.max(au.currentTime, V.d.L[on][2][0] / 1000 - .05) : au.currentTime; saved = performance.now();
-    if (done || t > 0) note(t);
+    if (done || t > 0) note(t); if (au.paused) HERE.poke();
   }
   const note = t => store.set("gospels.listen." + V.b, t > 0 ? { n: V.n, t: Math.floor(home(t) * 10) / 10, k: V.k, ...(V.base && { c: Math.floor(t * 10) / 10 }) } : { n: V.n, t: Math.floor(t) });
   function card(){  // 장 제목 아래 단추의 글(듣던 자리가 있으면 ‘이어 듣기’). 본문 안에서 듣는 책은 읽는 동안 ‘멈추기’
