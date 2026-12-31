@@ -15,10 +15,10 @@
 <meta name="theme-color" content="#E5E0D3"><meta name="apple-mobile-web-app-title" content="성경 읽기">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>const DV = "?v=84b40692ed";  // 무료 사이트에서는 글 자료의 판(?v=…). 판이 바뀌면 주소가 바뀌어, 적어 둔 옛 글이 새 화면과 섞이지 않는다
+<script>const DV = "?v=f453f8f7d5";  // 무료 사이트에서는 글 자료의 판(?v=…). 판이 바뀌면 주소가 바뀌어, 적어 둔 옛 글이 새 화면과 섞이지 않는다
 // 글꼴 표(54 KB)를 기다리느라 화면 전체가 늦지 않게 따로 부르고, 열 책의 글을 바로 부르기 시작한다(12/31 점검: 느린 휴대폰에서 첫 글 0.78 → 0.3초, 장 2.4 → 1.8초. 글꼴이 3초 늦으면 아무것도 보이지 않았다)
 { const add = (rel, href, as) => { const l = document.createElement("link"); l.rel = rel; l.href = href; if (as) l.as = as; document.head.append(l); }; add("stylesheet", "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Song+Myung&family=Gentium+Book+Plus&family=Noto+Serif+Hebrew&display=swap");
-  try { const h = /^#([a-z\d]{3})\d*$/.exec(location.hash), b = h ? h[1] : (JSON.parse(localStorage.getItem("gospels.last")) || {}).b || "mrk"; if (/^[a-z\d]{3}$/.test(b)) add("preload", "data/" + b + "/all.js" + DV, "script"); } catch (_) {} }</script>
+  try { const h = /^#([a-z\d]{3})\d*$/.exec(location.hash) || /[?&]go=([a-z\d]{3})/.exec(location.search), b = h ? h[1] : (JSON.parse(localStorage.getItem("gospels.last")) || {}).b || "mrk"; if (/^[a-z\d]{3}$/.test(b)) add("preload", "data/" + b + "/all.js" + DV, "script"); } catch (_) {} }</script>
 <style>
 /* Layout: 속표지(복음서 고르기, 그림 한 점, 제목) 다음에 갈릴리 석회암 바탕 위로 펼친 책장. 책장 1은 장 목차와 오늘의 화, 책장 아래는 출처. 기본은 낮, 밤에 읽기는 버튼으로 고른다. */
 :root{
@@ -717,7 +717,7 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
 </head>
 <body>
 <script>{ const g = /[?&]go=([a-z\d]+)/.exec(location.search); if (g) history.replaceState(null, "", location.pathname + "#" + g[1]); }  // 다른 앱에서 넘어온 장(주소의 #은 넘길 수 없어 ?go=로 온다)
-if (!/^#[a-z\d]/i.test(location.hash)){ document.documentElement.setAttribute("data-opening", ""); setTimeout(() => document.documentElement.removeAttribute("data-opening"), 4000); }  // 읽던 곳을 찾아 여는 동안(아래의 HERE)</script>
+{ let m = null; try { m = JSON.parse(localStorage.getItem("gospels.last")); } catch (_) {} if (!/^#[a-z\d]/i.test(location.hash) || (m && location.hash === "#" + m.b + m.n)){ document.documentElement.setAttribute("data-opening", ""); setTimeout(() => document.documentElement.removeAttribute("data-opening"), 4000); } }  // 읽던 곳을 찾아 여는 동안(아래의 HERE)</script>
 
 <div class="wrap">
   <header class="front">
@@ -853,7 +853,7 @@ if (!/^#[a-z\d]/i.test(location.hash)){ document.documentElement.setAttribute("d
   </form>
 </aside>
 
-<script src="data/meta.js?v=84b40692ed"></script>
+<script src="data/meta.js?v=f453f8f7d5"></script>
 <script>
 const store = {
   get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
@@ -1181,10 +1181,11 @@ async function select(n, scroll){
   if (scroll === true) panel.scrollIntoView({behavior: reduceMotion || !panel.firstElementChild ? "instant" : "smooth", block: "start"});  // 주소로 처음 열 때는 책 목록을 훑고 내려가지 않고 바로
   if (!cache[b.id + n]) panel.innerHTML = `<p class="state" role="status">${b.name} ${n}${U(b)}을 불러오는 중…</p>`;
   const late = !cache[b.id + n]; if (scroll && scroll.p >= 0 && late) panel.scrollIntoView({ behavior: "instant", block: "start" });  // 읽던 장을 받는 동안에는 책 목록이 아니라 불러오는 말이 보이게
+  if (scroll === "first" && late){ $("reader").scrollIntoView({ behavior: "instant", block: "start" }); if (panel.getBoundingClientRect().top > innerHeight * .7) panel.scrollIntoView({ behavior: "instant", block: "start" }); }  // 책을 눌렀을 때도: 늦거나 끊기면 그 말이 세 화면 아래에 있어 아무 일도 없는 것처럼 보였다(12/31 점검)
   try {
     const e = await loadChapter(b.id, n);
     if (book === b && cur === n) {
-      render(n, e);
+      render(n, e); HERE.poke();
       if (scroll && scroll.b) !late || scroll.p < 0 || panel.getBoundingClientRect().top < innerHeight ? HERE.show(scroll) : HERE.offer(scroll);  // 읽던 자리로(HERE). 기다리다 책 목록으로 올라가 있으면 끌고 가지 않고 단추로 묻는다
       else if (scroll) panel.querySelector("h2").focus({ preventScroll: true });  // 읽어 주는 기계가 새 장의 제목부터 읽게(12/31. 전에는 장 전체가 aria-live라 바뀔 때마다 통째로 읽었다)
       const first = scroll === "first" && $("reader");  // 다음 화는 진행 막대와 화 선택이 있는 카드 맨 위부터 보이게(사용자 요청)
@@ -1267,9 +1268,9 @@ const HERE = (() => {
 
   function keep(){  // 지금 자리를 적는다
     clearTimeout(settle); if (!touched || !ready || !book || !cur) return;
-    if (!panel.querySelector(".ep-head") && here && here.b === book.id && here.n === cur) return;  // 장을 불러오지 못한 화면이 읽던 자리를 지우지 않게
+    if (!panel.querySelector(".ep-head")) return;  // 불러오는 중이거나 불러오지 못한 화면이 읽던 자리를 지우지 않게
     const x = spot(); if (x.p < 0 && here && here.p >= 0 && here.b === x.b && here.n === x.n) return send();  // 책을 고르러 맨 위로 올라간 것은 읽던 자리를 바꾸지 않는다
-    if (!same(x, here)){ here = { ...x, at: Date.now() }; store.set(KEY, here); store.set("gospels.at." + here.b, here.n); dirty = true; if (location.hash) try { history.replaceState(history.state, "", location.pathname + location.search); } catch (_) {} } send();  // at.책: 책마다 읽던 장. 주소에 붙은 장(#mat5)은 읽기 시작하면 뗀다: 다시 불러올 때 읽던 곳이 이긴다
+    if (!same(x, here)){ here = { ...x, at: Date.now() }; store.set(KEY, here); store.set("gospels.at." + here.b, here.n); dirty = true; const h = "#" + here.b + here.n; if ((SITE || location.hash) && location.hash !== h) try { history.replaceState(history.state, "", location.pathname + location.search + h); } catch (_) {} } send();  // at.책: 책마다 읽던 장. 주소에도 지금 장을 적는다: 브라우저의 공유나 주소 복사로 보내도 이 장이 열리고, 다시 불러오면 읽던 자리로 온다(아래 route 앞의 mine)
   }
   function send(now){  // 나만 보는 칸에: 바뀐 지 2초 뒤, 8초에 한 번까지, 한 번에 하나씩. e: 클로드 앱인지 브라우저인지, 클로드 목소리가 있는지(앱에서 목소리가 나오게 되었는지 보려고)
     if (!dirty || !ref || !sure || asked || busy || !here) return;
@@ -1318,21 +1319,25 @@ const HERE = (() => {
 })();
 /* 무료 사이트(SITE)에서만(12/31 “클로드 없는 다른 사람도 이용할 수 있었으면 좋겠어. 배포하는 것처럼”): 인터넷이 없어도 열리게 하는 일꾼(sw.js), 홈 화면에 앱처럼 두기, 이 장을 다른 사람에게 보내기 */
 if (SITE) (() => {
-  if ("serviceWorker" in navigator && window.isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => caches.open("data")).then(c => { for (const e of performance.getEntriesByType("resource")) if (/\/data\/.*\.js/.test(e.name)) c.match(e.name).then(h => h || c.add(e.name)).catch(() => {}); }).catch(() => {}));  // 일꾼은 첫 화면이 글을 받은 뒤에 일을 시작하므로, 이미 받은 글 자료를 마저 적어 둔다
+  const renew = () => { const w = navigator.serviceWorker.controller; if (w) w.postMessage("renew"); };  // 둔 책들을 새 판으로 바꾸라고 시킨다. 일꾼이 바뀌는 중에 하면 그동안 화면이 열리지 않는다
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("controllerchange", renew);
+  if ("serviceWorker" in navigator && window.isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => caches.open("data")).then(c => { for (const e of performance.getEntriesByType("resource")) if (/\/data\/.*\.js/.test(e.name)) c.match(e.name).then(h => h || c.add(e.name)).catch(() => {}); renew(); }).catch(() => {}));  // 일꾼은 첫 화면이 글을 받은 뒤에 일을 시작하므로, 이미 받은 글 자료를 마저 적어 둔다
   const box = $("add"), go = $("add-go"), UA = navigator.userAgent, IN = (/KAKAOTALK/i.test(UA) && "카카오톡") || (/NAVER\(inapp/i.test(UA) && "네이버 앱") || (/Instagram/i.test(UA) && "인스타그램") || (/FBA[NV]/.test(UA) && "페이스북") || (/\bLine\//.test(UA) && "라인") || "", IOS = /iPhone|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  const addr = () => `${location.origin}${location.pathname}#${book.id}${cur}`;  // 지금 연 장의 주소
   let act = null; const put = (t, how, b, f) => { $("add-t").textContent = t; $("add-how").textContent = how; go.textContent = b || ""; go.hidden = !b; act = f; box.hidden = false; };
   $("add-x").addEventListener("click", () => { box.hidden = true; store.set("site.add", Date.now()); }); go.addEventListener("click", () => act && act());
   const home = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true, quiet = Date.now() - store.get("site.add", 0) < 30 * 864e5;  // 닫으면 한 달 동안 다시 묻지 않는다
   if (IN && !quiet) put(`지금은 ${IN} 안에서 보고 계세요`, IOS ? "사파리로 열면 소리로 듣고, 홈 화면에 앱처럼 둘 수도 있어요." : "크롬이나 삼성 인터넷으로 열면 소리로 듣고, 홈 화면에 앱처럼 둘 수도 있어요.", IOS && IN !== "카카오톡" ? "주소 복사" : "다른 브라우저로 열기", () => {
-    if (IN === "카카오톡") location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href); else if (IOS) link(location.href); else location.href = `intent://${location.host}${location.pathname}?go=${book.id}${cur}#Intent;scheme=https;package=com.android.chrome;end`; });
+    if (IN === "카카오톡") location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(addr()); else if (IOS) link(addr()); else location.href = `intent://${location.host}${location.pathname}?go=${book.id}${cur}#Intent;scheme=https;package=com.android.chrome;end`; });
   else if (!home && !quiet){
     addEventListener("beforeinstallprompt", e => { e.preventDefault(); put("휴대폰에 앱처럼 둘 수 있어요", "홈 화면에서 바로 열리고, 한 번 연 책은 인터넷이 없어도 읽을 수 있어요.", "홈 화면에 넣기", async () => { box.hidden = true; e.prompt(); try { if ((await e.userChoice).outcome !== "accepted") store.set("site.add", Date.now()); } catch (_) {} }); });
     if (IOS && /Safari\//.test(UA) && !/CriOS|FxiOS/.test(UA)) put("홈 화면에 앱처럼 둘 수 있어요", "아래 공유 단추를 누르고 ‘홈 화면에 추가’를 고르면, 인터넷이 없어도 한 번 연 책을 읽을 수 있어요.");
   }
   async function link(u){ const ok = EAR.copy && await EAR.copy(u), t = $("toast"); t.textContent = ok ? "주소를 복사했어요. 붙여 넣어 보내면 돼요." : "복사하지 못했어요. 주소창의 주소를 복사해 주세요."; t.classList.remove("cue"); t.hidden = false; clearTimeout(EAR.t); EAR.t = setTimeout(() => { t.hidden = true; }, 3000); }
-  document.addEventListener("click", async e => { if (!(e.target instanceof Element) || !e.target.closest("#send-btn")) return; const u = `${location.origin}${location.pathname}#${book.id}${cur}`, title = `${book.name} ${cur}${U(book)} · ${book.titles[cur]}`; try { if (!navigator.share) throw 0; await navigator.share({ title, text: title, url: u }); } catch (x) { if (!x || x.name !== "AbortError") link(u); } });
+  document.addEventListener("click", async e => { if (!(e.target instanceof Element) || !e.target.closest("#send-btn")) return; const u = addr(), title = `${book.name} ${cur}${U(book)} · ${book.titles[cur]}`; try { if (!navigator.share) throw 0; await navigator.share({ title, text: title, url: u }); } catch (x) { if (!x || x.name !== "AbortError") link(u); } });
 })();
-if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mrk"); openFirst(false); } root.removeAttribute("data-opening"); });
+const mine = store.get("gospels.last", null);  // 주소의 장이 읽던 장이면, 그 장의 맨 위가 아니라 읽던 자리로
+if (!(mine && location.hash === "#" + mine.b + mine.n) && route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mrk"); openFirst(false); } root.removeAttribute("data-opening"); });
 </script>
 <script>
 /* Claude에게 묻기(사용자 요청). 글을 고르거나(휴대폰은 길게 눌러, 컴퓨터는 드래그나 오른쪽 클릭) 맨 위와 화 맨 아래의 ‘AI에게 물어보기’ 단추로 묻는다.
@@ -1863,7 +1868,7 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
     const parts = []; let last = 0, m; const re = new RegExp(CITE.source, "g");
     while ((m = re.exec(line))){ parts.push({ t: line.slice(last, m.index) }); parts.push({ c: m[1].trim() }); last = re.lastIndex; }
     parts.push({ t: line.slice(last) });
-    let bold = ""; for (const p of parts) if (p.t != null){ p.t = bold + p.t; bold = p.t.split("**").length % 2 ? "" : "**"; p.t = (p.t + bold).replace(/\*\*\s*\*\*/g, ""); }  // 근거 표시가 굵은 글 안에 있으면 앞뒤 토막마다 굵은 글을 닫고 연다(한 토막에 **가 하나만 남으면 그대로 보였다)
+    let bold = ""; for (const p of parts) if (p.t != null){ let s = bold + p.t; if (bold) s = s.replace(/^\*\*(\s*)\*\*/, "$1"); bold = s.split("**").length % 2 ? "" : "**"; if (bold) s = (s + bold).replace(/\*\*(\s*)\*\*$/, "$1"); p.t = s; }  // 근거 표시가 굵은 글 안에 있으면 앞뒤 토막마다 굵은 글을 닫고 연다(한 토막에 **가 하나만 남으면 그대로 보였다)
     let out = "", i = 0;
     while (i < parts.length){
       const p = parts[i];
@@ -2730,12 +2735,12 @@ if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mr
       if (t.sid && PAST.kind === "db"){  // 다른 기기에서 이어 물은 질문과 답을 덮어 지우지 않게, 저장된 것과 합친다(12/31 점검)
         const id = t.sid, s = await timed(talkRef(id).get(), 10000), o = s.exists ? normTalk(s.data()) : null;
         if (t.sid !== id || !t.qa.length) return;  // 기다리는 동안 이 기기에서 지웠다
-        if (o){ const mine = new Set(t.qa.map(x => x.at)); t.qa = [...o.qa.filter(x => !mine.has(x.at)), ...t.qa].sort((a, b) => (a.at || 0) - (b.at || 0)); } else { t.sid = null; t.qa = t.qa.slice(t.kept || 0); }  // 다른 기기에서 지운 대화면, 아직 저장하지 않은 질문만 새 대화로
+        if (o){ const mine = new Set(t.qa.map(x => x.at)); t.qa = [...o.qa.filter(x => !mine.has(x.at)), ...t.qa].sort((a, b) => (a.at || 0) - (b.at || 0)); } else { t.sid = null; t.qa = t.qa.slice(t.kept || 0); t.kept = 0; if (!t.qa.length) return; }  // 다른 기기에서 지운 대화면, 아직 저장하지 않은 질문만 새 대화로
       }
       if (!t.sid){ t.sid = newId(); t.at = t.qa[0].at; }
       let b = talkBody(t);
       if (sizeOf(b) > DOC_MAX) b.ctx.page = [];  // 아주 긴 대화: 이 페이지 글부터 덜고
-      if (sizeOf(b) > DOC_MAX && t.qa.length > 1){ t.sid = newId(); t.at = Date.now(); t.qa = t.qa.slice(-1); b = talkBody(t); b.ctx.page = []; }  // 그래도 넘치면 새 대화로 이어 적는다(앞의 것은 그대로 남는다)
+      if (sizeOf(b) > DOC_MAX && t.qa.length > 1){ t.sid = newId(); t.kept = 0; t.at = Date.now(); t.qa = t.qa.slice(-1); b = talkBody(t); b.ctx.page = []; }  // 그래도 넘치면 새 대화로 이어 적는다(앞의 것은 그대로 남는다)
       if (PAST.kind === "db") await talkRef(b.id).set(b); else lset("t." + b.id, b);
       t.kept = b.qa.length;  // 저장된 데까지의 개수
       await putIdx(x => ({ ...x, list: [entryOf(b), ...x.list.filter(e => e.id !== b.id)].slice(0, IDX_MAX) }));

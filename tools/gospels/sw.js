@@ -2,13 +2,15 @@
    tools/gospels/assemble.py가 @V@(글 자료의 판)를 채워 저장소 뿌리의 sw.js로 만든다. 아티팩트에서는 쓰지 않는다. */
 const V = "@V@", SHELL = "shell", DATA = "data", PICS = "pics", FONT = "font", ROOT = new URL("./", self.location).href;
 self.addEventListener("install", e => e.waitUntil(caches.open(SHELL).then(c => Promise.all(["./", "manifest.webmanifest", "icons/icon-192.png"].map(u => c.add(new Request(u, { cache: "reload" }))))).then(() => caches.open(DATA)).then(c => c.add(new Request("data/meta.js?v=" + V, { cache: "reload" }))).then(() => self.skipWaiting())));
-self.addEventListener("activate", e => e.waitUntil((async () => {  // 판이 바뀌면, 이 기기에 둔 책들을 새 판으로 바꾸어 둔다(새것을 받지 못하면 옛것을 두었다가 다음에). 옛 글은 주소(?v=)가 달라 새 화면에 섞이지 않는다
-  await self.clients.claim(); const c = await caches.open(DATA);
-  for (const r of await c.keys()){ if (!new URL(r.url).search || r.url.endsWith("?v=" + V)) continue; const u = r.url.replace(/\?.*/, "?v=" + V); if (await c.match(u) || await fetch(u).then(x => x.ok && c.put(u, x).then(() => true)).catch(() => false)) await c.delete(r); }
-})()));
-async function kept(name, req, max){  // 있으면 그것을, 없으면 받아서 적어 둔다
+self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+async function renew(){  // 판이 바뀌면, 이 기기에 둔 책들을 새 판으로 바꾸어 둔다(새것을 받지 못하면 옛것을 두었다가 다음에 또 해 본다). 화면이 시킬 때 한다: activate에서 하면 책을 다 받을 때까지 화면이 열리지 않는다
+  const c = await caches.open(DATA); for (const r of await c.keys()){ if (!new URL(r.url).search || r.url.endsWith("?v=" + V)) continue; const u = r.url.replace(/\?.*/, "?v=" + V); if (await c.match(u) || await fetch(u).then(x => x.ok && c.put(u, x).then(() => true)).catch(() => false)) await c.delete(r); }
+}
+let busy = null; self.addEventListener("message", e => { if (e.data === "renew") e.waitUntil(busy = busy || renew().finally(() => { busy = null; })); });
+async function kept(name, req, max){  // 있으면 그것을, 없으면 받아서 적어 둔다. 인터넷이 없으면 옛 판의 글이라도
   const c = await caches.open(name), hit = await c.match(req); if (hit) return hit;
-  const r = await fetch(req); if (r.ok || r.type === "opaque") c.put(req, r.clone()).then(async () => { if (max){ const k = await c.keys(); for (const x of k.slice(0, Math.max(0, k.length - max))) await c.delete(x); } }).catch(() => {}); return r;
+  let r; try { r = await fetch(req); } catch (x) { const o = name === DATA && await c.match(req, { ignoreSearch: true }); if (o) return o; throw x; }
+  if (r.ok || r.type === "opaque") c.put(req, r.clone()).then(async () => { if (max){ const k = await c.keys(); for (const x of k.slice(0, Math.max(0, k.length - max))) await c.delete(x); } }).catch(() => {}); return r;
 }
 async function page(req){  // 화면은 새것이 먼저다. 4초 안에 오지 않거나 인터넷이 없으면 적어 둔 것
   const c = await caches.open(SHELL), old = () => c.match("./"), net = fetch(req).then(r => { if (r.ok) c.put("./", r.clone()).catch(() => {}); return r; });
