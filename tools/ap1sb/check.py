@@ -53,7 +53,7 @@ for bk in b['books']:
 with ThreadPoolExecutor(4) as ex: D=list(ex.map(lambda x:abs(dur(x[0])-x[1]),vs))
 print('읽는 소리: 그대로 두는 장',len(keep),'| 새로 올리는 장',len(vs),*(['시각표와 길이 차이 최대',round(max(D)),'ms'] if D else [])); D and max(D)>80 and bad.append(('소리 길이',[v[2:] for v,d in zip(vs,D) if d>80]))
 # 4 페이지, 새어 나갈 것, 한도
-ix=rd(P+'index.html'); print('목소리',re.findall(r'VOICE = "\w+"',ix),'| 권한',sorted(set(re.findall(r'claude\.use\("(\w+)"\)',ix))))
+ix=rd(P+'index.html'); ix.count('const HOME = "https://claude.ai/artifact/Ap1SbGrqB48JKyswveRDri";')==1 or bad.append(('크롬에서 듣기의 주소',)); print('목소리',re.findall(r'VOICE = "\w+"',ix),'| 권한',sorted(set(re.findall(r'claude\.use\("(\w+)"\)',ix))))
 for f in ['index.html']+ps:
     t=rd(P+f); e=[x for x in re.findall(r'[\w.+-]+@[\w-]+\.[a-z]{2,}',t)]; k=re.findall(r'sk-[A-Za-z0-9]{12,}|AKIA[0-9A-Z]{12,}|ghp_\w{20,}|/home/user|/root/|scratchpad',t); (e or k) and bad.append(('연락처·키·경로',f,e[:2],k[:2]))
 F=[os.path.join(a,f) for a,_,x in os.walk(P) for f in x]; N=len(F)+len(keep); Z=sum(map(os.path.getsize,F))+sum(live[v]['size'] for v in keep); print('파일',N,'크기',round(Z/2**20,1),'MiB'); (N>511 or Z>256*2**20) and bad.append(('한도',))

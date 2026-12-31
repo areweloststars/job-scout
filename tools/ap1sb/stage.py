@@ -3,6 +3,8 @@ import json, re, glob, os, shutil, subprocess, sys, hashlib
 S = os.environ['WORK'].rstrip('/') + '/'; O = S + 'pub3/'
 os.chdir('/home/user/job-scout'); NC = dict(mrk=16, mat=28, luk=24, jhn=21, rom=16)
 shutil.rmtree(O, ignore_errors=True); os.makedirs(O); subprocess.run(['python3', 'tools/gospels/assemble.py', O + 'index.html'], check=True)
+ix = open(O + 'index.html', encoding='utf-8').read(); assert ix.count('const HOME = "";') == 1  # 이 계정에서는 클로드 앱에서 클로드 목소리가 나오지 않아(12/31) 크롬에서 듣게 이어 준다. 그때 복사해 줄 이 앱의 주소
+open(O + 'index.html', 'w', encoding='utf-8').write(ix.replace('const HOME = "";', 'const HOME = "https://claude.ai/artifact/Ap1SbGrqB48JKyswveRDri";'))
 six = json.load(open('tools/gospels/assets.json')); ap1 = json.load(open('tools/gospels/assets-Ap1Sb.json')); rm = {six[p]: ap1[p] for p in six if p in ap1}  # 지금 쓰는데 주소가 없는 그림이 있으면 아래에서 멈춘다
 CA = 'tools/gospels/cast_assets-Ap1Sb.json'; cast = json.load(open(CA)) if os.path.exists(CA) else None; CUT = re.compile(r'"cast": \{[^{}]*\},?\s*')  # ‘영화처럼’: 이 저장소에 소리가 올라와 주소표가 생길 때까지 뺀다
 TL = {b: open(S + f'tl/{b}.json', encoding='utf-8').read().strip() for b in NC}; ref = set(); cr = {a: cast[b][c] for b, x in json.load(open('tools/gospels/cast_assets.json')).items() for c, a in x.items()} if cast else {}; VOICE = re.compile(r'"voice":\s*\{[^{}]*\}'); n = 0

@@ -136,7 +136,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 @media (hover:hover){.me-fold > summary:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}}
 .me-fold > summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px;opacity:1}
 .bible summary{list-style:none;cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:12px 0;font-family:var(--ui);line-height:1.45}
-[data-mute] :is(#listen,.pt-ls,.pt-l0){display:none}
+[data-mute]:not([data-web]) #listen,[data-mute] :is(.pt-ls,.pt-l0,.ls-out),:root:not([data-web]) .ls-out{display:none}
 .bt-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--gold-t);color:var(--gold);border:1px solid var(--rule);border-color:color-mix(in srgb,var(--gold) 35%,transparent);font-size:1rem;transition:border-color .15s ease}  /* 책장과 어울리는 금박 빛(짙은 초록이 눈에 거슬린다는 사용자 요청) */
 .bible summary:hover .bt-btn{border-color:var(--gold)}
 .bt-btn svg{width:18px;height:18px;flex:none}
@@ -426,6 +426,11 @@ html:not([data-ear]) .ear{display:none}
 @media (prefers-reduced-motion: reduce){.vw-box{animation:none}}
 html[data-up~="vw"],html[data-up~="vw"] body{overflow:hidden}
 .ask-new:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* 다른 데서 나중에 읽던 곳으로 가는 단추(12/31, HERE의 offer) */
+.here-go{all:unset;box-sizing:border-box;position:fixed;z-index:44;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 132px);min-height:46px;display:grid;place-items:center;padding:8px 20px;border-radius:999px;background:var(--ink);color:var(--paper);font-family:var(--ui);font-size:.9375rem;line-height:1.35;text-align:center;text-wrap:balance;box-shadow:0 10px 24px -12px var(--shadow);cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.here-go[hidden]{display:none}
+.here-go:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+html[data-up~="lb"] .here-go{bottom:calc(76px + env(safe-area-inset-bottom))}
 /* AI 질문으로 돌아가는 단추(12/22 사용자 요청: “성경 ai 질문 창 닫고 본문 읽을 때에 깜박이지 않게 다시 질문으로 돌아갈 수 있으며 스크롤 내릴 때도 고정된 위치에서 볼 수 있는
    버튼 하나 만들어줘. 읽는데 지장가지 않게”). 창을 한 번이라도 열었다 접으면 화면 오른쪽 아래 같은 자리에 늘 있다. 나타나거나 사라지는 움직임도, 깜박임도 없다 */
 .ask-back{all:unset;box-sizing:border-box;position:fixed;z-index:45;right:max(8px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid var(--rule);border-color:color-mix(in srgb,var(--gold) 40%,transparent);background:var(--paper);color:var(--gold);box-shadow:0 6px 16px -10px var(--shadow);cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}  /* 휴대폰: 글 오른쪽 여백에 거의 다 들어가 글을 가리지 않는 크기와 자리 */
@@ -442,13 +447,32 @@ html[data-up~="ask-back"] .toast{bottom:calc(76px + env(safe-area-inset-bottom))
 .listen{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;max-width:460px;margin-top:4px;padding:9px 16px 9px 9px;border:1px solid var(--rule);border-color:color-mix(in srgb,var(--lake) 26%,transparent);border-radius:999px;background:var(--lake-t);color:var(--ink);font-family:var(--ui);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .listen:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
 @media (hover:hover){.listen:hover{border-color:var(--lake)}}
-.pt-ls{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;padding:8px 15px 8px 11px;border-radius:999px;border:1px solid var(--rule);color:var(--ink-2);font-family:var(--ui);font-size:.9375rem;line-height:1.45;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}  /* 요점마다: 그 요점부터 듣기. 색 없이 테두리만(읽을 때 눈에 덜 띄게) */
-.pt-ls svg{width:15px;height:15px;flex:none;color:var(--lake)}
+.pt-ls,.ls-out{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;padding:8px 15px 8px 11px;border-radius:999px;border:1px solid var(--rule);color:var(--ink-2);font-family:var(--ui);font-size:.9375rem;line-height:1.45;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}  /* 요점마다: 그 요점부터 듣기. 색 없이 테두리만(읽을 때 눈에 덜 띄게) */
+:is(.pt-ls,.ls-out) svg{width:15px;height:15px;flex:none;color:var(--lake)}
 .ls-alt{margin:10px 0 0 4px}
 .ls-alt b{font-weight:600;color:var(--ink)}
+.ls-out{justify-self:start;margin:10px 0 2px 4px}.ls-out b{font-weight:600;color:var(--ink)}
+/* 클로드 앱 안에서는 클로드 목소리가 없어 크롬에서 듣게 이어 주는 창(12/31 지메일 계정 사용자: “클로드 목소리 쓸 수 있게”). data-web: 그런 화면 */
+.wb{box-sizing:border-box;width:min(400px,calc(100vw - 28px));max-height:calc(100dvh - 28px);margin:auto;padding:0;border:1px solid var(--rule);border-radius:20px;background:var(--paper) var(--grain);color:var(--ink);font-family:var(--ui);box-shadow:0 30px 70px -30px rgba(0,0,0,.5);overflow:auto;overscroll-behavior:contain}
+.wb::backdrop{background:rgba(28,22,12,.42)}
+.wb-in{display:grid;gap:14px;padding:22px 20px 16px}
+.wb h2{font-family:var(--display);font-weight:400;font-size:1.375rem;line-height:1.35}
+.wb p,.wb li{font-size:1rem;line-height:1.6}
+.wb ol{display:grid;gap:8px;margin:0;padding-left:1.5em}
+.wb li::marker{color:var(--lake)}
+.wb .wb-s{font-size:.875rem;line-height:1.6;color:var(--ink-2)}
+.wb .wb-u{padding:10px 12px;border-radius:10px;background:var(--lake-t);font-size:.875rem;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.wb button{all:unset;box-sizing:border-box;min-height:48px;padding:10px 18px;border-radius:999px;font-size:1rem;line-height:1.4;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.wb .wb-c{background:var(--lake);color:var(--paper)}
+.wb .wb-x{color:var(--ink-2)}
+.wb button:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
+.wb [hidden]{display:none}
+.lb .lb-web{display:none;width:auto;height:auto;min-height:42px;margin-top:8px;padding:8px 16px;border-radius:999px;background:var(--lake);color:var(--paper);font-size:.9375rem;line-height:1.35}
+[data-web] .lb .lb-web{display:grid}
+.lb-web + div{margin-top:12px}
 .bible[open] .pt-ls{padding:6px 13px 6px 9px}
-.pt-ls:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
-@media (hover:hover){.pt-ls:hover{border-color:var(--lake);color:var(--ink)}}
+:is(.pt-ls,.ls-out):focus-visible{outline:2px solid var(--lake);outline-offset:2px}
+@media (hover:hover){:is(.pt-ls,.ls-out):hover{border-color:var(--lake);color:var(--ink)}}
 .ls-ic{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--lake);color:var(--paper)}
 .ls-ic svg{width:22px;height:22px}
 .ls-t{display:grid;gap:2px;min-width:0}
@@ -696,6 +720,7 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
   <button type="button" role="menuitem" data-act="ask">AI 질문</button>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<button type="button" class="here-go" id="here-go" hidden></button>
 <button type="button" class="ask-back" id="ask-back" aria-label="AI 질문 창으로 돌아가기" hidden><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 4.6h16A2.9 2.9 0 0 1 24.9 7.5v10A2.9 2.9 0 0 1 22 20.4h-8.2L9 24.2v-3.8H6a2.9 2.9 0 0 1-2.9-2.9v-10A2.9 2.9 0 0 1 6 4.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><text x="14" y="16.2" text-anchor="middle" fill="currentColor">AI</text></svg></button>
 <div class="sky" id="sky" aria-hidden="true"><i></i><i></i></div>
 <div class="veil" id="veil" aria-hidden="true" hidden><i></i><i></i></div>
@@ -705,6 +730,7 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
     <p id="lb-h0">읽는 목소리</p>
     <div class="lb-seg" id="lb-who" role="group" aria-labelledby="lb-h0"><button type="button" data-k="cl">클로드</button><button type="button" data-k="so">소희</button><button type="button" data-k="ca" hidden>영화처럼</button></div>
     <p class="lb-tip" id="lb-tip"></p>
+    <button type="button" class="lb-web" id="lb-web">크롬에서 듣는 방법</button>
     <div id="lb-stage" hidden>
     <p id="lb-h4">소리 크기</p>
     <div class="lb-sl" id="lb-vol" role="group" aria-labelledby="lb-h4">
@@ -737,6 +763,15 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
   <button type="button" class="lb-mic" id="lb-mic" aria-label="멈추고 말로 묻기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.7" y="2.8" width="6.6" height="11.4" rx="3.3"/><path d="M5.4 11.2a6.6 6.6 0 0 0 13.2 0M12 17.8v3.4"/></svg></button>
   <button type="button" class="lb-x" id="lb-x" aria-label="듣기 끝내기">×</button>
 </div>
+<dialog class="wb" id="wb" aria-labelledby="wb-h"><div class="wb-in">
+  <h2 id="wb-h">클로드 목소리는 크롬에서 나와요</h2>
+  <p>지금은 클로드 앱 안에서 클로드 목소리가 나오지 않아요. 같은 휴대폰의 크롬으로 열면 들을 수 있어요.</p>
+  <ol><li>아래 ‘주소 복사’를 눌러요.</li><li>크롬을 열고 맨 위 주소창에 붙여 넣어요.</li><li>읽던 곳이 열리면 듣기 단추를 눌러요.</li></ol>
+  <button type="button" class="wb-c" id="wb-c">주소 복사</button>
+  <p class="wb-u" id="wb-u" hidden></p>
+  <p class="wb-s">크롬에서도 지금 쓰는 클로드 계정으로 로그인되어 있어야 해요. 한 번 연 다음 크롬의 ⋮ 메뉴에서 ‘홈 화면에 추가’(바로가기)를 해 두면 다음부터는 바로 열려요.</p>
+  <button type="button" class="wb-x" id="wb-x">닫기</button>
+</div></dialog>
 <div class="lb-cap"><p class="lb-sp" id="lb-sp" hidden></p><p class="lb-sc" id="lb-sc" hidden></p></div>
 <section class="tk" id="tk" role="dialog" aria-labelledby="tk-h" tabindex="-1" hidden>
   <header class="tk-head"><h2 id="tk-h">말로 묻기</h2><button type="button" class="tk-x" id="tk-x" aria-label="말로 묻기 닫기">×</button></header>
@@ -1020,11 +1055,12 @@ function pointHTML(n, p, i, prev){
 
 // 듣기(12/22): 소리가 있는 장에만. 장 제목 아래의 카드와 요점마다의 작은 단추. 카드의 글은 맨 끝 스크립트의 card()가 ‘이어 듣기’로 바꾸기도 한다
 const LS_IC = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.9.9 0 0 0 1.37.77l11-6.8a.9.9 0 0 0 0-1.54l-11-6.8A.9.9 0 0 0 8 5.2z"/></svg>`;
+const WEB_IC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18L18 6M8.5 6H18v9.5"/></svg>`;  // 이 앱 밖(크롬)에서
 const PAUSE_IC = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>`;
 function canListen(n){ return !!(book.voice && book.voice[n]) && location.protocol !== "file:" && !/\.github\.io$/.test(location.hostname); }  // 소리 파일은 아티팩트에만 있다(내려받은 파일이나 GitHub에는 없다)
 function listenCard(n){
   if (!canListen(n)) return "";
-  return `<button type="button" class="listen" id="listen"><span class="ls-ic">${LS_IC}</span><span class="ls-t"><span class="ls-k">듣기</span><span class="ls-s">쉬운 번역 · 약 ${Math.max(1, Math.round(book.voice[n] / 60))}분</span></span></button>${book.cast ? `<button type="button" class="pt-ls ls-alt" id="ls-alt">${LS_IC}<span></span></button>` : ""}`;  // ls-alt: 등장인물마다 다른 목소리가 있는 책에서 다른 목소리로 바로 듣는 단추(글은 card()가 쓴다)
+  return `<button type="button" class="listen" id="listen"><span class="ls-ic">${LS_IC}</span><span class="ls-t"><span class="ls-k">듣기</span><span class="ls-s">쉬운 번역 · 약 ${Math.max(1, Math.round(book.voice[n] / 60))}분</span></span></button>${book.cast ? `<button type="button" class="pt-ls ls-alt" id="ls-alt">${LS_IC}<span></span></button>` : ""}<button type="button" class="ls-out" id="ls-web">${WEB_IC}<span><b>클로드 목소리</b>는 크롬에서 듣기</span></button>`;  // ls-alt: 등장인물마다 다른 목소리가 있는 책에서 다른 목소리로 바로 듣는 단추(글은 card()가 쓴다)
 }
 
 function render(n, e){
@@ -1082,13 +1118,13 @@ async function select(n, scroll){
   const b = book; cur = n;
   document.dispatchEvent(new Event("gospels:chapter"));  // 눌러 고른 절들을 푼다
   [...tabs.children].forEach(t => t.setAttribute("aria-current", +t.dataset.n === n ? "true" : "false"));
-  store.set("gospels.last", {b: b.id, n});
   if (scroll === true) panel.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block: "start"});
   if (!cache[b.id + n]) panel.innerHTML = `<p class="state">${b.name} ${n}${U(b)}을 불러오는 중…</p>`;
   try {
     const e = await loadChapter(b.id, n);
     if (book === b && cur === n) {
       render(n, e);
+      if (scroll && scroll.b) HERE.show(scroll);  // 읽던 자리로(HERE)
       const first = scroll === "first" && $("reader");  // 다음 화는 진행 막대와 화 선택이 있는 카드 맨 위부터 보이게(사용자 요청)
       if (first) {
         const go = () => { try { first.scrollIntoView({behavior: "instant", block: "start"}); } catch (_) { first.scrollIntoView(true); } };  // 긴 페이지를 훑어 내려가지 않고 바로 첫 요점으로
@@ -1113,11 +1149,86 @@ function route(){
 }
 window.addEventListener("hashchange", route);
 $("top-btn").addEventListener("click", () => scrollTo({top: 0}));
-if (!route()) {
-  const last = store.get("gospels.last", null);
-  setBook(last && byId[last.b] ? last.b : "mrk");
-  openFirst(false);
-}
+
+/* 읽던 곳(12/31 지메일 계정 사용자: “성경 앱에서 내가 최근 읽은 페이지를 저장해서 나중에 앱 다시 열 때에 그 페이지 볼 수 있게 해줘”).
+   전에는 책만 기억하고, 장은 ‘다 읽음’으로 표시하지 않은 첫 장으로 열었다. 이제 읽던 장의 읽던 자리로 연다.
+   적는 것: 책 b와 장 n, 화면 위에서 ⅓ 되는 줄에 걸린 덩이(p: 몇째 요점. 0은 장 머리, 맨 뒤는 장 마무리. i: 그 안의 몇째 덩이), 그 덩이가 화면 위에서 떨어진 만큼 y(px), 화면 너비 w, 펼쳐 둔 것들 o, 때 at.
+   이 기기와, 앱에서는 나만 보는 칸(data/users/<내 id>/last)에도 적는다. 그래서 휴대폰의 클로드 앱과 크롬이 같은 자리를 이어 쓴다.
+   손을 대기 전에는 아무것도 적지 않는다: 열기만 한 화면이 다른 기기에서 읽던 곳을 덮지 않게 */
+const HERE = (() => {
+  const KEY = "gospels.last", goBtn = $("here-go"), wait = ms => new Promise(r => setTimeout(r, ms)), int = v => Number.isFinite(v) ? Math.round(v) : 0;
+  let here = null, touched = false, ready = false, still = 0, top = 0, settle = 0, asked = 0;  // here: 마지막으로 적었거나 연 자리. ready: 처음 열기가 끝났다. still: 이때까지의 스크롤은 우리가 옮긴 것. asked: ‘이어 읽기’ 단추를 지울 때
+  let ref = null, sure = false, dirty = false, busy = false, sent = 0, later = 0;             // ref: 나만 보는 칸. sure: 그 칸을 한 번 읽어 보았다(그 전에는 덮어쓰지 않는다)
+  const clean = x => { const b = x && byId[x.b]; return b && isReady(b, x.n) ? { b: b.id, n: +x.n, p: Number.isInteger(x.p) ? x.p : -1, i: int(x.i), y: int(x.y), w: int(x.w), o: Array.isArray(x.o) ? x.o.filter(Number.isInteger).slice(0, 400) : [], at: Math.min(int(x.at), Date.now()) } : null; };
+  const same = (a, b) => !!a && !!b && ["b", "n", "p", "i"].every(k => a[k] === b[k]) && Math.abs(a.y - b.y) < 8 && String(a.o) === String(b.o);
+  const rows = () => [[$("reader"), ...panel.querySelectorAll(".ep-head, .toc")], ...[...panel.querySelectorAll(".pt")].map(t => [...t.querySelectorAll(".pt-head, .vq, .d, summary, .me, .bt sup, .bt-foot")]), [...panel.querySelectorAll(".close, .ep-foot")]];
+  const folds = () => [...panel.querySelectorAll("details")], open = e => { const d = e.closest("details"); return !d || d.open || e.tagName === "SUMMARY"; };
+  function spot(){  // 지금 화면의 자리
+    const x = { b: book.id, n: cur, p: -1, i: 0, y: 0, w: innerWidth, o: folds().flatMap((d, k) => d.open ? [k] : []) }, line = innerHeight / 3;
+    rows().forEach((r, p) => r.forEach((e, i) => { if (!open(e)) return; const y = Math.round(e.getBoundingClientRect().top); if (y <= line) Object.assign(x, { p, i, y }); })); return x;
+  }
+  function show(x, again){  // 그 자리로. 화면 너비가 다른 기기에서 적은 자리면 그 덩이의 처음을 화면 위쪽에 둔다
+    folds().forEach((d, k) => { if (x.o.includes(k)) d.open = true; }); if (x.p < 0) return;
+    const r = rows(), e = (r[x.p] || [])[x.i] || (r[x.p] || [])[0] || r[0][0], y = Math.abs(x.w - innerWidth) > 40 ? Math.max(x.y, 16) : x.y;
+    still = performance.now() + 400; scrollTo({ top: scrollY + e.getBoundingClientRect().top - y, behavior: "instant" }); top = scrollY;
+    if (!again && document.fonts) document.fonts.ready.then(() => { if (!touched && here === x && book.id === x.b && cur === x.n) show(x, true); });  // 글꼴이 늦게 와서 줄이 밀려도
+  }
+  const name = x => `${byId[x.b].name} ${x.n}${U(byId[x.b])}`;
+  async function jump(x){  // 그 장을 열고 그 자리로
+    hide(); here = x; store.set(KEY, x); ready = false; if (!book || book.id !== x.b) setBook(x.b); await select(x.n, x);
+    ready = true; clearTimeout(settle); settle = setTimeout(keep, 500); if (x.p >= 0 && book.id === x.b && cur === x.n && panel.querySelector(".ep-head")) tell(`읽던 곳이에요 · ${name(x)}`);
+  }
+  function tell(m){ const t = $("toast"); t.textContent = m; t.classList.remove("cue"); t.hidden = false; clearTimeout(EAR.t); EAR.t = setTimeout(() => { t.hidden = true; }, 2600); }
+  function hide(){ clearTimeout(asked); asked = 0; goBtn.hidden = true; }
+  function offer(x){ hide(); goBtn.textContent = `${name(x)}에서 이어 읽기`; goBtn.onclick = () => jump({ ...x, at: Date.now() }).then(() => { dirty = true; keep(); }); goBtn.hidden = false; asked = setTimeout(() => { hide(); send(); }, 15000); }  // 다른 기기나 앱에서 나중에 읽던 곳: 이미 읽고 있으면 끌고 가지 않고 단추로 묻는다
+
+  function keep(){  // 지금 자리를 적는다
+    clearTimeout(settle); if (!touched || !ready || !book || !cur) return;
+    if (!panel.querySelector(".ep-head") && here && here.b === book.id && here.n === cur) return;  // 장을 불러오지 못한 화면이 읽던 자리를 지우지 않게
+    const x = spot(); if (x.p < 0 && here && here.p >= 0 && here.b === x.b && here.n === x.n) return send();  // 책을 고르러 맨 위로 올라간 것은 읽던 자리를 바꾸지 않는다
+    if (!same(x, here)){ here = { ...x, at: Date.now() }; store.set(KEY, here); dirty = true; } send();
+  }
+  function send(now){  // 나만 보는 칸에: 바뀐 지 2초 뒤, 8초에 한 번까지, 한 번에 하나씩
+    if (!dirty || !ref || !sure || asked || busy || !here) return;
+    if (!now){ later = later || setTimeout(() => { later = 0; send(true); }, Math.max(2000, sent + 8000 - Date.now())); return; }
+    clearTimeout(later); later = 0; busy = true; dirty = false; sent = Date.now();
+    ref.set({ v: 1, ...here }).catch(e => { dirty = true; if (!/^(unavailable|resource_exhausted)$/.test(e && e.code)) ref = null; }).finally(() => { busy = false; send(); });
+  }
+  const link = (async () => { try {
+    if (!window.claude || typeof window.claude.use !== "function") return;
+    const [d, u] = await Promise.all(["db", "user"].map(k => window.claude.use(k).catch(() => null))), id = d && u ? await u.id() : null;
+    if (id && (u.can ? await u.can("data.write") : null) !== false) ref = d.doc(`data/users/${id}/last`);  // 이 계정 밖의 사람은 적을 수 없다(그 사람의 기기에만 남는다)
+  } catch (_) {} })();
+  const read = () => new Promise(ok => {  // 나만 보는 칸의 자리. null: 적힌 것이 없다, undefined: 알 수 없다. 전에 받아 둔 사본(fromCache)은 믿지 않고 저장소의 답을 기다린다
+    let off = null, end = v => { end = () => {}; clearTimeout(t); setTimeout(() => off && off()); ok(v); }; const t = setTimeout(() => end(), 10000);
+    try { off = ref.onSnapshot(s => { if (!s.metadata || !s.metadata.fromCache) end(s.exists ? clean(s.data()) : null); }, () => end()); } catch (_) { end(); }
+  });
+  const newer = (x, base) => !!x && x.at > base && !same(x, here);  // base: 이 화면에서 마지막으로 읽은 때(이제 막 손댄 것은 치지 않는다)
+
+  try { history.scrollRestoration = "manual"; } catch (_) {}  // 새로 고칠 때 브라우저가 옮기는 자리와 다투지 않게
+  for (const ev of ["pointerdown", "touchstart", "wheel", "keydown"]) addEventListener(ev, () => { touched = true; }, { capture: true, passive: true, once: true });
+  addEventListener("scroll", () => { if (performance.now() < still) top = scrollY; else if (Math.abs(scrollY - top) > innerHeight) touched = true; clearTimeout(settle); settle = setTimeout(keep, 400); }, { passive: true });  // 스크롤 막대를 끈 것도 손댄 것이다
+  document.addEventListener("gospels:chapter", () => { still = performance.now() + 2500; hide(); clearTimeout(settle); settle = setTimeout(keep, 400); });  // 장을 열면서 그 장으로 옮겨 가는 것은 손댄 것이 아니다
+  panel.addEventListener("toggle", () => { clearTimeout(settle); settle = setTimeout(keep, 400); }, true);
+  addEventListener("pagehide", () => { keep(); send(true); });
+  let away = 0; document.addEventListener("visibilitychange", () => {
+    if (document.hidden){ away = Date.now(); keep(); send(true); }
+    else if (ref && sure && away && Date.now() - away > 30000){ const base = here ? here.at : 0; read().then(x => { if (newer(x, base)) offer(x); }); }  // 켜 둔 채 다른 데서 읽고 돌아온 화면
+  });
+
+  async function start(){  // 주소에 책이 없을 때: 읽던 곳으로 연다
+    const mine = clean(store.get(KEY, null)), base = mine ? mine.at : 0, far = link.then(() => ref ? read() : null);
+    if (mine) await jump(mine);
+    else {  // 이 기기에 적힌 것이 없으면 나만 보는 칸의 답을 2.5초까지 기다린다
+      setBook("mrk"); if (window.claude) panel.innerHTML = `<p class="state">읽던 곳을 찾는 중…</p>`;
+      const x = window.claude ? await Promise.race([far, wait(2500)]) : null; if (!cur && x) await jump(x); else if (!cur) openFirst(false);
+    }
+    ready = true; const t = performance.now(), x = await far; sure = true; if (newer(x, base)) touched || performance.now() - t > 4000 ? offer(x) : await jump(x); send();  // 답이 늦으면 손대지 않았어도 이미 읽고 있을 수 있다
+  }
+  function from(){ ready = true; link.then(() => { sure = true; send(); }); }  // 주소에 적힌 책과 장으로 열었을 때
+  return { show, start, from, flush(){ keep(); send(true); } };
+})();
+if (route()) HERE.from(); else HERE.start().catch(() => { if (!cur){ setBook("mrk"); openFirst(false); } });
 </script>
 <script>
 /* Claude에게 묻기(사용자 요청). 글을 고르거나(휴대폰은 길게 눌러, 컴퓨터는 드래그나 오른쪽 클릭) 맨 위와 화 맨 아래의 ‘AI에게 물어보기’ 단추로 묻는다.
@@ -2838,11 +2949,12 @@ if (!route()) {
   async function copyText(t){
     try { await navigator.clipboard.writeText(t); return true; } catch (_) {}
     const s = getSelection(), keep = s.rangeCount ? s.getRangeAt(0).cloneRange() : null, ta = document.createElement("textarea");
-    ta.value = t; ta.readOnly = true; ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0"; document.body.append(ta);
+    ta.value = t; ta.readOnly = true; ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0"; (document.querySelector("dialog[open]") || document.body).append(ta);
     let ok = false; try { ta.select(); ok = document.execCommand("copy"); } catch (_) {}
     ta.remove(); if (keep){ s.removeAllRanges(); s.addRange(keep); }
     return ok;
   }
+  EAR.copy = copyText;
   function toast(msg, ms = 1800){ toastEl.textContent = msg; toastEl.classList.remove("cue"); toastEl.hidden = false; clearTimeout(EAR.t); EAR.t = setTimeout(() => { toastEl.hidden = true; }, ms); }
   async function copySel(info){  // ‘본문 (마가복음 15:2)’ 꼴로 복사해 구글이나 Claude에 바로 붙여 넣게(사용자 요청)
     if (!info) return;
@@ -3328,6 +3440,7 @@ const STAGE = (() => {
   //   큰 장면의 앞뒤에서는(연출표의 쉼, 1초 넘는 것만) 줄을 나누고 그만큼 더 쉬어 달라고 한다(문장의 rest). 그 사이에 배경 소리가 살아난다.
   //   요점이 바뀌는 곳에서는 늘 줄을 나누고 0.7초를 더 쉬어 달라고 한다(gapBeforeMs). 화면을 넘기는 동안 말이 앞서 가지 않게. 이것을 모르는 기기는 그냥 읽고, 받아 주지 않으면(airy) 빼고 다시 맡긴다.
   // 자리(currentTime)는 늘 소희의 때로 말하고 소리 칸(Audio)과 같은 이름으로 움직여서, 나머지 코드는 목소리가 바뀌어도 거의 그대로다. 앞뒤로 옮기기는 없어서 옮긴 자리가 든 문장의 처음부터 다시 읽는다
+  const HOME = "";  // 이 앱의 주소. 휴대폰의 클로드 앱에서 클로드 목소리가 나오지 않는 계정의 앱에서만 채운다(Ap1Sb는 tools/ap1sb/stage.py가 넣는다). 비어 있으면 크롬에서 듣는 안내를 하지 않는다
   const tts = (() => {
     const E = new EventTarget(), emit = n => E.dispatchEvent(new Event(n)), VOICE = "airy", HOLD = 500, GAP = 700, W = new Trail(), TOUCH = navigator.maxTouchPoints > 0, APP = TOUCH && /; wv\)/.test(navigator.userAgent);  // APP: 안드로이드 앱 안의 화면. VOICE: ‘밝음’(12/24 지메일 계정 사용자: “클로드 목소리 밝음으로 바꿔줘”. 네이버 계정의 앱은 ‘또렷함’ glassy). 여성으로 알려진 이름이다. 대지 않으면 남성으로 알려진 buttery로 읽을 수 있다. HOLD: 이만큼 때를 알려 주지 않으면 소리가 멈춘 것으로 본다. GAP: 요점과 요점 사이에 더 쉬는 때(ms). W: 듣는 줄에서의 자리
     let T = null, s = "idle", on = false, seq = 0, left = 0, sent = 0, base = 0, rest = 0, no = null, begun = false, born = 0, timer = 0, tail = 0, B = [], src = "", p = 1, airy = true;  // s: 기기가 알려 준 모습. B: 맡긴 줄들 { a–z: 문장의 범위, S: 문장 길이의 합, say: 글, key: known의 이름, gap: 앞에서 더 쉰다 }. sent: 여기 앞 문장까지 맡겼다. left: 맡기고 다 듣지 못한 묶음. rest: 이때까지는 더 맡기지 않는다
@@ -3450,6 +3563,8 @@ const STAGE = (() => {
       T = t; self.known = true; self.ok = !!t; if (t){ t.onLine(e => hear({ id: e.id, line: e.line, ms: 0 })); t.onPosition(hear); if (t.onSound) t.onSound(e => { if (e.drawn) self.told = true; self.drawn = !!e.drawn; self.lit = !!e.on; corner(); if (self.lit || self.drawn) nudge(); }); t.onState(({ state }) => { if (lent){ if (state !== "idle") lent.f.state(state); return; } if (state === "idle" || (state === "speaking" && !on)) return; const n = now(); W.stop(); if (state === "speaking" && s !== "speaking") since = mt = n; else if (s === "speaking" && state !== "speaking") took += (n - since) * p; s = state; emit("playing"); }); }
       setTimeout(() => { setFace(); card(); EAR.ok = !!t; root.toggleAttribute("data-ear", !!t); }); return t;
     });
+    // 크롬에서 들으라고 이어 줄 화면인지(12/31): 클로드 안드로이드 앱 안이고, 클로드 목소리가 없고, 이 앱의 주인일 때. 같은 휴대폰에서 재어 보니 앱에서는 null이고 크롬에서는 소리가 났다. 밖의 사람에게는 크롬에서도 나오지 않으므로 말하지 않는다
+    self.toWeb = asked.then(async t => { if (t || !HOME || !/\bClaudeAndroid\//.test(navigator.userAgent)) return false; try { const u = await window.claude.use("user"); self.web = !!u && await u.isOwner(); } catch (_) {} root.toggleAttribute("data-web", !!self.web); setFace(); card(); return !!self.web; });
     return self;
   })();
  // AI의 답을 읽을 때 쓰는 것들
@@ -3479,6 +3594,7 @@ const STAGE = (() => {
     const el = document.getElementById("listen"); if (!el) return;
     const live = V && V.b === book.id && V.n === cur && st !== "load", run = live && st === "play", k = live ? voice() : mine(book.id), t = live ? pos() : spot(book.id, cur, k), s = (k === "ca" ? book.cast : book.voice)[cur], more = t > 8, by = NAME[k];
     { const ic = el.querySelector(".ls-ic"), x = run ? "play" : ""; if ((ic.dataset.s || "") !== x){ ic.dataset.s = x; ic.innerHTML = run ? PAUSE_IC : LS_IC; } }
+    if (tts.web && solo(book.id)){ const ic = el.querySelector(".ls-ic"); if (ic.dataset.s !== "web"){ ic.dataset.s = "web"; ic.innerHTML = WEB_IC; } el.querySelector(".ls-k").textContent = "크롬에서 듣기"; el.querySelector(".ls-s").textContent = `클로드 목소리 · 약 ${Math.max(1, Math.round(book.voice[cur] / 60))}분`; return; }
     el.querySelector(".ls-k").textContent = run ? "멈추기" : more ? "이어 듣기" : k === "cl" && !tts.known ? "듣기" : by + "로 듣기";
     const al = document.getElementById("ls-alt"); if (al){ const o = k !== "ca" ? "ca" : tts.known && !tts.ok ? "so" : "cl"; if (al.dataset.k !== o){ al.dataset.k = o; const x = al.lastElementChild, h = document.createElement("b"); h.textContent = o === "ca" ? "영화처럼 듣기" : NAME[o] + "로 듣기"; x.replaceChildren(h, o === "ca" ? " · 등장인물마다 다른 목소리" : ""); } }
     el.querySelector(".ls-s").textContent = run ? by + "로 읽는 중" : more ? `${mmss(t)}부터 · ${by}` : `쉬운 번역 · 약 ${Math.max(1, Math.round(s / 60))}분`;
@@ -3491,10 +3607,10 @@ const STAGE = (() => {
     wipe(); lb.hidden = false; setFace();
     try {
       const w = mine(b), [all, cl, ca] = await Promise.all([solo(b) ? null : times(b), w === "cl" ? tts.get(9000) : null, w === "ca" ? takesOf(b) : null, STAGE.get(b)]); if (my !== job) return;
-      if (!cl && solo(b)){ quit(true); say("지금 보는 화면에서는 클로드 목소리가 나오지 않아요. 이 책은 클로드 목소리로만 들을 수 있어요.", 7000); return; }
+      if (!cl && solo(b)){ const web = await tts.toWeb; if (my !== job) return; quit(true); if (web) byWeb(); else say("지금 보는 화면에서는 클로드 목소리가 나오지 않아요. 이 책은 클로드 목소리로만 들을 수 있어요.", 7000); return; }
       const d0 = all ? all[n] : reckon(b, n), d = ca ? recast(d0, ca[n]) : d0; if (ca && at) at = shift(d0, d, at);
       if (au !== (cl ? tts : file)){ if (au === tts) tts.drop(); au = cl ? tts : file; rateT(); }
-      if (who === "cl" && !cl && !told){ told = true; say("지금 보는 화면에서는 클로드 목소리가 나오지 않아서 소희 목소리로 읽어요.", 6000, true); }
+      if (who === "cl" && !cl && !told){ told = true; say(tts.web ? "클로드 목소리는 크롬에서 나와요. 여기서는 소희 목소리로 읽어요." : "지금 보는 화면에서는 클로드 목소리가 나오지 않아서 소희 목소리로 읽어요.", 6000, true); }
       map(b, n, d); types(); STAGE.set(b, n, d, cl ? 1 : ca ? 3.2 : 1.6); V.w = cl ? "cl" : ca ? "ca" : "so"; if (cl) for (const [i, sec] of STAGE.rests()){ const g = V.G[V.K[i] + 1]; if (g && !g.top && sec >= 1) g.rest = Math.min(1500, Math.round(sec * 800)); } V.base = ca && d0;
       const p = k > 0 && d.P.find(x => x[2] === k); if (p) at = Math.max(0, d.L[p[0]][2][0] / 1000 - .3);
       else if (at) at = Math.max(0, d.L[Math.max(0, d.L.findLastIndex(x => x[2][0] <= at * 1000 + 100))][2][0] / 1000 - .04);  // 멈춘 자리가 든 마디의 처음부터
@@ -3591,7 +3707,8 @@ const STAGE = (() => {
   for (const A of [file, tts]) A.addEventListener("ended", () => { if (A !== au || !V || au.src !== V.url) return; const n = next(1); keep(true); if (n && want && (follow || document.hidden)) turn(n, true); else quit(true); });  // 장이 끝나면 다음 장으로
   file.addEventListener("error", () => { if (au === file && V && au.src === V.url) broken(); });
   document.addEventListener("click", e => {
-    const l = e.target instanceof Element && e.target.closest("#listen, .pt-ls, .pt-l0"); if (!l) return;
+    const l = e.target instanceof Element && e.target.closest("#listen, .pt-ls, .pt-l0, .ls-out"); if (!l) return;
+    if (l.id === "ls-web" || (tts.web && solo(book.id))){ e.preventDefault(); byWeb(); return; }
     if (l.id === "ls-alt"){ e.preventDefault(); if (face(l.dataset.k, true) && (V ? V.b === book.id && V.n === cur : st === "load" && req && req.b === book.id && req.n === cur)) return; }  // 듣던 장이면 듣던 자리에서 목소리만 바꾼다
     e.preventDefault(); open(+l.dataset.ls || 0, !!l.dataset.new);  // 요약 줄 안의 단추라 본문이 펼쳐지지 않게
   });
@@ -3817,15 +3934,19 @@ const STAGE = (() => {
   // 표시 고르기: 막대의 ‘가’를 누르면 위로 펼쳐진다. 들으면서 바꿔 볼 수 있고, 고른 것은 이 기기에 남는다
   const lbWay = $("lb-way"), lbSet = $("lb-set"); if (!HL){ $("lb-ways").querySelector('[data-k="ink"]').remove(); $("lb-tone").remove(); }
   const mark = (i, k) => { i.querySelector(".pen")?.remove(); if (WAYS.includes(k) && i.offsetWidth) pen(i, [{ t: 0, e: 1, x: 1, x1: i.offsetWidth - 1, y: 0, h: i.offsetHeight - 4 }], k, 5).to(1e4); };  // 단추의 글에도 그 결로 그어 보여 준다
-  const setFace = () => { corner(); const by = voice(); for (const e of $("lb-who").children){ e.setAttribute("aria-pressed", e.dataset.k === by); e.hidden = (e.dataset.k === "so" && solo(book.id)) || (e.dataset.k === "ca" && !book.cast); } $("lb-tip").textContent = tts.known && !tts.ok ? "지금 보는 화면에서는 클로드 목소리가 나오지 않아요." : by === "cl" ? "그 자리에서 읽어 줘요. 화면을 끄거나 다른 앱으로 가면 멈춰요." : by === "ca" ? "등장인물마다 다른 목소리로 연기해요. 감정은 본문을 보고 짐작해서 연출한 것이에요. 화면을 꺼도 이어서 들려요." : "화면을 꺼도 이어서 들려요.";
+  const setFace = () => { corner(); const by = voice(); for (const e of $("lb-who").children){ e.setAttribute("aria-pressed", e.dataset.k === by); e.hidden = (e.dataset.k === "so" && solo(book.id)) || (e.dataset.k === "ca" && !book.cast); } $("lb-tip").textContent = tts.known && !tts.ok ? tts.web ? "클로드 앱 안에서는 클로드 목소리가 나오지 않아요. 크롬에서 열면 나와요." : "지금 보는 화면에서는 클로드 목소리가 나오지 않아요." : by === "cl" ? "그 자리에서 읽어 줘요. 화면을 끄거나 다른 앱으로 가면 멈춰요." : by === "ca" ? "등장인물마다 다른 목소리로 연기해요. 감정은 본문을 보고 짐작해서 연출한 것이에요. 화면을 꺼도 이어서 들려요." : "화면을 꺼도 이어서 들려요.";
     lb.dataset.way = way; $("lb-lead-now").textContent = lead / 1000 + "초"; if (HL) $("lb-tip3").textContent = tint === "now" ? "지금 읽는 문장만 짙고 나머지는 옅어요." : tint === "read" ? "읽는 만큼 글자가 짙어져요." : ""; for (const e of lbSet.querySelectorAll("#lb-ways button, #lb-tones button, #lb-leads button")){ e.setAttribute("aria-pressed", e.dataset.k === way || e.dataset.k === tint || +e.dataset.k === lead); if (e.firstElementChild) mark(e.firstElementChild, e.dataset.k); } mark(lbWay.firstElementChild, way); };
   const setOpen = x => { lbSet.hidden = !x; lbWay.setAttribute("aria-expanded", x); if (x){ setFace(); seeStage(); $("toast").hidden = true; } }; setFace();
   lbWay.addEventListener("click", () => setOpen(lbSet.hidden));
   function face(k, go){  // 목소리 바꾸기: 듣던 자리에서 이어서
-    if (k === "cl" && tts.known && !tts.ok) return false; const same = k === voice(); who = k; store.set("gospels.listen.voice", who); setFace(); card(); if (same) return false; if (!V){ if (st === "load" && req) load(req.b, req.n, req.at, want, req.k); return true; }
+    if (k === "cl" && tts.known && !tts.ok){ if (tts.web) byWeb(); return false; } const same = k === voice(); who = k; store.set("gospels.listen.voice", who); setFace(); card(); if (same) return false; if (!V){ if (st === "load" && req) load(req.b, req.n, req.at, want, req.k); return true; }
     const { b, n } = V, t = home(pos()), run = go || want || !au.paused; if (who !== "cl") unlock(); keep(); load(b, n, t, run); return true;
   }
   $("lb-who").addEventListener("click", e => { const k = e.target.closest("button"); if (k) face(k.dataset.k); });
+  // 크롬에서 듣는 방법: 주소를 복사해 준다. 읽던 곳을 먼저 적어 두어서(HERE) 크롬에서 그 자리로 열린다. 복사하면 여기서 읽던 소희는 멈춘다(두 목소리가 겹치지 않게)
+  const wb = $("wb"); function byWeb(){ $("wb-c").textContent = "주소 복사"; $("wb-u").hidden = true; HERE.flush(); if (!wb.open) wb.showModal(); }
+  $("lb-web").addEventListener("click", byWeb); $("wb-x").addEventListener("click", () => wb.close()); wb.addEventListener("click", e => { if (e.target === wb) wb.close(); });
+  $("wb-c").addEventListener("click", async () => { if (V && !au.paused) toggle(); HERE.flush(); const ok = await EAR.copy(HOME); $("wb-c").textContent = ok ? "복사했어요. 이제 크롬을 열어 주세요" : "복사하지 못했어요"; if (!ok){ const u = $("wb-u"); u.textContent = HOME; u.hidden = false; } });
   const level = (e, v) => { e.style.setProperty("--v", `calc(12px + (100% - 24px) * ${v / 100})`); e.nextElementSibling.textContent = v ? v + "%" : "끔"; e.setAttribute("aria-valuetext", v ? v + "퍼센트" : "끔"); };
   const seeStage = () => { $("lb-stage").hidden = !STAGE.has(book.id); $("lb-mus").hidden = !STAGE.music(book.id); $("lb-see").querySelector('[data-k="names"]').hidden = !STAGE.casts(book.id); for (const e of $("lb-vol").querySelectorAll("input")){ const v = STAGE.now[e.dataset.k]; e.value = v; level(e, v); } for (const e of $("lb-see").children) e.setAttribute("aria-pressed", STAGE.now[e.dataset.k]); }; seeStage();  // 배경 소리의 크기, 장면의 빛과 한 줄
   $("lb-see").addEventListener("click", e => { const k = e.target.closest("button"); if (!k) return; STAGE.pick(k.dataset.k, !STAGE.now[k.dataset.k]); seeStage(); });
