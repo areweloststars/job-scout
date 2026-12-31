@@ -16,9 +16,9 @@
     function next(){
       const q = Q[n], my = ++run; clearInterval(beat); clearTimeout(guard); if (!q){ Q = []; n = 0; set("idle", "completed"); return; }
       const start = () => {
-        if (my !== run) return; const u = held = new U(q.text); let t0 = 0, idle = 0; u.voice = v; u.lang = "ko-KR"; u.rate = rate;
+        if (my !== run) return; const u = held = new U(q.text), most = (q.text.length / 3 / rate + 8) * 1000; let t0 = 0, idle = 0; u.voice = v; u.lang = "ko-KR"; u.rate = rate;
         const done = () => { if (my !== run) return; n++; const c = q.c, last = !--c.left; next(); if (last) c.ok({ playedMs: 0 }); };
-        const begin = () => { if (my !== run || t0) return; clearTimeout(guard); t0 = now(); set("speaking"); tell("line", { line: n, id: q.id }); beat = setInterval(() => { if (my !== run) return; tell("position", { ms: now() - t0, line: n, id: q.id }); if (S.speaking || S.pending) idle = 0; else if (++idle > 8) done(); }, 100); };  // 다 읽고도 끝났다고 알려 주지 않는 기기가 있다. 0.8초 넘게 조용하면 끝난 것으로 본다
+        const begin = () => { if (my !== run || t0) return; clearTimeout(guard); t0 = now(); set("speaking"); tell("line", { line: n, id: q.id }); beat = setInterval(() => { if (my !== run) return; tell("position", { ms: now() - t0, line: n, id: q.id }); if (now() - t0 > most){ S.cancel(); busy = now() + 120; done(); } else if (S.speaking || S.pending) idle = 0; else if (++idle > 8) done(); }, 100); };  // 다 읽고도 끝났다고 알려 주지 않는 기기가 있다. 0.8초 넘게 조용하면 끝난 것으로 본다. 말하는 중이라고 하면서 소리가 끊긴 채 멈춰 있으면(most: 아주 느린 목소리의 두 배쯤) 다음 문장으로 넘어간다
         u.onstart = begin; u.onend = () => { begin(); done(); };
         u.onerror = e => { if (my !== run) return; const w = e && e.error; w === "interrupted" || w === "canceled" ? finish("interrupted", "stopped") : finish("unavailable", { "not-allowed": "no_gesture", "audio-busy": "busy", network: "upstream_error" }[w] || "unavailable"); };
         guard = setTimeout(() => { if (my === run && !t0) S.speaking ? begin() : finish("unavailable", "unavailable"); }, 5000);  // 시작했다고 알려 주지 않는 기기
