@@ -37,7 +37,7 @@ PTS = [
        d="예수는 저주하는 자를 축복하고 모욕하는 자를 위하여 기도하라고 하십니다. 한쪽 뺨을 치는 사람에게 다른 쪽 뺨도 돌려 대고, 달라는 사람에게 주라고 하십니다. ‘남에게 대접을 받고자 하는대로 너희도 남을 대접하라’ 하시고, 자기를 사랑하는 사람만 사랑하는 것은 죄인들도 한다고 하십니다. 원수를 사랑하면 지극히 높으신 분의 자녀가 될 것이니, 그분은 은혜를 모르는 사람과 악한 사람에게도 친절하시다는 것입니다. 그리고 ‘너희 아버지의 자비하심 같이 너희도 자비하라’ 하십니다.",
        me="‘아무 것도 바라지 말고 빌리라’는 말씀을 읽으며, 되돌려 받기를 바라지 않고 베풀 수 있는 일은 무엇인가요?",
        img="images/luk/06-5.jpg",
-       cap="작가 미상, 〈검은 비단 외투〉(1845–55년쯤). 물결무늬 비단에 솜을 두어 지은 겉옷입니다. 6:29는 ‘네 겉옷을 빼앗는 자에게 속옷도 금하지 말라’라고 합니다.",
+       cap="만든 이 모름, 〈검은 비단 외투〉(1845–55년쯤). 물결무늬 비단에 솜을 두어 지은 겉옷입니다. 6:29는 ‘네 겉옷을 빼앗는 자에게 속옷도 금하지 말라’라고 합니다.",
        credit=("https://www.rijksmuseum.nl/en/collection/BK-15298", "퍼블릭 도메인(레이크스미술관, CC0)")),
   dict(r="6:37–42", t="티와 들보",
        q=("6:41", "어찌하여 형제의 눈 속에 있는 티는 보고 네 눈 속에 있는 들보는 깨닫지 못하느냐"),
@@ -51,7 +51,7 @@ PTS = [
        me="‘내 말을 듣고 행하는 자’라는 말씀에 비추어 보면, 내가 듣고도 아직 행하지 않은 말씀은 무엇인가요?",
        img="images/luk/06-7.jpg",
        src="url:https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Het_huis_op_de_rots_Vierentwintig_sc%C3%A8nes_uit_het_Nieuwe_Testament_%28serietitel%29%2C_RP-P-OB-44.079.jpg/960px-Het_huis_op_de_rots_Vierentwintig_sc%C3%A8nes_uit_het_Nieuwe_Testament_%28serietitel%29%2C_RP-P-OB-44.079.jpg",
-       cap="작자 미상(얀 라위컨의 판화를 본뜸), 〈반석 위의 집〉(1681–1762, 에칭). 폭풍과 큰물 속에서도 바위 위의 집은 서 있고, 멀리 무너지는 집이 보입니다.",
+       cap="만든 이 모름(얀 라위컨의 판화를 본뜸), 〈반석 위의 집〉(1681–1762, 에칭). 폭풍과 큰물 속에서도 바위 위의 집은 서 있고, 멀리 무너지는 집이 보입니다.",
        credit=("https://commons.wikimedia.org/wiki/File:Het_huis_op_de_rots_Vierentwintig_scènes_uit_het_Nieuwe_Testament_(serietitel),_RP-P-OB-44.079.jpg", "퍼블릭 도메인(Rijksmuseum, CC0)")),
 ]
 TX = {
