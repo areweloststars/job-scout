@@ -3385,7 +3385,7 @@ if (!(mine && location.hash === "#" + mine.b + mine.n) && route()) HERE.from(); 
       const b = B[k]; if (b.E) return b; const G = V.G, n = b.z - b.a - 1, { c, g } = F, g2 = G[b.z], h = !F.sure || !g2 ? F.h : g2.top ? F.q : g2.rest && airy ? F.q - GAP + g2.rest : F.h; let r = (known[b.key] - c - g * n) / b.S, v = c * .35; if (!(r > .4 && r < 2)) r = F.r;
       b.E = []; for (let j = b.a; j < b.z; j++, v += g) b.E.push([v, v += size(j) * r, j]); return Object.assign(b, { h, T: c + r * b.S + g * n + h });
     }
-    const MOST = 10000;  // 기기 목소리에 한 번에 맡기는 길이(1배에서 ms)의 끝. 컴퓨터의 크롬은 15초에서 끊긴다(0.7배로 읽어도 그 안에 들게)
+    const MOST = 9500;  // 기기 목소리에 한 번에 맡기는 길이(1배에서 ms)의 끝. 컴퓨터의 크롬은 15초에서 끊긴다(0.7배로 읽어도 그 안에 들게)
     function cut(){  // 장 전체를 미리 줄로 나눈다: 문장을 span만큼 잇고, 요점이 바뀌는 곳에서는 끊는다. 나누는 자리가 늘 같아서 들어 본 길이를 다음에 쓸 수 있다
       // 다음 요점으로 넘어가기 앞의 줄은 짧게(3.5초 넘게) 끊는다. 줄이 짧을수록 끝나는 때를 바로 알아서, 말이 끝나는 때에 맞춰 화면을 넘길 수 있다. 자주 끊기는 기기(span을 늘린 곳)에서는 줄을 더 나누지 않는다
       const G = V.G, Z = [], dur = j => size(j) + 250, sum = (a, z) => { let d = 0; while (a < z) d += dur(a++); return d; };
@@ -3693,7 +3693,7 @@ if (!(mine && location.hash === "#" + mine.b + mine.n) && route()) HERE.from(); 
     const more = !fresh && (k ? t > 0 && x.k === k : t > 8);  // 멈춘 자리가 이 요점에 있으면 거기서부터
     load(b, n, more ? t : 0, true, more ? 0 : k);
   }
-  function quit(done){ want = false; req = null; job++; au.pause(); if (!done) keep(); tts.drop(); V = null; on = -1; wipe(); STAGE.end(); lb.hidden = lbNow.hidden = true; setOpen(false); corner(); unlockScreen(); show("stop"); }
+  function quit(done){ want = false; req = null; job++; au.pause(); if (!done) keep(); tts.drop(); V = null; on = -1; wipe(); STAGE.end(); lb.hidden = lbNow.hidden = true; setOpen(false); corner(); unlockScreen(); show("stop"); try { navigator.mediaSession.playbackState = "none"; navigator.mediaSession.metadata = null; } catch (_) {} }  // 잠금 화면에 옛 장의 이름이 남지 않게
   async function turn(n, go){  // 앞 장이나 다음 장으로: 화면도 함께 넘긴다
     const b = V.b, my = ++job; au.pause(); tts.drop(); V = null; on = -1; wipe(); show("load"); own = true; const p = select(n, "first"); own = false; await p;
     if (my === job && book.id === b && cur === n){ follow = true; lastMove = 0; ownEnd = performance.now() + 900; load(b, n, 0, go); }
@@ -3758,7 +3758,7 @@ if (!(mine && location.hash === "#" + mine.b + mine.n) && route()) HERE.from(); 
     });
     // 문장: 마침표·물음표·느낌표로 끝날 때까지의 마디들(제목 두 줄과 요점의 첫 줄에서는 새로 시작한다). K[마디] = 문장의 차례
     const G = [], K = [], at = new Map(d.P.map(x => [x[0], x[2]])); let g = null;  // top: 요점이 시작하는 문장이면 그 요점의 차례
-    d.L.forEach(([, t, w], i) => { if (!g || i < 3 || at.has(i)) G.push(g = { a: i, t0: w[0], top: at.get(i) || 0 }); g.z = i + 1; g.t1 = w[w.length - 1]; K.push(G.length - 1); const end = /[.?!][”’"')]*$/.test(t); if (end || (tts.dev && (g.t1 - g.t0 > 9000 || (/,[”’]*$/.test(t) && g.t1 - g.t0 > 6000)))){ g.mid = !end; g = null; } });  // 기기 목소리: 컴퓨터의 크롬은 한 번에 15초 넘게 읽히면 소리가 끊기고 끝났다는 소식도 오지 않는다(1/1 점검). 긴 문장은 쉼표나 마디에서 나눈다
+    d.L.forEach(([, t, w], i) => { if (!g || i < 3 || at.has(i)) G.push(g = { a: i, t0: w[0], top: at.get(i) || 0 }); g.z = i + 1; g.t1 = w[w.length - 1]; K.push(G.length - 1); const end = /[.?!][”’"')]*$/.test(t); if (end || (tts.dev && (g.t1 - g.t0 > 7000 || (/,[”’]*$/.test(t) && g.t1 - g.t0 > 4000)))){ g.mid = !end; g = null; } });  // 기기 목소리: 컴퓨터의 크롬은 한 번에 15초 넘게 읽히면 소리가 끊기고 끝났다는 소식도 오지 않는다(1/1 점검). 긴 문장은 쉼표나 마디에서 나눈다
     G.forEach((x, i) => { x.n0 = G[i + 1] ? G[i + 1].t0 : x.t1 + 900;  // s: 클로드 목소리로 읽을 때의 길이를 글자와 어절 수로 어림한 것(ms)
       const t = d.L.slice(x.a, x.z).map(q => q[1]).join(" "), c = r => (t.match(r) || []).length; x.s = Math.max(400, 180 * c(/[가-힣\d]/g) + 75 * t.split(" ").length); });
     V = { b, n, d, P: d.P, T: hops(d), C, W, G, K, k: 0, url: "", at: 0 }; on = wd = -1; ahead = 0;
@@ -3906,7 +3906,7 @@ if (!(mine && location.hash === "#" + mine.b + mine.n) && route()) HERE.from(); 
     try {
       const m = navigator.mediaSession, b = byId[V.b];
       m.metadata = new MediaMetadata({ title: `${b.name} ${V.n}장 · ${b.titles[V.n]}`, artist: `쉬운 번역 · ${au === tts ? NAME.cl : "소희 목소리(AI)"}`, album: "성경 66권" });
-      const h = { play: () => { if (!V && st !== "load") open(0); else if (au.paused) toggle(); }, pause: () => { if (!au.paused) toggle(); }, seekbackward: () => skip(-1), seekforward: () => skip(1), previoustrack: () => go(-1), nexttrack: () => go(1), seekto: d => to(d.seekTime) };
+      const h = { play: () => { if (!au.paused) return; if (V || req) toggle(); else open(0); }, pause: () => { if (!au.paused) toggle(); }, seekbackward: () => skip(-1), seekforward: () => skip(1), previoustrack: () => go(-1), nexttrack: () => go(1), seekto: d => to(d.seekTime) };
       for (const k in h) try { m.setActionHandler(k, h[k]); } catch (_) {}
     } catch (_) {}
   }
