@@ -12,7 +12,7 @@ const STAGE = (() => {
   window.gospelScene = (b, d) => { data[b] = d; };
   const has = b => !!(byId[b] && byId[b].stage), off = () => !AC || !KEYS.some(k => set0[k]);
   function get(b){  // 연출표. 받지 못해도 듣기는 그대로 된다
-    if (!has(b) || data[b]) return Promise.resolve(); const s = document.createElement("script"); s.src = `data/${b}/scene.js`;
+    if (!has(b) || data[b]) return Promise.resolve(); const s = document.createElement("script"); s.src = typeof dat === "function" ? dat(b + "/scene.js") : `data/${b}/scene.js`;
     return new Promise(r => { s.onload = s.onerror = () => { s.remove(); r(); }; setTimeout(r, 4000); document.head.append(s); });
   }
   // ── 때 ──
