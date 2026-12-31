@@ -699,7 +699,7 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
 @media (min-width:1100px){
   .wrap{max-width:1240px}
   .front{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:clamp(32px,4vw,64px)}
-  .books{grid-template-columns:repeat(6,minmax(0,1fr))}.books .book,.books .book.half,.books .book.wide{grid-column:auto;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 8px;padding:12px 6px}  /* 넓은 화면에서는 한 줄에 여섯 권: 66권이 한눈에 들어온다 */
+  .books{grid-template-columns:repeat(6,minmax(0,1fr))}.books .book,.books .book.half,.books .book.wide{grid-column:auto;display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;justify-content:center;gap:0 8px;padding:12px 6px}  /* 넓은 화면에서는 한 줄에 여섯 권: 66권이 한눈에 들어온다 */
   .front-bar,.hello,.books{grid-column:1/-1}
   .front-bar{grid-row:1}.hello{grid-row:2}.books{grid-row:3}  /* 처음 온 사람의 인사(hello)가 숨으면 2줄은 비어 있다 */
   .front .plate{grid-column:1;grid-row:4/span 2;align-self:center}
@@ -716,7 +716,7 @@ html[data-up~="cue"] .ask-back{visibility:hidden}
   .close .rows{grid-template-columns:1fr 1fr;column-gap:40px}
   .sources{max-width:900px}
 }
-@media (max-height:480px) and (min-width:560px){.ask-note{display:none}.ask-head{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}.ask-row{padding-block:4px}.ask-row textarea{height:2.4em}.ask-form{padding-top:4px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+@media (max-height:480px) and (min-width:560px){.ask-body:has(.ask-msg) ~ .ask-form .ask-note{display:none}.ask-head{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}.ask-row{padding-block:4px}.ask-row textarea{height:2.4em}.ask-form{padding-top:4px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
   .lb-cap{top:calc(8px + env(safe-area-inset-top));bottom:auto;flex-direction:row;justify-content:center}}  /* 듣는 동안의 말하는 사람·감각 한 줄은 맨 위로: 막대 위에 두면 읽는 줄을 덮는다. 휴대폰을 눕혔을 때: 묻는 창에서 답이 보일 자리를 넓힌다(1/1 점검: 38–90px밖에 남지 않았다) */
 </style>
 </head>
