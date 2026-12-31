@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>클로드 목소리 확인</title>
+<meta name="claude:search" content="A one-screen check, in Korean, of whether Claude's voice can speak on this device. It looks for the voice on opening, plays one sentence at a press, and keeps the result for the person who opened it. Warm paper background, teal sound bars, one large round button.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F7F1E4,#15211F);--ink:light-dark(#26221B,#EFE8DA);--soft:light-dark(#5E5647,#B9B09E);--lake:light-dark(#17505A,#8CC9CF);--on:light-dark(#FFFFFF,#10201F);--line:light-dark(#D9CFB9,#34453F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",sans-serif;overflow-x:clip}
+main{min-height:100vh;max-width:520px;margin:0 auto;padding:28px 22px 36px;display:flex;flex-direction:column;gap:22px}
+h1{font:700 34px/1.25 "Gowun Batang",serif;margin:0;text-wrap:balance;word-break:keep-all}
+p{margin:0;word-break:keep-all}
+#wave{height:clamp(150px,30vh,240px);display:flex;align-items:center;justify-content:space-between;gap:5px}
+#wave i{flex:1;max-width:14px;height:var(--h);border-radius:9px;background:var(--lake);transform-origin:center;transform:scaleY(.28);opacity:.45;transition:transform .5s,opacity .5s}
+body[data-s=yes] #wave i{transform:scaleY(.7);opacity:.9}
+body[data-s=say] #wave i{opacity:1;animation:w .9s ease-in-out infinite alternate;animation-delay:var(--d)}
+body[data-s=no] #wave i{transform:scaleY(.06);opacity:.6}
+@keyframes w{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){body[data-s=say] #wave i{animation:none;transform:none}}
+button{font:inherit;color:inherit;cursor:pointer;min-height:52px;padding:12px 22px;border-radius:999px;border:1.5px solid var(--line);background:none;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--lake);outline-offset:3px}
+.main{background:var(--lake);border-color:var(--lake);color:var(--on);font-size:19px;min-height:62px}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row button{flex:1 1 130px}
+.soft{color:var(--soft);font-size:16px}
+#done{border-top:1px solid var(--line);padding-top:18px;margin-top:auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body data-s="wait">
+<main>
+  <div id="wave" aria-hidden="true"></div>
+  <h1 id="title" aria-live="polite">클로드 목소리를 찾고 있어요</h1>
+  <p id="text">잠깐만 기다려 주세요.</p>
+  <button type="button" class="main" id="say" hidden>소리 들어 보기</button>
+  <div class="row" id="ask" hidden><button type="button" data-v="yes">들렸어요</button><button type="button" data-v="no">안 들렸어요</button></div>
+  <div class="row" id="out" hidden><button type="button" class="main" id="copy">이 화면의 주소 복사</button></div>
+  <p class="soft" id="done">결과를 저장하고 있어요…</p>
+</main>
+<script>
+{
+  const URL_HERE = 'https://claude.ai/artifact/T2sxpdyUMwHSHM26VNrxRK', $ = id => document.getElementById(id), body = document.body, t0 = Date.now();
+  $('wave').innerHTML = Array.from({ length: 21 }, (_, i) => `<i style="--h:${Math.round(38 + 60 * Math.abs(Math.sin(i * .75 + .6)))}%;--d:${-(i * 137) % 900}ms"></i>`).join('');
+  // 이번에 본 것. 이 화면을 연 사람만 읽는 칸(data/users/<id>/…)에 적는다: 목소리가 있는지, 얼마 만에 답이 왔는지, 어느 앱인지, 소리가 났는지
+  const log = { at: new Date().toISOString(), ua: navigator.userAgent, touch: navigator.maxTouchPoints, tts: 'wait', ms: 0, have: {}, owner: null, sound: [], state: [], heard: '' };
+  let ref = null, busy = false, again = false;
+  async function save() {
+    if (!ref) return; if (busy) { again = true; return; } busy = true;
+    try { await ref.set(JSON.parse(JSON.stringify(log))); $('done').textContent = '결과가 저장됐어요. 클로드와 나누던 대화로 돌아가서 “확인했어”라고만 말씀해 주세요.'; }
+    catch (e) { $('done').textContent = '결과를 저장하지 못했어요. 이 화면을 사진으로 보내 주세요. (' + (e && e.code || '오류') + ')'; }
+    busy = false; if (again) { again = false; save(); }
+  }
+  const use = (n, ms = 70000) => Promise.race([Promise.resolve().then(() => window.claude && window.claude.use ? window.claude.use(n) : null).catch(() => null), new Promise(r => setTimeout(r, ms, undefined))]).then(v => { log.have[n] = v === undefined ? '답 없음' : v ? '있음' : '없음'; return v || null; });
+  const say = (s, title, text) => { body.dataset.s = s; $('title').textContent = title; $('text').textContent = text; };
+
+  (async () => {
+    const [db, user] = await Promise.all([use('db', 20000), use('user', 20000)]);
+    try { log.owner = user ? await user.isOwner() : null; const id = db && user ? await user.id() : null; if (id) ref = db.collection('data/users/' + id).doc('check-' + t0); } catch (_) {}
+    if (!ref) $('done').textContent = '결과를 저장할 수 없는 화면이에요. 이 화면을 사진으로 보내 주세요.';
+    save();
+  })();
+
+  use('tts').then(async t => {
+    log.ms = Date.now() - t0; log.tts = log.have.tts;
+    if (!t) { say('no', '이 화면에서는 클로드 목소리가 나오지 않아요', '주소를 복사해서 크롬이나 삼성 인터넷의 주소창에 붙여 넣고, 거기서 한 번 더 열어 봐 주세요. 로그인하라고 나오면 지금 쓰는 계정으로 해 주세요.'); $('out').hidden = false; save(); return; }
+    say('yes', '이 화면에서 클로드 목소리를 쓸 수 있어요', '아래 단추를 눌러 소리를 들어 봐 주세요.'); $('say').hidden = false;
+    try { log.voices = await t.voices(); } catch (_) {}
+    if (t.onSound) t.onSound(e => { log.sound.push([Date.now() - t0, e.drawn, e.on]); if (e.drawn && !e.on && body.dataset.w) $('text').textContent = '화면 구석에 나온 스피커 단추를 한 번 눌러 주세요. 그래야 소리가 나요.'; save(); });
+    t.onState(e => { log.state.push([Date.now() - t0, e.state, e.reason || '']); if (e.state === 'speaking') { delete body.dataset.w; say('say', '읽고 있어요', '“안녕하세요. 클로드의 밝은 목소리예요. 잘 들리시나요?”'); } save(); });
+    $('say').addEventListener('click', async () => {
+      body.dataset.w = 1; $('text').textContent = '소리를 준비하고 있어요. 화면 구석에 스피커 단추가 보이면 한 번 눌러 주세요.'; $('ask').hidden = true;
+      try { const r = await t.speak('안녕하세요. 클로드의 밝은 목소리예요. 잘 들리시나요?', { voice: 'airy', language: 'ko' }); log.played = r.playedMs; say('yes', '소리가 들렸나요?', '들리셨는지 눌러 주세요.'); }
+      catch (e) { log.error = { code: e && e.code, reason: e && e.reason }; say('yes', '소리가 나오지 않았어요', '까닭: ' + (e && (e.reason || e.code) || '모름') + '. 한 번 더 눌러 봐 주세요.'); }
+      delete body.dataset.w; $('ask').hidden = false; $('say').textContent = '한 번 더 듣기'; save();
+    });
+    save();
+  });
+
+  $('ask').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; log.heard = b.dataset.v; $('ask').hidden = true; say('yes', b.dataset.v === 'yes' ? '좋아요, 목소리가 나와요' : '알겠어요, 까닭을 찾아볼게요', '이제 클로드와 나누던 대화로 돌아가 주세요.'); save(); });
+  $('copy').addEventListener('click', async () => { let ok = false; try { await navigator.clipboard.writeText(URL_HERE); ok = true; } catch (_) {} $('copy').textContent = ok ? '복사했어요. 크롬에 붙여 넣어 주세요' : '복사하지 못했어요. 맨 위 공유 단추로 복사해 주세요'; });
+}
+</script>
+</body>
+</html>
