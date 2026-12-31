@@ -15,7 +15,10 @@
 <meta name="theme-color" content="#E5E0D3"><meta name="apple-mobile-web-app-title" content="성경 읽기">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Song+Myung&family=Gentium+Book+Plus&family=Noto+Serif+Hebrew&display=swap">
+<script>const DV = "?v=5de8e648c0";  // 무료 사이트에서는 글 자료의 판(?v=…). 판이 바뀌면 주소가 바뀌어, 적어 둔 옛 글이 새 화면과 섞이지 않는다
+// 글꼴 표(54 KB)를 기다리느라 화면 전체가 늦지 않게 따로 부르고, 열 책의 글을 바로 부르기 시작한다(12/31 점검: 느린 휴대폰에서 첫 글 0.78 → 0.3초, 장 2.4 → 1.8초. 글꼴이 3초 늦으면 아무것도 보이지 않았다)
+{ const add = (rel, href, as) => { const l = document.createElement("link"); l.rel = rel; l.href = href; if (as) l.as = as; document.head.append(l); }; add("stylesheet", "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Song+Myung&family=Gentium+Book+Plus&family=Noto+Serif+Hebrew&display=swap");
+  try { const h = /^#([a-z\d]{3})\d*$/.exec(location.hash), b = h ? h[1] : (JSON.parse(localStorage.getItem("gospels.last")) || {}).b || "mrk"; if (/^[a-z\d]{3}$/.test(b)) add("preload", "data/" + b + "/all.js" + DV, "script"); } catch (_) {} }</script>
 <style>
 /* Layout: 속표지(복음서 고르기, 그림 한 점, 제목) 다음에 갈릴리 석회암 바탕 위로 펼친 책장. 책장 1은 장 목차와 오늘의 화, 책장 아래는 출처. 기본은 낮, 밤에 읽기는 버튼으로 고른다. */
 :root{
@@ -60,7 +63,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:clamp(18px,4vw,44px) 56px;display:grid;gap:clamp(22px,5vw,40px)}
 
 /* 속표지 */
-.front{display:grid;gap:16px}
+.front{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;overflow-wrap:anywhere}
 .front-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px}
 .front-acts{display:flex;gap:8px;margin-left:auto}  /* AI에게 물어보기 + 어둡게 읽기(사용자 요청) */
 @media (max-width:380px){.front-bar{column-gap:8px}.front-bar .kicker{letter-spacing:.18em}.front-bar .mode{padding:8px 11px}}  /* 좁은 휴대폰에서도 한 줄로 */
@@ -93,14 +96,14 @@ h1,h2,h3{margin:0;text-wrap:balance}
 :root[data-book] body{background:var(--paper) var(--grain)}  /* 테두리 없는 책장(12/14 사용자 요청, 히브리서에서 시험: “본문 배경 옆에 있는 테두리 다 지워줘봐. 다 본문과 같은 살구색으로” → 12/16 “마태,마가.누가.요한 복음 이렇개 줄없이 해줘”, “시편이랑 히브리서도 이렇개 줄없이”). 12/24 “신약 마가복음을 모델로 통일해줘”로 모든 책에. 바탕을 책장 색으로 칠하고 */
 :root[data-book] .leaf{background:transparent;border-color:transparent;border-radius:0;box-shadow:none}  /* 책장의 테두리·그림자만 없앤다. 글 자리(여백·줄 길이)는 그대로 */
 .reader-top{display:grid;gap:12px}
-.progress{display:flex;align-items:center;gap:12px}
-.zs{display:flex;gap:6px;flex:none}
+.progress{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.zs{display:flex;gap:6px;flex:none;margin-left:auto}
 .zs button{min-width:44px;height:40px;padding:0 4px;border:1px solid var(--rule);border-radius:999px;background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .zs button + button{font-size:17px}
 .zs button:disabled{opacity:.4;cursor:default}
 .pbar{flex:1;min-width:24px;height:4px;border-radius:2px;background:var(--rule);overflow:hidden}
 .pbar span{display:block;height:100%;width:0;background:var(--gold);transition:width .3s ease}
-.ptext{font-family:var(--ui);font-size:.8125rem;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ptext{font-family:var(--ui);font-size:.8125rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(2rem,1fr));gap:6px}
 .tab{position:relative;font-family:var(--display);font-size:1.0625rem;line-height:1;padding:11px 0 9px;border:1px solid var(--rule);border-radius:3px;background:transparent;color:var(--ink-2);cursor:pointer;font-variant-numeric:tabular-nums}
 .tab:hover{border-color:var(--ink-2);color:var(--ink)}
@@ -111,7 +114,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .tab:disabled:hover{border-color:var(--rule);color:var(--ink-2)}
 
 /* 한 화 */
-.ep{display:grid;gap:4px;margin-top:30px;scroll-margin-top:16px;min-width:0}
+.ep{overflow-wrap:anywhere;display:grid;gap:4px;margin-top:30px;scroll-margin-top:16px;min-width:0}
 .state{display:grid;gap:6px;padding:22px 0 6px;font-family:var(--ui);font-size:.9375rem;line-height:1.7;color:var(--ink-2)}
 .state b{font-weight:400;color:var(--ink)}
 .ep-head{display:grid;gap:10px;padding-bottom:22px;border-bottom:1px solid var(--rule)}
@@ -124,7 +127,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .toc a{font-family:var(--ui);font-size:.8125rem;line-height:1.45;padding:4px 11px;border-radius:999px;background:var(--lake-t);color:var(--lake);text-decoration:none}
 @media (hover:hover){.toc a:hover{text-decoration:underline}}  /* 휴대폰에서는 누른 뒤 밑줄이 남지 않게 */
 .points{list-style:none;margin:0;padding:0;display:grid}
-.pt{position:relative;display:grid;gap:16px;padding-block:34px;scroll-margin-top:16px;min-width:0}
+.pt{position:relative;display:grid;gap:16px;padding-block:34px;scroll-margin-top:16px;min-width:0}  /* content-visibility:auto는 쓰지 않는다: 첫 화면은 조금 빨라지지만, 긴 요점 안으로 옮겨 갈 때 높이를 어림으로 셈해 읽던 자리가 어긋난다(12/31, 민수기 7장에서 확인) */
 .pt + .pt{border-top:1px solid var(--rule)}
 .pt + .pt::before{content:"";position:absolute;top:-5px;left:50%;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:var(--paper);border:1px solid var(--gold)}
 .pt-head{display:grid;gap:2px}
@@ -422,7 +425,7 @@ html:not([data-ear]) .ear{display:none}
 .vw-box{display:flex;flex-direction:column;width:min(760px,100%);height:min(88vh,980px);border-radius:16px;border:1px solid var(--rule);background:var(--paper) var(--grain);color:var(--ink);box-shadow:0 30px 70px -30px rgba(0,0,0,.5);overflow:hidden;animation:vw-in .22s ease-out}
 @media (max-width:640px){.vw{padding:0}.vw-box{width:100%;height:100%;border-radius:0;border:0}.vw-head{padding-top:calc(10px + env(safe-area-inset-top))}.vw-foot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}}
 .vw-head{display:flex;align-items:center;gap:4px;padding:10px 10px 10px 8px;border-bottom:1px solid var(--rule)}
-.vw-head h2{flex:1;min-width:0;margin:0 4px;font-family:var(--display);font-weight:400;font-size:1.25rem;line-height:1.3;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vw-head h2{flex:1;min-width:0;margin:0 4px;font-family:var(--display);font-weight:400;font-size:1.25rem;line-height:1.3;color:var(--ink);overflow-wrap:anywhere}
 .vw-nav,.vw-x{all:unset;flex:none;display:grid;place-items:center;min-width:38px;height:38px;border-radius:999px;color:var(--ink-2);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .vw-nav{font-size:1.5rem;line-height:1}
 .vw-nav:disabled{opacity:.3;cursor:default}
@@ -857,7 +860,7 @@ const EAR = { ok: false, t: 0 };  // 듣기 쪽(아래의 듣기 스크립트)�
 const root = document.documentElement;
 root.lang = "ko";
 const SITE = true;  // 무료 사이트(깃허브 페이지)인지. 저장소의 index.html을 만들 때 assemble.py가 true로 바꾼다: 그림은 저장소의 파일을 바로 쓰고, 소희의 소리 파일은 없다
-const DV = "?v=5de8e648c0", dat = u => "data/" + u + DV;  // DV: 무료 사이트에서는 글 자료의 판(?v=…). 판이 바뀌면 주소가 바뀌어, 적어 둔 옛 글이 새 화면과 섞이지 않는다
+const dat = u => "data/" + u + DV;  // DV: 맨 앞의 작은 스크립트에 있다
 const NOFILES = SITE || location.protocol === "file:";  // 소희의 소리 파일이 없는 곳(내려받은 파일도)
 const $ = id => document.getElementById(id);
 // 지금 열려 있는 창과 단추를 html의 data-up에 적어 둔다(예: data-up="lb ask-back"). CSS가 이것을 보고 알림과 단추의 자리를 비킨다.
@@ -985,8 +988,8 @@ function setBook(id){
   refreshProgress();
 }
 
-function nextUnread(){
-  const r = readyList(book);
+function nextUnread(){  // 그 책에서 읽던 장(HERE가 적는다), 없으면 아직 읽지 않은 첫 장
+  const r = readyList(book), at = store.get("gospels.at." + book.id, 0); if (r.includes(at) && !done.has(at)) return at;
   return r.find(n => !done.has(n)) || r[0] || 0;
 }
 
@@ -1082,7 +1085,7 @@ panel.addEventListener("click", ev => {
     btn.setAttribute("aria-label", `읽던 ${up.dataset.fv}절로 돌아가기`);
     const sups = [...sup.closest(".bt").querySelectorAll("sup")], next = sups[sups.indexOf(sup) + 1];
     if (next && next.parentElement === sup.parentElement) next.before(btn, " "); else sup.parentElement.append(btn);
-    scrollToEl(sup.parentElement, .3); flashVerse(sup);
+    { const at = document.createRange(); at.setStartAfter(sup); at.setEndBefore(btn); scrollToEl(at, .3); } flashVerse(sup);  // 문단이 아니라 그 절로(긴 문단에서는 그 절이 화면 밖에 있었다)
   } else {
     const pt = document.getElementById(back.dataset.to), d = pt && pt.querySelector("details.bible"); if (!d) return;
     d.open = true; const first = d.querySelector(".bt sup");
@@ -1124,7 +1127,7 @@ function render(n, e){
   const mins = Math.max(1, Math.round(text.length / 475));
   const han = `https://ko.wikisource.org/wiki/${encodeURIComponent("개역한글판")}/${encodeURIComponent(book.name)}#${encodeURIComponent(n + "장")}`;  // 인용과 같은 개역한글판
   const sae = `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=SAENEW&book=${book.id}&chap=${n}`;
-  const r = readyList(book), prev = r.filter(x => x < n).pop(), next = r.find(x => x > n);
+  const r = readyList(book), prev = r.filter(x => x < n).pop(), next = r.find(x => x > n), all = PARTS.flatMap(p => p[1].split(" ")), nb = !next && byId[all[all.indexOf(book.id) + 1]];  // nb: 책을 다 읽으면 성경 차례의 다음 책
   panel.innerHTML = `
     <header class="ep-head">
       <p class="ep-meta">${book.name} ${n}${U(book)} · 요점 ${pts.length}개 · 약 ${mins}분</p>
@@ -1146,10 +1149,10 @@ function render(n, e){
         <a href="${sae}" target="_blank" rel="noopener">새번역 ↗</a>
       </div>
       <div class="ep-actions">
-        ${next ? `<button type="button" class="btn next-btn" id="next-btn"><span class="nb-txt"><span class="nb-k">다음 ${EPW(book)}</span><span class="nb-t">${next}${EPW(book)} · ${book.titles[next]}</span></span><span class="nb-a" aria-hidden="true">→</span></button>` : ""}
+        ${next ? `<button type="button" class="btn next-btn" id="next-btn"><span class="nb-txt"><span class="nb-k">다음 ${EPW(book)}</span><span class="nb-t">${next}${EPW(book)} · ${book.titles[next]}</span></span><span class="nb-a" aria-hidden="true">→</span></button>` : nb ? `<button type="button" class="btn next-btn" id="next-book"><span class="nb-txt"><span class="nb-k">다음 책</span><span class="nb-t">${nb.name}</span></span><span class="nb-a" aria-hidden="true">→</span></button>` : ""}
         <div class="ep-sub">
           <button type="button" class="btn done-btn" id="done-btn" aria-pressed="${isDone}">${isDone ? "✓ 다 읽었어요" : "다 읽음으로 표시"}</button>
-          <button type="button" class="btn" id="prev-btn" ${prev ? "" : "disabled"}>← 이전 ${EPW(book)}</button>
+          ${r.length > 1 ? `<button type="button" class="btn" id="prev-btn" ${prev ? "" : "disabled"}>← 이전 ${EPW(book)}</button>` : ""}
         </div>
         ${isMrk() ? `<div class="ep-sub"><button type="button" class="btn" id="ask-ch">AI에게 물어보기</button>${SITE ? `<button type="button" class="btn" id="send-btn">이 ${U(book)} 보내기</button>` : ""}</div>` : ""}
       </div>
@@ -1163,7 +1166,7 @@ function render(n, e){
     b.textContent = on ? "✓ 다 읽었어요" : "다 읽음으로 표시";
   });
   if (prev) $("prev-btn").addEventListener("click", () => select(prev, true));
-  if (next) $("next-btn").addEventListener("click", () => select(next, "first"));
+  if (next) $("next-btn").addEventListener("click", () => select(next, "first")); else if (nb) $("next-book").addEventListener("click", () => { setBook(nb.id); openFirst("first"); });
   document.dispatchEvent(new Event("gospels:drawn"));
 }
 
@@ -1172,13 +1175,14 @@ async function select(n, scroll){
   const b = book; cur = n;
   document.dispatchEvent(new Event("gospels:chapter"));  // 눌러 고른 절들을 푼다
   [...tabs.children].forEach(t => t.setAttribute("aria-current", +t.dataset.n === n ? "true" : "false"));
-  if (scroll === true) panel.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block: "start"});
+  if (scroll === true) panel.scrollIntoView({behavior: reduceMotion || !panel.firstElementChild ? "instant" : "smooth", block: "start"});  // 주소로 처음 열 때는 책 목록을 훑고 내려가지 않고 바로
   if (!cache[b.id + n]) panel.innerHTML = `<p class="state" role="status">${b.name} ${n}${U(b)}을 불러오는 중…</p>`;
+  const late = !cache[b.id + n]; if (scroll && scroll.p >= 0 && late) panel.scrollIntoView({ behavior: "instant", block: "start" });  // 읽던 장을 받는 동안에는 책 목록이 아니라 불러오는 말이 보이게
   try {
     const e = await loadChapter(b.id, n);
     if (book === b && cur === n) {
       render(n, e);
-      if (scroll && scroll.b) HERE.show(scroll);  // 읽던 자리로(HERE)
+      if (scroll && scroll.b) !late || scroll.p < 0 || panel.getBoundingClientRect().top < innerHeight ? HERE.show(scroll) : HERE.offer(scroll);  // 읽던 자리로(HERE). 기다리다 책 목록으로 올라가 있으면 끌고 가지 않고 단추로 묻는다
       else if (scroll) panel.querySelector("h2").focus({ preventScroll: true });  // 읽어 주는 기계가 새 장의 제목부터 읽게(12/31. 전에는 장 전체가 aria-live라 바뀔 때마다 통째로 읽었다)
       const first = scroll === "first" && $("reader");  // 다음 화는 진행 막대와 화 선택이 있는 카드 맨 위부터 보이게(사용자 요청)
       if (first) {
@@ -1188,7 +1192,10 @@ async function select(n, scroll){
       }
     }
   } catch (err) {
-    if (book === b && cur === n) panel.innerHTML = `<p class="state" role="status">${b.name} ${n}${U(b)}을 불러오지 못했습니다. 연결을 확인한 뒤 ${n}${EPW(b)} 탭을 다시 눌러 보세요.</p>`;
+    if (book === b && cur === n){
+      panel.innerHTML = `<div class="state" role="status"><p>${b.name} ${n}${U(b)}을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p><p><button type="button" class="btn" id="again">다시 불러오기</button></p></div>`;
+      $("again").addEventListener("click", () => select(n, scroll)); if (scroll && scroll.p >= 0 && panel.getBoundingClientRect().top < innerHeight) panel.scrollIntoView({ behavior: "instant", block: "start" });  // 다시 누르면 읽던 자리까지 되찾는다
+    }
   }
 }
 
@@ -1240,14 +1247,15 @@ const HERE = (() => {
     folds().forEach((d, k) => { if (x.o.includes(k)) d.open = true; }); if (x.p < 0) return;
     const r = rows(), was = x.v === 1 && x.p > 0 && r[x.p] && r[x.p][0] && r[x.p][0].closest(".pt"), e = was ? was.querySelector("details.bible[open] > summary") || r[x.p][0] : (r[x.p] || [])[x.i] || (r[x.p] || [])[0] || r[0][0], y = was ? 80 : x.c < 0 && Math.abs(x.w - innerWidth) > 40 ? Math.max(x.y, 16) : x.y;
     still = performance.now() + 400; scrollTo({ top: scrollY + topAt(e, x.c) - y, behavior: "instant" }); top = scrollY;
-    if (!again && document.fonts) document.fonts.ready.then(() => { if (!touched && here === x && book.id === x.b && cur === x.n) show(x, true); });  // 글꼴이 늦게 와서 줄이 밀려도
+    if (!again) placed = x;
   }
+  let placed = null; if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", () => { const x = placed; if (x && !touched && here === x && book.id === x.b && cur === x.n) show(x, true); });  // 글꼴이 늦게 와서 줄이 밀려도 그 줄로
   const name = x => `${byId[x.b].name} ${x.n}${U(byId[x.b])}`;
   const bare = () => root.removeAttribute("data-opening");  // 가려 둔 화면을 걷는다
   async function jump(x, far){  // 그 장을 열고 그 자리로. far: 나만 보는 칸에서 온 자리(듣던 자리도 가져온다)
-    hide(); here = x; store.set(KEY, x); ready = false; if (x.l && (far || !store.get("gospels.listen." + x.b, null))) store.set("gospels.listen." + x.b, { n: x.n, t: x.l.t, k: x.l.k });
-    if (!book || book.id !== x.b) setBook(x.b); await select(x.n, x); bare();
-    ready = true; clearTimeout(settle); settle = setTimeout(keep, 500); if (x.p >= 0 && book.id === x.b && cur === x.n && panel.querySelector(".ep-head")) tell(`읽던 곳이에요 · ${name(x)}`);
+    hide(); here = x; store.set(KEY, x); store.set("gospels.at." + x.b, x.n); ready = false; if (x.l && (far || !store.get("gospels.listen." + x.b, null))) store.set("gospels.listen." + x.b, { n: x.n, t: x.l.t, k: x.l.k });
+    if (!book || book.id !== x.b) setBook(x.b); const job = select(x.n, x); ready = true; await job; bare();  // 장이 늦게 오는 사이 다른 책으로 가서 읽은 자리도 적는다
+    clearTimeout(settle); settle = setTimeout(keep, 500); if (x.p >= 0 && goBtn.hidden && book.id === x.b && cur === x.n && panel.querySelector(".ep-head")) tell(`읽던 곳이에요 · ${name(x)}`);
   }
   function tell(m){ const t = $("toast"); t.textContent = m; t.classList.remove("cue"); t.hidden = false; clearTimeout(EAR.t); EAR.t = setTimeout(() => { t.hidden = true; }, 2600); }
   function hide(){ clearTimeout(asked); asked = 0; goBtn.hidden = true; }
@@ -1257,7 +1265,7 @@ const HERE = (() => {
     clearTimeout(settle); if (!touched || !ready || !book || !cur) return;
     if (!panel.querySelector(".ep-head") && here && here.b === book.id && here.n === cur) return;  // 장을 불러오지 못한 화면이 읽던 자리를 지우지 않게
     const x = spot(); if (x.p < 0 && here && here.p >= 0 && here.b === x.b && here.n === x.n) return send();  // 책을 고르러 맨 위로 올라간 것은 읽던 자리를 바꾸지 않는다
-    if (!same(x, here)){ here = { ...x, at: Date.now() }; store.set(KEY, here); dirty = true; } send();
+    if (!same(x, here)){ here = { ...x, at: Date.now() }; store.set(KEY, here); store.set("gospels.at." + here.b, here.n); dirty = true; if (location.hash) try { history.replaceState(history.state, "", location.pathname + location.search); } catch (_) {} } send();  // at.책: 책마다 읽던 장. 주소에 붙은 장(#mat5)은 읽기 시작하면 뗀다: 다시 불러올 때 읽던 곳이 이긴다
   }
   function send(now){  // 나만 보는 칸에: 바뀐 지 2초 뒤, 8초에 한 번까지, 한 번에 하나씩. e: 클로드 앱인지 브라우저인지, 클로드 목소리가 있는지(앱에서 목소리가 나오게 되었는지 보려고)
     if (!dirty || !ref || !sure || asked || busy || !here) return;
@@ -1301,11 +1309,11 @@ const HERE = (() => {
     $("hello-go").addEventListener("click", () => { if (book.id !== "mrk") setBook("mrk"); select(1, "first"); $("hello").hidden = true; });
   }
   function from(){ bare(); ready = true; link.then(() => { sure = true; send(); }); }  // 주소에 적힌 책과 장으로 열었을 때
-  return { show, start, from, poke(){ clearTimeout(settle); settle = setTimeout(keep, 400); }, flush(){ keep(); send(true); } };
+  return { show, offer, start, from, poke(){ clearTimeout(settle); settle = setTimeout(keep, 400); }, flush(){ keep(); send(true); } };
 })();
 /* 무료 사이트(SITE)에서만(12/31 “클로드 없는 다른 사람도 이용할 수 있었으면 좋겠어. 배포하는 것처럼”): 인터넷이 없어도 열리게 하는 일꾼(sw.js), 홈 화면에 앱처럼 두기, 이 장을 다른 사람에게 보내기 */
 if (SITE) (() => {
-  if ("serviceWorker" in navigator && window.isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  if ("serviceWorker" in navigator && window.isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => caches.open("data")).then(c => { for (const e of performance.getEntriesByType("resource")) if (/\/data\/.*\.js/.test(e.name)) c.match(e.name).then(h => h || c.add(e.name)).catch(() => {}); }).catch(() => {}));  // 일꾼은 첫 화면이 글을 받은 뒤에 일을 시작하므로, 이미 받은 글 자료를 마저 적어 둔다
   const box = $("add"), go = $("add-go"), UA = navigator.userAgent, IN = (/KAKAOTALK/i.test(UA) && "카카오톡") || (/NAVER\(inapp/i.test(UA) && "네이버 앱") || (/Instagram/i.test(UA) && "인스타그램") || (/FBA[NV]/.test(UA) && "페이스북") || (/\bLine\//.test(UA) && "라인") || "", IOS = /iPhone|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
   let act = null; const put = (t, how, b, f) => { $("add-t").textContent = t; $("add-how").textContent = how; go.textContent = b || ""; go.hidden = !b; act = f; box.hidden = false; };
   $("add-x").addEventListener("click", () => { box.hidden = true; store.set("site.add", Date.now()); }); go.addEventListener("click", () => act && act());

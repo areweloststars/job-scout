@@ -12,7 +12,7 @@ assert t.count('const SITE = false;') == 1; site = t.replace('const SITE = false
 h = open(f'{HERE}/site_head.html', encoding='utf-8').read(); k = '<link rel="preconnect" href="https://fonts.googleapis.com">'; assert site.count(k) == 1; site = site.replace(k, h + k)
 assert site.count('<title>사복음서와 잠언</title>') == 1; site = site.replace('<title>사복음서와 잠언</title>', '<title>성경 66권, 그림과 함께 하루 한 장</title>')  # 아티팩트의 이름은 그대로 둔다(이름은 사용자가 정한다)
 v = hashlib.sha256(); [v.update(open(f, 'rb').read()) for f in sorted(glob.glob(f'{REPO}/data/**/*.js', recursive=True))]; v = v.hexdigest()[:10]  # 글 자료의 판. 주소에 붙여(?v=) 판이 바뀌면 새로 받게 한다
-assert site.count('const DV = "",') == 1 and site.count('"data/meta.js"') == 1; site = site.replace('const DV = "",', f'const DV = "?v={v}",').replace('"data/meta.js"', f'"data/meta.js?v={v}"')
+assert site.count('const DV = "";') == 1 and site.count('"data/meta.js"') == 1; site = site.replace('const DV = "";', f'const DV = "?v={v}";').replace('"data/meta.js"', f'"data/meta.js?v={v}"')
 open(f'{REPO}/sw.js', 'w', encoding='utf-8').write(open(f'{HERE}/sw.js', encoding='utf-8').read().replace('"@V@"', f'"{v}"'))
 open(f'{REPO}/index.html', 'w', encoding='utf-8').write(site)
 pub = t
